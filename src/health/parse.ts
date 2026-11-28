@@ -115,6 +115,10 @@ function onlyAvailableWith(n: unknown): string | undefined {
 /** Cuts a text stream into <Product>…</Product> pieces. Feed chunks in order; each call returns the pieces now complete. */
 export class ProductSplitter {
   private buf = "";
+  /** Characters held waiting for a closing </Product>. A healthy file keeps this to a few product lengths. */
+  get pending(): number {
+    return this.buf.length;
+  }
   feed(chunk: string): string[] {
     this.buf += chunk;
     const out: string[] = [];
@@ -397,8 +401,12 @@ export async function parseHealthDir(dir: string, opts: ParseOptions = {}): Prom
       if (isFunds) whole += s;
       else {
         for (const piece of sp.feed(s)) acc.addProduct(piece, n);
+        // A product is ~16 KB. A buffer this big means no </Product> is being found: stop with a clear message
+        // rather than growing until the heap runs out.
+        if (sp.pending > 32 << 20) throw new Error(`${n}: over 32 MB with no closing </Product>; the file layout is not what the parser expects`);
       }
     }
+    if (!isFunds && process.env.HEALTH_PROGRESS) console.error(`${n}: done, heap ${Math.round(process.memoryUsage().heapUsed / 1e6)} MB`);
     if (isFunds) acc.addFunds(whole, n);
     hashes.push(`${n}:${h.digest("hex")}`);
   }
