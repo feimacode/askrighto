@@ -3,6 +3,7 @@
  * schema. Mirrors the shared-instance conventions of feimacode/feima-api: DATABASE_URL plus a
  * separate DATABASE_SCHEMA, a deliberately small pool and a 15 second connect timeout.
  */
+import tls from "node:tls";
 import pg from "pg";
 import { sql as m0001 } from "./migrations/0001-init.js";
 import { sql as m0002 } from "./migrations/0002-courses.js";
@@ -70,7 +71,15 @@ export function createDb(
     max: cfg.poolMax,
     connectionTimeoutMillis: 15_000,
     idleTimeoutMillis: 30_000,
-    ...(cfg.ssl ? { ssl: { rejectUnauthorized: true, ...(cfg.sslServerName ? { servername: cfg.sslServerName } : {}) } } : {}),
+    ...(cfg.ssl ? {
+          ssl: {
+            rejectUnauthorized: true,
+            // pg overwrites `servername` with the connection host, so a tunnel to localhost is checked here instead.
+            ...(cfg.sslServerName
+              ? { checkServerIdentity: (_host: string, cert: tls.PeerCertificate) => tls.checkServerIdentity(cfg.sslServerName!, cert) }
+              : {}),
+          },
+        } : {}),
     options: `-c search_path=${schema}${cfg.statementTimeoutMs ? ` -c statement_timeout=${Math.floor(cfg.statementTimeoutMs)}` : ""}`,
   });
   // A dropped idle connection must not crash the process.
