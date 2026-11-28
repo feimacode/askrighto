@@ -21,6 +21,8 @@ export interface DbConfig {
   schema: string;
   poolMax: number;
   ssl: boolean;
+  /** Host name the TLS certificate is checked against, for a connection through a tunnel to localhost. */
+  sslServerName?: string;
 }
 
 export function dbConfig(
@@ -34,6 +36,7 @@ export function dbConfig(
     schema: env.DATABASE_SCHEMA ?? "askrighto",
     poolMax: Number.isFinite(poolMax) && poolMax > 0 ? poolMax : 5,
     ssl: /^(1|true|require)$/i.test(env.ASKRIGHTO_DB_SSL ?? ""),
+    ...(env.ASKRIGHTO_DB_SSL_SERVERNAME ? { sslServerName: env.ASKRIGHTO_DB_SSL_SERVERNAME } : {}),
   };
 }
 
@@ -57,6 +60,7 @@ export interface Db {
 export function createDb(
   cfg: Pick<DbConfig, "url" | "schema" | "poolMax"> & {
     ssl?: boolean;
+    sslServerName?: string;
     statementTimeoutMs?: number;
   },
 ): Db {
@@ -66,7 +70,7 @@ export function createDb(
     max: cfg.poolMax,
     connectionTimeoutMillis: 15_000,
     idleTimeoutMillis: 30_000,
-    ...(cfg.ssl ? { ssl: { rejectUnauthorized: true } } : {}),
+    ...(cfg.ssl ? { ssl: { rejectUnauthorized: true, ...(cfg.sslServerName ? { servername: cfg.sslServerName } : {}) } } : {}),
     options: `-c search_path=${schema}${cfg.statementTimeoutMs ? ` -c statement_timeout=${Math.floor(cfg.statementTimeoutMs)}` : ""}`,
   });
   // A dropped idle connection must not crash the process.
