@@ -115,6 +115,10 @@ function onlyAvailableWith(n: unknown): string | undefined {
 /** Cuts a text stream into <Product>…</Product> pieces. Feed chunks in order; each call returns the pieces now complete. */
 export class ProductSplitter {
   private buf = "";
+  /** Characters held waiting for a closing </Product>. A healthy file keeps this to a few product lengths. */
+  get pending(): number {
+    return this.buf.length;
+  }
   feed(chunk: string): string[] {
     this.buf += chunk;
     const out: string[] = [];
@@ -186,6 +190,12 @@ export class HealthAccumulator {
   /** One <Product> element as text. */
   addProduct(xml: string, fileName = "products"): void {
     this.read++;
+    // Closed products are dropped before the costly XML parse. The status element is a plain text value; if the
+    // check is not conclusive the full parse below decides.
+    if (!this.opts.includeClosed && /<ProductStatus[^>]*>\s*Closed\s*<\/ProductStatus>/i.test(xml)) {
+      this.closedSkipped++;
+      return;
+    }
     // The extras and ambulance blocks are large and not used, so they are cut before parsing.
     const slim = xml
       .replace(/<GeneralHealthCover[\s>][\s\S]*?<\/GeneralHealthCover>/, "")
@@ -262,7 +272,9 @@ export class HealthAccumulator {
     const copay = isNode(p.CoPayments) ? attr(p.CoPayments, "CoPaymentType") : undefined;
     const owith = onlyAvailableWith(p.OnlyAvailableWith);
 
-    this.products.push({
+    // Strings cut from the parsed text are V8 "sliced strings" that keep the whole ~16 KB product text alive.
+    // A JSON round trip makes fresh flat strings, so 80,000 kept rows hold kilobytes, not gigabytes.
+    const product: HealthProduct = {
       id,
       insurerId,
       code,
@@ -288,7 +300,8 @@ export class HealthAccumulator {
       coverCodes: letters.join(""),
       waiting,
       ...(infoUrl && /^https?:\/\//.test(infoUrl) ? { infoUrl } : {}),
-    });
+    };
+    this.products.push(JSON.parse(JSON.stringify(product)) as HealthProduct);
   }
 
   finish(): HealthParseResult {
@@ -388,8 +401,12 @@ export async function parseHealthDir(dir: string, opts: ParseOptions = {}): Prom
       if (isFunds) whole += s;
       else {
         for (const piece of sp.feed(s)) acc.addProduct(piece, n);
+        // A product is ~16 KB. A buffer this big means no </Product> is being found: stop with a clear message
+        // rather than growing until the heap runs out.
+        if (sp.pending > 32 << 20) throw new Error(`${n}: over 32 MB with no closing </Product>; the file layout is not what the parser expects`);
       }
     }
+    if (!isFunds && process.env.HEALTH_PROGRESS) console.error(`${n}: done, heap ${Math.round(process.memoryUsage().heapUsed / 1e6)} MB`);
     if (isFunds) acc.addFunds(whole, n);
     hashes.push(`${n}:${h.digest("hex")}`);
   }
