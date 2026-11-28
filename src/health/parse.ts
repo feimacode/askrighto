@@ -186,6 +186,12 @@ export class HealthAccumulator {
   /** One <Product> element as text. */
   addProduct(xml: string, fileName = "products"): void {
     this.read++;
+    // Closed products are dropped before the costly XML parse. The status element is a plain text value; if the
+    // check is not conclusive the full parse below decides.
+    if (!this.opts.includeClosed && /<ProductStatus[^>]*>\s*Closed\s*<\/ProductStatus>/i.test(xml)) {
+      this.closedSkipped++;
+      return;
+    }
     // The extras and ambulance blocks are large and not used, so they are cut before parsing.
     const slim = xml
       .replace(/<GeneralHealthCover[\s>][\s\S]*?<\/GeneralHealthCover>/, "")
@@ -262,7 +268,9 @@ export class HealthAccumulator {
     const copay = isNode(p.CoPayments) ? attr(p.CoPayments, "CoPaymentType") : undefined;
     const owith = onlyAvailableWith(p.OnlyAvailableWith);
 
-    this.products.push({
+    // Strings cut from the parsed text are V8 "sliced strings" that keep the whole ~16 KB product text alive.
+    // A JSON round trip makes fresh flat strings, so 80,000 kept rows hold kilobytes, not gigabytes.
+    const product: HealthProduct = {
       id,
       insurerId,
       code,
@@ -288,7 +296,8 @@ export class HealthAccumulator {
       coverCodes: letters.join(""),
       waiting,
       ...(infoUrl && /^https?:\/\//.test(infoUrl) ? { infoUrl } : {}),
-    });
+    };
+    this.products.push(JSON.parse(JSON.stringify(product)) as HealthProduct);
   }
 
   finish(): HealthParseResult {
