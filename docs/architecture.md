@@ -60,7 +60,7 @@ flowchart LR
   Ops["Operator CLI on the VM"] -->|"sync-energy, courses:load, intl:load"| P
   Files["data/*.yaml (git)"] --> Ops
   CRICOS["CRICOS CSV exports (data.gov.au)"] --> Ops
-  Skills["Plugins: plugin/ (public), plugin-internal/ (testers)"] -.->|"installed on the host, guide tool use"| Hosts
+  Skills["Plugin: plugin/"] -.->|"installed on the host, guide tool use"| Hosts
 ```
 
 Request path (`tools/call`): the host model calls a tool, the server reads stored data from
@@ -103,7 +103,7 @@ Older topic docs stay as deeper references: [`energy-data.md`](energy-data.md),
 | Database | `src/energy/db.ts`, `src/energy/migrations/0001..0004` | Pool, schema guard, embedded migrations (shared by all verticals despite the folder name) |
 | Verticals' modules | `src/energy/*`, `src/courses/*`, `src/intl/*` | Loaders, stores, parsers, calculators |
 | Tools | `src/tools/*` | 3 energy, 8 course and planning, 4 international, plus `list_data_sources` per route; Inkview wrapping |
-| Guidance | `src/guidance/shared.ts`, `plugin/`, `plugin-internal/`, `.claude/skills/` | Shared rules, skills, maintainer review skill |
+| Guidance | `src/guidance/shared.ts`, `plugin/`, `.claude/skills/` | Shared rules, skills, maintainer review skill |
 | Maintainer tooling | `src/compare/*`, `scripts/*` | Coverage report, build, guidance generator, release check, number trace |
 
 Everything below the tools is plain TypeScript functions, so unit tests cover the calculator,
@@ -177,8 +177,7 @@ rights gate applies on both routes in production. Promotion is a settings change
 ### 5.6 Skills and plugins
 
 Server instructions go to every host on `initialize`; skills add multi-turn intake and wording. The
-public plugin (`plugin/`) holds `ask-righto-grounding` and five energy journey skills (`energy-start`, `energy-current-plan`, `energy-readings`, `energy-compare`, `energy-plan-rates`), each generated from one source in `src/guidance/energy/` that `get_energy_guide` also serves. The internal
-plugin (`plugin-internal/`) holds the domestic course skills (`domestic-course-research` and six more) and `intl-course-finder` for testers. The
+public plugin (`plugin/`) holds `ask-righto-grounding` and five energy journey skills (`energy-start`, `energy-current-plan`, `energy-readings`, `energy-compare`, `energy-plan-rates`), each generated from one source in `src/guidance/energy/` that `get_energy_guide` also serves. Since 28 Nov 2026 the same plugin also holds the domestic course skills (`domestic-course-research` and six more), `intl-course-finder`, `health-cover-comparison` and `home-loan-comparison`. The
 base rules come from one file, `src/guidance/shared.ts`, which feeds both the server instructions and
 a generated `rules.md`; CI fails if the generated copy is stale. A maintainer-only skill
 (`.claude/skills/ask-righto-answer-review`) repeats the hand protocol for checking answers, with

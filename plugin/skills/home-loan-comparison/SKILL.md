@@ -1,6 +1,6 @@
 ---
 name: home-loan-comparison
-description: Use when someone asks to compare Australian home loan rates or fees, see published rates for owner-occupier or investor loans, or work out repayments on a rate. Reads lenders' own published data and gives information only, no advice. Internal testers only.
+description: Use when someone asks to compare Australian home loan rates or fees, see published rates for owner-occupier or investor loans, or work out repayments on a rate. Reads lenders' own published data and gives information only, no advice.
 ---
 
 # Home loan comparison

@@ -25,25 +25,26 @@ flowchart TB
     G["ask-righto-grounding"]
     E["energy-start, energy-current-plan, energy-readings,<br/>energy-compare, energy-plan-rates<br/>(+ references/read-your-bill.md, worked-example.md)"]
   end
-  subgraph INT["plugin-internal/ (name askrighto-internal, testers only)"]
+  subgraph MORE["also in plugin/ (merged in from the old internal plugin, 28 Nov 2026)"]
     V["domestic-course-research + 6 course skills"]
     I["intl-course-finder"]
+    H["health-cover-comparison, home-loan-comparison"]
   end
-  MKT[".claude-plugin/marketplace.json<br/>lists both plugins"] --> PUB
-  MKT --> INT
+  MKT[".claude-plugin/marketplace.json<br/>lists the one plugin"] --> PUB
   E -->|"says: follow"| G
   V -->|"says: follow"| G
   I -->|"says: follow"| G
+  H -->|"says: follow"| G
   RULES --- G
   MAINT[".claude/skills/ask-righto-answer-review<br/>maintainer only, not in any plugin"]
 ```
 
 | Piece | Path | Notes |
 | --- | --- | --- |
-| Public plugin | `plugin/.claude-plugin/plugin.json`, `plugin/skills/` | Name `askrighto`, version 0.1.0. Skills: `ask-righto-grounding` and the five energy journey skills. Safe to list: energy is the only public vertical. |
-| Internal plugin | `plugin-internal/.claude-plugin/plugin.json`, `plugin-internal/skills/` | Name `askrighto-internal`. Skills: `domestic-course-research`, `subject-prerequisite-check`, `course-compare`, `admissions-timeline`, `entry-pathways`, `scaling-reader`, `interstate-applicant`, `intl-course-finder`. Its manifest says it is for testers while the course tools are internal-only, to be installed alongside the public plugin. Not for public listing. |
-| Marketplace | `.claude-plugin/marketplace.json` | One marketplace named `askrighto` with both plugins as relative sources (`./plugin`, `./plugin-internal`). |
-| Maintainer answer-checker | `.claude/skills/ask-righto-answer-review/SKILL.md`, `scripts/trace-numbers.mjs` | Project-level skill for people working in this repo; it is not in either plugin, so users never get it. See [`review-and-comparison.md`](review-and-comparison.md). |
+| Public plugin | `plugin/.claude-plugin/plugin.json`, `plugin/skills/` | Name `askrighto`, version 0.1.0. Skills: `ask-righto-grounding` and the five energy journey skills. Since 28 Nov 2026 it also holds the course, international course, health cover and home loan skills (see `docs/promotion-checklist.md`, decision of 28 Nov 2026). |
+| Internal plugin | retired | The `askrighto-internal` plugin was merged into `plugin/` on 28 Nov 2026 so hosts see one plugin and one connector. |
+| Marketplace | `.claude-plugin/marketplace.json` | One marketplace named `askrighto` with one plugin as a relative source (`./plugin`). |
+| Maintainer answer-checker | `.claude/skills/ask-righto-answer-review/SKILL.md`, `scripts/trace-numbers.mjs` | Project-level skill for people working in this repo; it is not in the plugin, so users never get it. See [`review-and-comparison.md`](review-and-comparison.md). |
 | Shared rules | `src/guidance/shared.ts` | The single source of the base rules sent as server instructions **and** written into the grounding skill's reference. |
 | Generator | `scripts/guidance.mjs` | Bundles `shared.ts` with esbuild, imports it, and writes (or with `--check`, compares) `plugin/skills/ask-righto-grounding/references/rules.md`. |
 

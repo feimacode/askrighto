@@ -35,7 +35,13 @@ describe.skipIf(!existsSync(BUNDLE))("release smoke check", () => {
       )
         env[k] = v;
     proc = spawn(process.execPath, [BUNDLE, "--http"], {
-      env: { ...env, PORT, HOST: "127.0.0.1" },
+      env: {
+        ...env,
+        PORT,
+        HOST: "127.0.0.1",
+        ASKRIGHTO_VERTICALS:
+          "energy,courses-domestic,cricos,home-loans,health-cover,career-outcomes",
+      },
       stdio: ["ignore", "pipe", "pipe"],
     });
     await new Promise<void>((ok) =>

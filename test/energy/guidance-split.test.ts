@@ -33,7 +33,7 @@ describe("journey sources", () => {
 
   it("no longer ships the single energy-bill-comparison skill", () => {
     expect(existsSync(join(SKILLS, "energy-bill-comparison"))).toBe(false);
-    expect(readdirSync(SKILLS).sort()).toEqual(["ask-righto-grounding", ...JOURNEY_IDS].sort());
+    expect(readdirSync(SKILLS)).toEqual(expect.arrayContaining(["ask-righto-grounding", ...JOURNEY_IDS]));
   });
 
   it("fails guidance:check when a generated skill drifts from its source", () => {
