@@ -6,7 +6,7 @@
 ## 2. Other verticals (proposed in design.md; build after Iven's go, one PR each)
 - [x] 2.1 Courses: search first, ask state only for admissions topics; `get_admissions_sources` with no state returns headline pages
 - [x] 2.2 International courses: skill and instructions search first
-- [ ] 2.2b International courses: counts by level and sector on thin searches; say which filter to relax (not built)
+- [x] 2.2b International courses: counts by level and sector on thin searches; say which filter to relax
 - [x] 2.3 Home loans: read lenders' published facts first, no example-rate table (Iven, 29 Nov)
 - [x] 2.4 Career outcomes: instructions show the outlook for the closest matches
 - [ ] 2.4b Career outcomes: empty-search suggestions and a short skill (not built)
