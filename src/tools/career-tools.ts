@@ -43,6 +43,31 @@ interface FindData {
   notice: string;
 }
 
+const SUGGEST_MAX = 8;
+/**
+ * Occupations to offer when a search finds none: names that share a whole word with the query, or a word that begins
+ * the same four letters (so "nurses" finds "nurse"). Best first (more shared words), then by name. Names only, from the
+ * published list; nothing is guessed.
+ */
+function suggest(all: Occupation[], words: string[]): { code: string; name: string }[] {
+  const stems = words.filter((w) => w.length >= 4).map((w) => w.slice(0, 4));
+  const score = (name: string) => {
+    const n = lower(name);
+    const parts = n.split(/[^a-z0-9]+/).filter(Boolean);
+    let hits = 0;
+    for (const w of words) if (parts.includes(w)) hits += 2;
+    for (const st of stems) if (parts.some((p) => p.startsWith(st))) hits += 1;
+    return hits;
+  };
+  return all
+    .filter((o) => o.level === 4 && !o.nfd)
+    .map((o) => ({ o, hits: score(o.name) }))
+    .filter((x) => x.hits > 0)
+    .sort((x, y) => y.hits - x.hits || x.o.name.localeCompare(y.o.name) || x.o.code.localeCompare(y.o.code))
+    .slice(0, SUGGEST_MAX)
+    .map((x) => ({ code: x.o.code, name: x.o.name }));
+}
+
 export const findOccupations = defineTool({
   name: "find_occupations",
   title: "Find occupations by name",
@@ -60,10 +85,17 @@ export const findOccupations = defineTool({
         .filter((o) => o.level === 4 && !o.nfd)
         .filter((o) => words.every((w) => lower(o.name).includes(w)))
         .sort((x, y) => x.name.localeCompare(y.name) || x.code.localeCompare(y.code));
-      if (list.length === 0)
-        return notFound("not_in_dataset", `No occupation in the Jobs and Skills Australia projections has a name containing "${a.query}". Try a shorter or different word, or see ${CAREER_OFFICIAL_URL}.`, {
-          officialUrl: CAREER_OFFICIAL_URL,
-        });
+      if (list.length === 0) {
+        const suggestions = suggest(d.occupations, words);
+        const text = suggestions.length
+          ? ` Occupations whose names share a word with it: ${suggestions.map((o) => `${o.name} (code ${o.code})`).join("; ")}. Show these and ask which is closest, or use a code with get_occupation_outlook.`
+          : " No occupation name shares a word with it. Ask what the person does or enjoys in other words.";
+        return notFound(
+          "not_in_dataset",
+          `No occupation in the Jobs and Skills Australia projections has a name containing "${a.query}". Try a shorter or different word, or see ${CAREER_OFFICIAL_URL}.${text}`,
+          { officialUrl: CAREER_OFFICIAL_URL, suggestions },
+        );
+      }
       const limit = a.limit ?? 10;
       const page = list.slice(0, limit);
       return okResult(d, {

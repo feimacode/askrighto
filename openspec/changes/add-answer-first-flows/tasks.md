@@ -9,6 +9,6 @@
 - [ ] 2.2b International courses: counts by level and sector on thin searches; say which filter to relax (not built)
 - [x] 2.3 Home loans: read lenders' published facts first, no example-rate table (Iven, 29 Nov)
 - [x] 2.4 Career outcomes: instructions show the outlook for the closest matches
-- [ ] 2.4b Career outcomes: empty-search suggestions and a short skill (not built)
+- [x] 2.4b Career outcomes: empty-search suggestions and a short skill
 - [x] 2.5 Energy: ask invoice vs benchmark vs other, search at once (Iven, 29 Nov)
 - [x] 2.6 One minimal-first-message prompt per vertical: `docs/answer-first-prompts.md` (not yet run on real hosts)

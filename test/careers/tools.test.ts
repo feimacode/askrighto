@@ -36,6 +36,23 @@ describe("career outcomes tools", () => {
     expect((r as unknown as { details: { officialUrl: string } }).details.officialUrl).toMatch(/jobsandskills\.gov\.au/);
   });
 
+  it("suggests occupations that share a word when a search finds none, and says so when nothing does", async () => {
+    const c = await connectCareers();
+    // "executive" is not a whole word of the name "Chief Executives ...": the fixture's own names decide, not a guess.
+    const sharing = await call(c, "find_occupations", { query: "chief astronaut" });
+    expect(sharing.found).toBe(false);
+    const det = (r: unknown) => (r as { details: { suggestions: { code: string; name: string }[] } }).details;
+    expect(det(sharing).suggestions.map((o) => o.code)).toContain("1111");
+    expect(sharing.message).toMatch(/share a word with it:.*\(code 1111\)/);
+    // A plural finds the singular's names through the four-letter stem.
+    const stem = await call(c, "find_occupations", { query: "executivez" });
+    expect(det(stem).suggestions.length).toBeGreaterThan(0);
+    // Nothing shared: no suggestions and no invented ones.
+    const none = await call(c, "find_occupations", { query: "astronaut" });
+    expect(det(none).suggestions).toEqual([]);
+    expect(none.message).toMatch(/No occupation name shares a word/);
+  });
+
   it("returns the published outlook with source, periods and the skill level as a level of study", async () => {
     const r = await call(await connectCareers(), "get_occupation_outlook", { code: "2411" });
     expect(r.found).toBe(true);

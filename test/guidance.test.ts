@@ -89,6 +89,7 @@ describe("vertical skills", () => {
     const { internationalVertical } = await import("../src/intl/vertical.js");
     const { homeLoansVertical } = await import("../src/homeloans/vertical.js");
     const { healthVertical } = await import("../src/health/vertical.js");
+    const { careersVertical } = await import("../src/careers/vertical.js");
     const names = new Set(
       [
         ...allTools,
@@ -96,6 +97,7 @@ describe("vertical skills", () => {
         ...internationalVertical.tools,
         ...healthVertical.tools,
         ...homeLoansVertical.tools,
+        ...careersVertical.tools,
       ].map((t) => t.name),
     );
     for (const f of ALL.flatMap(walk).filter((p) => p.endsWith(".md"))) {
