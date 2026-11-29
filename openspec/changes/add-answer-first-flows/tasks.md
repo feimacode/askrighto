@@ -4,9 +4,11 @@
 - [ ] 1.3 Lifetime Health Cover loading with no age: show the rule
 
 ## 2. Other verticals (proposed in design.md; build after Iven's go, one PR each)
-- [ ] 2.1 Courses: search first, ask state only for admissions topics; `get_admissions_sources` with no state returns headline pages
-- [ ] 2.2 International courses: facets on thin searches; say which filter to relax
-- [ ] 2.3 Home loans: no lender or rate needed to start; illustrative-rate table (needs Iven's confirmation)
-- [ ] 2.4 Career outcomes: empty search suggests occupation groups; short skill
-- [ ] 2.5 Energy: typical-usage answer from postcode first, invoice as the refinement (reverses invoice-first; needs Iven's go)
-- [ ] 2.6 One minimal-first-message eval prompt per vertical
+- [x] 2.1 Courses: search first, ask state only for admissions topics; `get_admissions_sources` with no state returns headline pages
+- [x] 2.2 International courses: skill and instructions search first
+- [ ] 2.2b International courses: counts by level and sector on thin searches; say which filter to relax (not built)
+- [x] 2.3 Home loans: read lenders' published facts first, no example-rate table (Iven, 29 Nov)
+- [x] 2.4 Career outcomes: instructions show the outlook for the closest matches
+- [ ] 2.4b Career outcomes: empty-search suggestions and a short skill (not built)
+- [x] 2.5 Energy: ask invoice vs benchmark vs other, search at once (Iven, 29 Nov)
+- [x] 2.6 One minimal-first-message prompt per vertical: `docs/answer-first-prompts.md` (not yet run on real hosts)

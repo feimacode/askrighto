@@ -1,16 +1,19 @@
 import { z } from "zod";
 import { defineTool } from "../core/define-tool.js";
-import { found, notFound } from "../core/grounded.js";
+import { found, notFound, type Grounded } from "../core/grounded.js";
 import { filterCourses, findCourse } from "../courses/catalogue.js";
 import { withCatalogue } from "../courses/index.js";
 import { AGGREGATE_NOTICE } from "../courses/notice.js";
 import {
   COMPARABILITY_NOTICE,
+  SOURCES,
   STATE_INFO,
   STATES,
   TOPICS,
   UNVERIFIED_WARNING,
   sourcesFor,
+  type SourceEntry,
+  type StateInfo,
 } from "../courses/sources.js";
 import { REGIONS } from "../courses/types.js";
 import {
@@ -129,6 +132,15 @@ export const getCourse = defineTool({
 // ---------------------------------------------------------------- get_admissions_sources
 const topic = z.enum([...TOPICS, "all"]);
 
+interface AdmissionsData {
+  /** The one state asked about, or null when none was given (then `overview` lists every system). */
+  state: StateInfo | null;
+  overview: StateInfo[];
+  sources: SourceEntry[];
+  rules: string;
+  notice: string;
+}
+
 export const getAdmissionsSources = defineTool({
   name: "get_admissions_sources",
   title: "Find admissions pages for a state",
@@ -142,13 +154,31 @@ export const getAdmissionsSources = defineTool({
   destructiveHint: false,
   openWorldHint: false,
   datasets: ["admissions-links"] as const,
-  handler: (a) => {
-    if (!a.state)
-      return notFound(
-        "needs_input",
-        "Which state's admissions system applies: Victoria (VTAC), NSW (UAC), the ACT (UAC) or Queensland (QTAC)? It depends on where the student studies senior secondary, not on where they live now or which university they want. Ask the student, then call again with state.",
-        { states: [...STATES] },
-      );
+  handler: (a): Grounded<AdmissionsData> => {
+    if (!a.state) {
+      // Answer first: with no state, list each system's centre and say the choice depends on where senior secondary is studied.
+      const overview = STATES.map((st) => STATE_INFO[st]);
+      return found({
+        data: {
+          state: null,
+          overview,
+          sources: [],
+          rules:
+            "No state was given, so this lists each system's admissions centre. Which one applies depends on where the student studies senior secondary, not on where they live now or which university they want. Tell the student this is a general starting point, then ask which state they study in (or call again with state) for the pages to read, dates and scaling. " +
+            AGGREGATE_NOTICE +
+            " " +
+            COMPARABILITY_NOTICE,
+          notice: "Links only: Ask Righto has not read these pages and stores nothing from them. General information, not advice.",
+        },
+        source: {
+          name: "VTAC, UAC and QTAC official sites (links only)",
+          url: STATE_INFO.vic.centreUrl,
+          licence: "Links only; Ask Righto stores no content from these sites",
+        },
+        asOf: `${SOURCES.map((x) => x.checkedOn ?? x.indexedOn).sort()[0]!}T00:00:00Z`,
+        warnings: [],
+      });
+    }
     const info = STATE_INFO[a.state];
     const sources = sourcesFor(a.state, a.topic ?? "all");
     const unverified = sources.some((s) => !s.checkedOn);
@@ -156,6 +186,7 @@ export const getAdmissionsSources = defineTool({
     return found({
       data: {
         state: info,
+        overview: [],
         sources,
         rules:
           "Read the page, then quote only the checklist items with the page link and the time you read them, labelled as read by the assistant. Never send what you read back to an Ask Righto tool. Stop at a bot check or login. " +
@@ -174,7 +205,15 @@ export const getAdmissionsSources = defineTool({
     });
   },
   render: (d) =>
-    [
+    d.state === null
+      ? [
+          ...d.overview.map(
+            (o) => `- ${o.stateName}: apply through ${o.centre} (${o.centreUrl}); certificate ${o.certificate} (${o.authority}).`,
+          ),
+          d.rules,
+          d.notice,
+        ].join("\n")
+      : [
       `${d.state.stateName}: apply through ${d.state.centre} (${d.state.centreUrl}); certificate ${d.state.certificate} (${d.state.authority}). Entry figures here are named: ${d.state.figureKinds.join(", ")} (names as indexed, not confirmed).`,
       ...d.sources.map(
         (s) =>

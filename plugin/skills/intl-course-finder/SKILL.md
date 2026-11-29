@@ -9,8 +9,8 @@ Follow the `ask-righto-grounding` skill for quoting results. If the user gives d
 
 ## Steps
 
-1. **Check the student's status.** These tools are for students on a student visa or who will need one, whether still overseas or already in Australia and exploring or switching courses. If it is not clear, ask once: "Are you studying as an international student on a student visa, or as an Australian or New Zealand citizen or permanent resident?" Citizens and permanent residents use the domestic course tools. Never guess from nationality, name, accent or location.
-2. **Ask what they want.** Field of study, level and, if known, provider or CRICOS course code.
+1. **Check the student's status, only if it is unclear.** These tools are for students on a student visa or who will need one, whether still overseas or already in Australia and exploring or switching courses. If it is not clear, ask once: "Are you studying as an international student on a student visa, or as an Australian or New Zealand citizen or permanent resident?" Citizens and permanent residents use the domestic course tools. Never guess from nationality, name, accent or location.
+2. **Search with what you have.** If the first message names a topic, level or provider, search straight away and ask nothing else yet. Afterwards offer one or two ways to narrow it (level, state, duration, fee), most useful first. Only ask for the field, level or provider when the message gives nothing to search on.
 3. **Search.** Use `search_international_courses` before naming any course. The `query` matches words in the course or provider name, so it is not a topic search:
    - Search with full words and several terms, then merge the results. For AI, try "artificial intelligence", "machine learning" and "data science" separately, with the `level`, `state` (VIC for Melbourne) and `maxDurationWeeks` filters (a 3 year bachelor is 156 weeks). Add `field` "information technology" for a wider sweep.
    - Say which terms you searched. Do not swap one topic for another (for example data science for AI) without telling the student.

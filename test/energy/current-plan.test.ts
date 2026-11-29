@@ -24,7 +24,7 @@ const d = URL ? describe : describe.skip;
 describe("invoice-first guidance", () => {
   it("asks for the invoice first, lists the fields, bans identifiers, and routes moving house to typical usage", () => {
     const t = serverInstructions();
-    expect(t).toMatch(/latest invoice before any tool call/i);
+    expect(t).toMatch(/ask whether they have their latest invoice/i);
     expect(t).toMatch(/Never put the user's name, address, account number or NMI into any tool/);
     expect(journeyBody("energy-start")).toMatch(/moving house or moving in/);
     const steps = journeyBody("energy-current-plan");

@@ -84,11 +84,14 @@ describe("course tools (index-only)", () => {
     expect(text).not.toMatch(/scaled score of \d/);
   });
 
-  it("asks which state when none is given, and calls nothing", async () => {
+  it("lists every system's centre when no state is given, and says to ask which applies", async () => {
     const c = await connectCourses();
-    const { data } = await call(c, "get_admissions_sources", {});
-    expect(data).toMatchObject({ found: false, reason: "needs_input" });
-    expect(data.message).toMatch(/Which state/);
+    const { data, text } = await call(c, "get_admissions_sources", {});
+    expect(data.found).toBe(true);
+    expect(data.data.state).toBeNull();
+    expect(data.data.overview.map((o: { centre: string }) => o.centre).join(" ")).toMatch(/VTAC.*UAC.*QTAC/);
+    expect(data.data.sources).toEqual([]);
+    expect(text).toMatch(/depends on where the student studies senior secondary/);
   });
 
   it.each([
