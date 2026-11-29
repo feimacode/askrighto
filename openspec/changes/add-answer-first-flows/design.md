@@ -25,6 +25,15 @@ Health cover is done (PR #115). Review of the other verticals:
 - Propose (this reverses the invoice-first decision, so it needs Iven's go): ask home or business, postcode and fuel in one message, run `search_energy_plans` and a typical-usage comparison straight away (the AER benchmark tier already exists), label it "typical household usage, not yours", then offer the invoice or smart meter readings as the way to a more accurate figure. Distributor: if the postcode has several, show the plans that are the same on all and ask which one is on the bill for the rest. Home or business stays a required choice (no assumption, per the rules) but is asked in the same message as the postcode.
 - Risk to check: invoice-first was chosen to stop early inaccurate figures being acted on. The mitigation is the existing wording "lower estimate for the usage given" plus a typical-usage label on every figure.
 
+## Subject prerequisites
+- Needs course, state and subjects, which are the question itself, so they stay. With a course named but no subjects, show the course page's prerequisite lines first, then ask for the subjects.
+
+## Energy, household size
+- Typical usage needs the household size (never assumed): ask "how many people live there?" as the one question, then give the labelled typical estimate.
+
+## Careers, addition
+- Show the top matches' outlook with the match list instead of asking which occupation first.
+
 ## Cross-cutting
 - Host instructions per vertical get the same "answer first, refine after" bullet used for health cover.
 - Add one eval prompt per vertical with only a minimal first message (e.g. "I'm in Victoria and want to compare home loans") and check the reply gives a sourced result, an assumptions sentence and a refine invitation, never a form.
