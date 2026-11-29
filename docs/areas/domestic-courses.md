@@ -10,7 +10,7 @@ Rewritten 27 Nov 2026 for `switch-to-index-only`. The earlier version described 
 
 ## Tools (internal route only)
 
-`search_domestic_courses`, `get_domestic_course`, `get_admissions_sources` (see [course-tools.md](../course-tools.md)). The vertical flag is still `courses-domestic`; the public route serves energy only.
+`search_domestic_courses`, `get_domestic_course`, `get_admissions_sources` (see [course-tools.md](../course-tools.md)). The vertical flag is still `courses-domestic`; the public route serves it with every other vertical (decision of 28 Nov 2026).
 
 ## Commands
 
