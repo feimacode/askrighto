@@ -766,10 +766,12 @@ export const checkLevySurchargeBreakeven = defineTool({
 
 interface LhcData {
   asAt: string;
-  loadingPercent: number;
+  /** Null when no age was given: the rule is shown and no figure is worked out. */
+  loadingPercent: number | null;
   removed: boolean;
   yearsOver30: number;
   rule: string;
+  assumptions: string[];
   hospitalComponentNote: string;
   ruleSourceUrl: string;
   notice: string;
@@ -780,9 +782,15 @@ export const estimateLifetimeHealthCoverLoading = defineTool({
   name: "estimate_lifetime_health_cover_loading",
   title: "Estimate the Lifetime Health Cover loading",
   description:
-    "Works out the Lifetime Health Cover loading percentage from the age someone first took hospital cover and the years of continuous cover, using the ATO rule stored by Ask Righto (2 per cent for each year over 30, capped, removed after ten years of continuous paid cover). Returns an explicit not-estimated answer for cases the ATO says change the base day. It gives a percentage only: it does not multiply a premium, since the loading applies to the hospital component. Nothing is stored.",
+    "Works out the Lifetime Health Cover loading percentage from the age someone first took hospital cover and the years of continuous cover, using the ATO rule stored by Ask Righto (2 per cent for each year over 30, capped, removed after ten years of continuous paid cover). Returns an explicit not-estimated answer for cases the ATO says change the base day. It gives a percentage only: it does not multiply a premium, since the loading applies to the hospital component. Nothing is stored. With no age it shows the rule and works out no loading.",
   inputSchema: z.object({
-    ageAtFirstHospitalCover: z.number().int().min(0).max(120).describe("Age in whole years when hospital cover first started"),
+    ageAtFirstHospitalCover: z
+      .number()
+      .int()
+      .min(0)
+      .max(120)
+      .optional()
+      .describe("Age in whole years when hospital cover first started. If unknown, leave out: the rule is shown and no loading is worked out"),
     yearsOfContinuousCover: z.number().int().min(0).max(100).optional().describe("Years of continuous paid hospital cover so far"),
     unusualCircumstances: z
       .boolean()
@@ -794,6 +802,31 @@ export const estimateLifetimeHealthCoverLoading = defineTool({
   handler: (a) =>
     withRates<LhcData>((rates) => {
       const date = todayOr(a.asAt);
+      if (a.ageAtFirstHospitalCover === undefined) {
+        const rule = ruleAt(rates.lhc, date);
+        if (!rule)
+          return notFound("outside_coverage", `Ask Righto holds no Lifetime Health Cover rule in force for ${date}.`, {
+            calcReason: "rules_out_of_range",
+          });
+        return found({
+          data: {
+            asAt: date,
+            loadingPercent: null,
+            removed: false,
+            yearsOver30: 0,
+            rule: `${rule.percentPerYearOver} per cent for each year of age over ${rule.startAge} when hospital cover first started, up to ${rule.capPercent} per cent, ending after ${rule.yearsToRemove} years of continuous paid cover (stored rule; see source)`,
+            hospitalComponentNote:
+              "The loading applies to the hospital part of a premium. Ask Righto does not apply it to a combined premium; ask the insurer for your loaded premium.",
+            assumptions: [
+              "No age at first hospital cover was given, so no loading is worked out. Give that age (and the years of continuous paid cover, if any) and I can work it out from this rule.",
+            ],
+            ruleSourceUrl: rule.source.url,
+            notice: HEALTH_NOTICE,
+            outcome: "rule_shown",
+          },
+          ...rulesSourceOf(rule.source.pageUpdatedOn),
+        }) as Found<LhcData>;
+      }
       const r = estimateLhc(
         rates,
         {
@@ -811,6 +844,7 @@ export const estimateLifetimeHealthCoverLoading = defineTool({
           removed: r.removed,
           yearsOver30: r.yearsOver30,
           rule: "2 per cent for each year over 30, up to the cap, ending after ten years of continuous paid cover (stored rule; see source)",
+          assumptions: [],
           hospitalComponentNote:
             "The loading applies to the hospital part of a premium. Ask Righto does not apply it to a combined premium; ask the insurer for your loaded premium.",
           ruleSourceUrl: r.sourceUrl,
@@ -823,8 +857,11 @@ export const estimateLifetimeHealthCoverLoading = defineTool({
   render: (v) =>
     withNotice(
       [
-        `For ${v.asAt}: loading ${v.loadingPercent}%${v.removed ? " (removed: ten years of continuous cover reached)" : ""}, from ${v.yearsOver30} year(s) over 30 (calculated: ${CALCULATED_NOTE}).`,
+        v.loadingPercent === null
+          ? `For ${v.asAt}: the Lifetime Health Cover rule (no loading is worked out without the age at first hospital cover).`
+          : `For ${v.asAt}: loading ${v.loadingPercent}%${v.removed ? " (removed: ten years of continuous cover reached)" : ""}, from ${v.yearsOver30} year(s) over 30 (calculated: ${CALCULATED_NOTE}).`,
         v.rule,
+        ...v.assumptions,
         v.hospitalComponentNote,
         `ATO source: ${v.ruleSourceUrl}.`,
       ].join("\n"),

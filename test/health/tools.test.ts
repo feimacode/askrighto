@@ -172,6 +172,12 @@ describe("health cover tools", () => {
     const l = await call(c, "estimate_lifetime_health_cover_loading", { ageAtFirstHospitalCover: 40, asAt: "2026-08-01" });
     expect(l.data.data.loadingPercent).toBe(20);
     expect(l.text).toMatch(/hospital part of a premium/);
+    const none = await call(c, "estimate_lifetime_health_cover_loading", { asAt: "2026-08-01" });
+    expect(none.data).toMatchObject({ found: true, data: { loadingPercent: null, outcome: "rule_shown" } });
+    expect(none.data.data.rule).toMatch(/2 per cent for each year of age over 30/);
+    expect(none.data.data.assumptions[0]).toMatch(/Give that age/);
+    expect(none.text).toMatch(/no loading is worked out/);
+    expect(none.text).not.toMatch(/loading \d+%/);
     const u = await call(c, "estimate_lifetime_health_cover_loading", { ageAtFirstHospitalCover: 40, unusualCircumstances: true });
     expect(u.data).toMatchObject({ found: false, details: { calcReason: "base_day_unclear" } });
     const r = await call(c, "get_health_cover_rules", { asAt: "2026-08-01" });
