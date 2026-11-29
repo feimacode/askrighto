@@ -32,6 +32,29 @@ describe("health cover tools", () => {
     expect(z.toJSONSchema(HEALTH_TOOLS[0]!.inputSchema)).toBeTruthy();
   });
 
+  it("answers first with partial information and says what it assumed", async () => {
+    const c = await connectHealth();
+    const search = await call(c, "search_health_cover_products", {});
+    expect(search.data.found).toBe(true);
+    expect(search.data.data.assumptions.join(" ")).toMatch(/does not yet use.*state.*who is covered/);
+    expect(search.text).toMatch(/more accurate/);
+    const full = await call(c, "search_health_cover_products", {
+      state: "VIC", household: "single", coverType: "combined", requiredCategories: ["PregnancyBirth"], maxExcess: 1000,
+    });
+    expect(full.data.data.assumptions).toEqual([]);
+
+    const reb = await call(c, "estimate_premium_after_rebate", { productId: COMBO, asAt: "2026-08-01" });
+    expect(reb.data.found).toBe(true);
+    expect(reb.data.data.scenarios.map((r: { tier: string }) => r.tier)).toEqual(["base", "tier1", "tier2", "tier3"]);
+    expect(reb.data.data.assumptions.join(" ")).toMatch(/under 65 is assumed/);
+    expect(reb.data.data.assumptions.join(" ")).toMatch(/every tier/);
+    expect(bannedInHealth(reb.text)).toEqual([]);
+
+    const sur = await call(c, "check_levy_surcharge_breakeven", { productId: COMBO });
+    expect(sur.data.found).toBe(false);
+    expect(sur.text).toMatch(/get_health_cover_rules/);
+  });
+
   it("builds its Inkview components without validation errors", async () => {
     const err = vi.spyOn(console, "error").mockImplementation(() => {});
     const c = await connectHealth();

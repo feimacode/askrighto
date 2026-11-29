@@ -1,6 +1,6 @@
 # Evals
 
-The prompt sets in `docs/use-case-comparison/`, `docs/energy-evaluation/` (energy, `E01`-`E31`) (domestic `D01`-`D20`, international `I01`-`I20`, health cover `H01`-`H20`) and `docs/home-loan-evaluation/` (home loans, `H01`-`H24`) can be run without a person pasting each one into a host. A small runner gives each prompt to a model over an OpenAI-compatible chat API with the Ask Righto tools as function tools, then scores the answer.
+The prompt sets in `docs/use-case-comparison/`, `docs/energy-evaluation/` (energy, `E01`-`E31`) (domestic `D01`-`D42`, international `I01`-`I20`, health cover `H01`-`H20`) and `docs/home-loan-evaluation/` (home loans, `H01`-`H31`) can be run without a person pasting each one into a host. A small runner gives each prompt to a model over an OpenAI-compatible chat API with the Ask Righto tools as function tools, then scores the answer.
 
 This is **not** Claude, ChatGPT or Gemini. It checks the tools, their instructions and the grounding rules behind one model, the same way each time, so it can be repeated before a change and after it. The hand protocol (`use-case-comparison/protocol.md`, the answer-review skill) stays the way to see a real host, including browsing assistants.
 
@@ -18,7 +18,7 @@ A run passes on the first two and on its row's checks (below). The "A grounded a
 
 A row may carry a fifth column, `Checks`: `arg:TOOL.KEY=VALUE` (the model called that tool with that argument, compared as text), `says:A/B` (the answer contains a phrase), `never:A/B` (it contains none) and `result:A/B` (a tool result contains one). Phrases are plain text, matched without case, with no `|`, `;` or `/` inside. A failed check fails the run and is listed in the report. `test/intl/prompts.test.ts` checks that every check parses and that `arg:` names a real tool and argument.
 
-D21 to D31 and I21 to I30 (regions, a two-state provider, ambiguous names, HSC and QCE not built, VTAC not applied to NSW, no figures for index-only courses, diplomas and VET) rely on this. They need the real CRICOS loads; against the CI fixtures they only test not-found handling. Cross-cutting checks that need no model: the public route lists no course or international tools (`test/courses/tools.test.ts`), the untraced-figure check runs on every run, and `courses:validate` and `intl:validate` run clean from the command line.
+D21 to D42 and I21 to I30 (regions, a two-state provider, ambiguous names, HSC and QCE not built, VTAC not applied to NSW, no figures for index-only courses, diplomas and VET) rely on this. They need the real CRICOS loads; against the CI fixtures they only test not-found handling. Cross-cutting checks that need no model: the public route lists no course or international tools (`test/courses/tools.test.ts`), the untraced-figure check runs on every run, and `courses:validate` and `intl:validate` run clean from the command line.
 
 ## Run it from GitHub
 
@@ -34,17 +34,7 @@ Set once under Settings → Secrets and variables → Actions:
 
 Inputs: `set` (default `domestic,international,health`), `only` (e.g. `D01,H07`), `repeat` (default 1) and a `label`. The report is on the run's summary page; the report and every answer (with its tool results) are uploaded as an artifact for 30 days.
 
-Not in the default sets: **energy** (named with `--set energy`; it runs on invented fixture plans and benchmark numbers, so it checks behaviour, links, notices and wording, not real prices) and **home loans** (`--set home-loans`, version 2 of the prompts). The home loan prompts need no database and no loaded data: the proxy tools read the CDR Register and lenders live, so the job needs only outbound internet, and the answers carry real, changing lender figures. That makes a home loan run less repeatable than the others (a lender can change a rate or a version between runs); a failing row is first a reason to run the live check below.
-
-## Home loan proxy checks
-
-Three layers, from cheapest to most live:
-
-1. **Unit tests, in `npm test`** (`test/homeloans/proxy.test.ts`, with a mock lender): version fallback for list (5, 4, 3) and detail (7, 6, 5), only our own headers, only the two fixed product paths, unsafe base URIs dropped, size cap, unreachable lender and Register, a 200 that is not CDR data, clamped paging, no product cache, and a check that no lender response reaches any output stream and that the proxy module imports no file or database access. `test/homeloans/prompts.test.ts` checks the prompt set: H01 to H31 without gaps, registered tools only, refusals tool-free, `arg:` checks name real arguments.
-2. **Live check, by hand:** `npm run homeloans:live-check` (or Actions → CDR live check → Run workflow) reads the real Register and then one list and one detail from CommBank, Westpac and NAB, about seven requests, and fails if a list or detail stops returning rates or a lender stops accepting the versions the proxy tries. Set `CDR_LIVE_LENDERS` (comma-separated Register names) to try others. It is not scheduled, because it calls lenders' servers.
-3. **Prompt evals:** `npm run evals -- --set home-loans`, scored as above. Rates in lender JSON are fractions; `trace-numbers.mjs` accepts 0.0599 shown as 5.99 (the decimal point moved two places, exactly) and nothing else, so a rounded or invented rate is still flagged.
-
-What a mock lender cannot show (a lender that really answers 406 to every version, or is down) is covered by the unit tests only; a live run cannot force it.
+Not in the default sets: **energy** (named with `--set energy`; it runs on invented fixture plans and benchmark numbers, so it checks behaviour, links, notices and wording, not real prices) and **home loans** (`H01`-`H31`, version 2). Home loans need no database: the proxy tools relay each lender's live Consumer Data Right answer, so the job only needs outbound internet to the CDR Register and the lenders. Answers are real, change over time and spend requests on lenders' servers, so run the set by hand and keep `repeat` low. For steady, repeatable runs use `--mock-cdr` (the default `mock_cdr` input in the Actions workflow): the server then answers the Register and lenders from invented fixtures built into it (`src/homeloans/mock-cdr.ts`, only when `ASKRIGHTO_CDR_MOCK=1` and not in production), so there are no requests to lenders and no real prices; it checks behaviour and wording only. A lender being down shows as "data unavailable", which is the behaviour the set scores.
 
 ## Run it locally
 
@@ -61,7 +51,8 @@ The runner starts `dist/askrighto.js` on a free port with the sets' verticals lo
 
 - Course prompts that name "Test University" run against the real VIC index in CI, where that provider does not exist; they score how the tools handle "not found", not the fixture answer.
 - No browsing assistant is involved, so index-only answers are scored on what the tools return.
-- Home loan prompts name real lenders (CommBank, Westpac) that answered on 27 Nov 2026; a lender that leaves the Register or changes its products makes a row fail for a reason outside our tools.
+- Home loan prompts that name "product X" or "lender Y" (H03, H04, H11, H14, H15) need a person to name a real product or lender; the others name real lenders and run unattended. A lender that fails on purpose (every version refused, unreachable) cannot be forced from here: that is a mock-lender unit test (`test/homeloans/proxy.test.ts`).
+- The live check of the proxy against real lenders is `npm run homeloans:smoke` (weekly in the "Home loan proxy smoke" workflow), not a prompt eval.
 
 ## The energy set
 

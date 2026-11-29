@@ -31,7 +31,6 @@ const pngSize = (file) => {
 const words = (t) => t.replace(/```[\s\S]*?```/g, " ").split(/\s+/).filter(Boolean).length;
 
 function common(name, root, files) {
-  const rels = files.map((f) => f.rel);
   const skills = readdirSync(join(root, "skills")).sort();
   if (JSON.stringify(skills) !== JSON.stringify([...CONFIG.publicSkills].sort()))
     bad(name, `skills ${skills.join(",")} are not the public skills`);
@@ -42,7 +41,6 @@ function common(name, root, files) {
     if (/(^|\/)(bin|hooks)\//.test(f.rel) || /\.(exe|dll|so|mcpb|dxt)$/.test(f.rel)) bad(name, `${f.rel} must not ship`);
     if (/^\.app\.json$|\/\.app\.json$/.test(f.rel)) bad(name, `${f.rel}: OpenAI cannot take app references`);
   }
-  if (rels.some((r) => /^skills\/(vce|course|health|home-loan)/.test(r))) bad(name, "an internal skill is packaged");
   const host = new URL(CONFIG.serverUrl).host;
   for (const f of files) {
     if (!/\.(json|md|txt)$/.test(f.rel) && !/SKILL\.md$/.test(f.rel)) continue;

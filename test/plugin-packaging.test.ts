@@ -77,11 +77,9 @@ describe("plugin packaging", () => {
     for (const s of servers) expect(s).not.toHaveProperty("extensions");
   });
 
-  it("lists exactly the public skills and none of the internal ones", () => {
+  it("lists exactly the public skills", () => {
     const pub = readdirSync(join(ROOT, "plugin/skills")).sort();
     expect(pub).toEqual([...config.publicSkills].sort());
-    const internal = readdirSync(join(ROOT, "plugin-internal/skills"));
-    for (const n of internal) expect(pub).not.toContain(n);
   });
 
   it("never puts an internal route or token into a package", () => {
@@ -92,9 +90,6 @@ describe("plugin packaging", () => {
       g.geminiSheet([]),
     ].join("\n");
     expect(all).not.toMatch(/mcp-internal|readyz-internal|metrics-internal/);
-    expect(existsSync(join(ROOT, "plugin/skills/vce-course-research"))).toBe(
-      false,
-    );
   });
 });
 

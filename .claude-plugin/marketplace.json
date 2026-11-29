@@ -9,11 +9,6 @@
       "name": "askrighto",
       "source": "./plugin",
       "description": "Skills and the Ask Righto server for grounded answers from public Australian data."
-    },
-    {
-      "name": "askrighto-internal",
-      "source": "./plugin-internal",
-      "description": "Course, health cover and home loan skills for testers while those tools are internal-only. Not for public listing. Add the internal connector by hand: its address holds a secret token."
     }
   ]
 }

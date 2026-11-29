@@ -2,7 +2,11 @@
 
 A vertical is added to `ASKRIGHTO_PUBLIC_VERTICALS` only through a pull request (or infra change) that records every gate below. Rollback is removing it from the list and redeploying.
 
-For `courses-domestic`, copy this list into the promotion pull request and tick each line with evidence.
+## Decision of 28 November 2026: everything public now
+
+Hosts got confused by two connectors (public and internal), so Iven chose "Everything public now" on the thread decision card. The decision is recorded in `src/core/promotion-waivers.json` and covers `courses-domestic`, `cricos`, `home-loans`, `health-cover` and `career-outcomes`. It waives the gates below for listing: the legal views, two weeks of internal counts, per-vertical host test prompts, and AGENTS.md rule 5 for credit and health insurance comparison. It does not do the work behind them: the legal views for `cdr-banking-live`, `health-cover-products`, `health-cover-rates` and `career-outcomes` are still open and `npm run release:check` keeps listing them. Rollback: remove a vertical from `ASKRIGHTO_PUBLIC_VERTICALS` and redeploy. The live setting lives in feima-infra.
+
+For a vertical added later, copy this list into the promotion pull request and tick each line with evidence.
 
 1. **Rights cleared.** Every dataset the vertical reads is `cleared` in `src/core/rights.json`, with no `cleared_pending_legal_view` left. `npm run release:check` passes and lists no pending legal view.
 2. **Review-by dates current.** No served dataset is past its `reviewBy`; terms pages were re-read and the read dates updated.

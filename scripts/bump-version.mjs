@@ -22,7 +22,6 @@ export const VERSION_FILES = [
     },
   },
   { file: "plugin/askrighto.config.json", get: (j) => j.version, set: (j, v) => void (j.version = v) },
-  { file: "plugin-internal/.claude-plugin/plugin.json", get: (j) => j.version, set: (j, v) => void (j.version = v) },
 ];
 
 export function readVersions(root = ROOT) {
