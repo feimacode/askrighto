@@ -14,7 +14,7 @@ Written 26 Nov 2026 for change `add-plugin-listing-readiness`.
 7. Google: apply for the Connected Apps preview (connected.google.com/console/help/?apply); later paste the `google-connected-apps.json` text to infra.
 
 **Infra (feima-infra)**
-8. Set `ASKRIGHTO_OPENAI_CHALLENGE` (after step 6) and `ASKRIGHTO_GOOGLE_CONNECTED_APPS` (after step 7); load energy data (`npm run sync:energy`) so reviewers see real plans; confirm `/mcp` is public and energy-only.
+8. Set `ASKRIGHTO_OPENAI_CHALLENGE` (after step 6) and `ASKRIGHTO_GOOGLE_CONNECTED_APPS` (after step 7); load energy data (`npm run sync:energy`) so reviewers see real plans; confirm `/mcp` is public and serves all six verticals (29 tools).
 
 **Evidence still missing**
 9. Real installs: upload the Claude zip in Customize > Plugins, the ChatGPT zip to a portal draft, the server in Gemini Connected Apps; record what each accepts. Run `docs/skills/activation-prompts.md` on each host.
