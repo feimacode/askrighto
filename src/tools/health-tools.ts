@@ -195,8 +195,30 @@ interface SearchData {
   categoryStates: Record<string, string>[];
   products: HealthView[];
   notes: string[];
+  /** What the search assumed because the person had not said yet, and what would sharpen it. */
+  assumptions: string[];
   notice: string;
   outcome: string;
+}
+
+/** Plain-words list of what a search left open, so the host can answer now and then offer to refine. */
+export function searchAssumptions(a: {
+  state?: string | undefined;
+  household?: string | undefined;
+  coverType?: string | undefined;
+  requiredCategories?: string[] | undefined;
+  maxExcess?: number | undefined;
+}): string[] {
+  const open: string[] = [];
+  if (!a.state) open.push("state or territory (products are not filtered by state)");
+  if (!a.household) open.push("who is covered: single, couple, family or single parent (all household types are shown)");
+  if (!a.coverType) open.push("hospital, extras or both (all cover types are shown)");
+  if (!a.requiredCategories?.length) open.push("the clinical categories wanted, by name (no category is required)");
+  if (a.maxExcess === undefined) open.push("a maximum excess (any excess is shown)");
+  if (open.length === 0) return [];
+  return [
+    `This answer is based on what you have told me so far. It does not yet use: ${open.join("; ")}. Giving those narrows the list and gives a more accurate result.`,
+  ];
 }
 
 export const searchHealthCoverProducts = defineTool({
@@ -304,6 +326,7 @@ export const searchHealthCoverProducts = defineTool({
         ),
         products: page.map((p) => viewOf(d, p, false)),
         notes,
+        assumptions: searchAssumptions(a),
         outcome: "results",
       }) as unknown as Found<SearchData>;
     }),
@@ -312,6 +335,7 @@ export const searchHealthCoverProducts = defineTool({
       [
         `${d.returned} of ${d.total} matching products, ${d.order}. ${d.matchesWithoutPublishedPremium} matching products have no published premium. ${d.coverage}`,
         ...d.notes,
+        ...d.assumptions,
         ...d.products.map(
           (p, i) =>
             `- ${p.insurer}, ${p.name} (${p.kind}${p.tier ? `, ${p.tier}` : ""}${p.state ? `, ${p.state}` : ""}${p.household ? `, ${p.household}` : ""}). Product id ${p.productId}. ${p.premiums.length ? `Premium: ${p.premiums.join("; ")}. ` : "Premium not published. "}${p.excess ? `Excess ${p.excess}. ` : "Excess not published. "}${Object.entries(d.categoryStates[i] ?? {})
@@ -479,6 +503,10 @@ interface PremiumData {
   ruleEffective: string;
   ruleSourceUrl: string;
   productDataAsOf: string;
+  /** Set when no income tier was given: the figure for every tier. */
+  scenarios?: { tier: string; rebatePercent: string; afterAnnual: string; afterMonthly: string }[];
+  /** What was assumed or left open, with how to sharpen the answer. */
+  assumptions: string[];
   notice: string;
   outcome: string;
 }
@@ -490,7 +518,10 @@ export const estimatePremiumAfterRebate = defineTool({
     "For one product variant, shows the published premium and the premium after the Australian Government rebate for an income tier (or an income and household) and an age band, using the ATO rates in force on a date. If the file already states a premium after that tier it is shown as published; otherwise it is calculated and labelled. Returns an explicit not-estimated answer when the rates for the date are not held, a change is only proposed, or the file does not say whether a premium is before or after rebate. Income is used for this call only and is not stored.",
   inputSchema: z.object({
     productId: z.string().max(200).describe("Product id from search_health_cover_products"),
-    ageBand: z.enum(AGE_BANDS).describe("Age of the oldest person covered: under65, age65to69 or age70plus"),
+    ageBand: z
+      .enum(AGE_BANDS)
+      .optional()
+      .describe("Age of the oldest person covered: under65, age65to69 or age70plus. If unknown, leave out: under65 is used and said to be assumed"),
     incomeTier: z.enum(TIER_CODES).optional().describe("Rebate income tier if known: base, tier1, tier2 or tier3"),
     income: z.number().min(0).max(10_000_000).optional().describe("Income for surcharge purposes in dollars, if no tier is given; not stored"),
     household: z.enum(HOUSEHOLDS).optional().describe("Household type, needed with an income"),
@@ -503,11 +534,60 @@ export const estimatePremiumAfterRebate = defineTool({
       const p = findProduct(d, a.productId);
       if (!p) return notInDataset(a.productId);
       const date = todayOr(a.asAt);
+      const ageBand = a.ageBand ?? "under65";
+      const assumptions: string[] = [];
+      if (!a.ageBand)
+        assumptions.push(
+          "Age of the oldest person was not given, so under 65 is assumed. If the oldest person is 65 or over the rebate is lower; give the age band for a more accurate figure.",
+        );
+      const noIncome = !a.incomeTier && (a.income === undefined || !a.household);
+      if (noIncome) {
+        // No income yet: show every tier instead of asking first.
+        const rows: NonNullable<PremiumData["scenarios"]> = [];
+        let first: Exclude<ReturnType<typeof estimateRebate>, { estimated: false }> | undefined;
+        for (const tier of TIER_CODES) {
+          const r = estimateRebate(rates, p, { ageBand, incomeTier: tier }, date);
+          if (!r.estimated) return notEstimated(r);
+          first ??= r;
+          rows.push({
+            tier,
+            rebatePercent: pctText(r.rebatePercentMilli),
+            afterAnnual: dollars(r.premiumAfterAnnualCents),
+            afterMonthly: dollars(Math.round(r.premiumAfterAnnualCents / 12)),
+          });
+        }
+        assumptions.push(
+          "No income or income tier was given, so the premium after rebate is shown for every tier. Give an income and household type (used for this answer only, not stored) to see the one that applies.",
+        );
+        return found({
+          data: {
+            product: viewOf(d, p, false),
+            asAt: date,
+            tier: "all tiers",
+            ageBand,
+            rebatePercent: "see scenarios",
+            premiumBeforeRebateAnnual: dollars(first!.premiumBeforeAnnualCents),
+            premiumAfterRebateAnnual: "see scenarios",
+            premiumAfterRebateMonthly: "see scenarios",
+            basis: first!.afterBasis,
+            label: first!.afterBasis === "published" ? "as published in the file" : `calculated: ${CALCULATED_NOTE}`,
+            ruleEffective: `${first!.ruleFrom} to ${first!.ruleTo ?? "open"}`,
+            ruleSourceUrl: first!.sourceUrl,
+            productDataAsOf: isoDay(d.sourceDate),
+            scenarios: rows,
+            assumptions,
+            notice: HEALTH_NOTICE,
+            outcome: "scenarios",
+          },
+          ...rulesSourceOf(first!.sourceUpdatedOn),
+          warnings: [`Product premium is from the PHIO file dated ${isoDay(d.sourceDate)}.`, ...premiumChangeWarning(d.sourceDate)],
+        }) as Found<PremiumData>;
+      }
       const est = estimateRebate(
         rates,
         p,
         {
-          ageBand: a.ageBand,
+          ageBand,
           ...(a.incomeTier ? { incomeTier: a.incomeTier } : {}),
           ...(a.income !== undefined ? { income: a.income } : {}),
           ...(estHousehold(a.household, p) ? { household: estHousehold(a.household, p)! } : {}),
@@ -523,7 +603,7 @@ export const estimatePremiumAfterRebate = defineTool({
           product: viewOf(d, p, false),
           asAt: date,
           tier: est.tier,
-          ageBand: a.ageBand,
+          ageBand,
           rebatePercent: pctText(est.rebatePercentMilli),
           premiumBeforeRebateAnnual: dollars(est.premiumBeforeAnnualCents),
           premiumAfterRebateAnnual: dollars(est.premiumAfterAnnualCents),
@@ -533,6 +613,7 @@ export const estimatePremiumAfterRebate = defineTool({
           ruleEffective: `${est.ruleFrom} to ${est.ruleTo ?? "open"}`,
           ruleSourceUrl: est.sourceUrl,
           productDataAsOf: isoDay(d.sourceDate),
+          assumptions,
           notice: HEALTH_NOTICE,
           outcome: est.afterBasis,
         },
@@ -544,9 +625,17 @@ export const estimatePremiumAfterRebate = defineTool({
     withNotice(
       [
         `${v.product.insurer}, ${v.product.name} (${v.product.productId}), for ${v.asAt}.`,
-        `Rebate tier ${v.tier}, age band ${v.ageBand}: rebate ${v.rebatePercent} (rates effective ${v.ruleEffective}).`,
-        `Yearly premium before rebate: ${v.premiumBeforeRebateAnnual}.`,
-        `Yearly premium after rebate: ${v.premiumAfterRebateAnnual} (about ${v.premiumAfterRebateMonthly} a month) (${v.label}).`,
+        ...(v.scenarios
+          ? [
+              `Age band ${v.ageBand}. Yearly premium before rebate: ${v.premiumBeforeRebateAnnual}. Premium after rebate by income tier (${v.label}, rates effective ${v.ruleEffective}):`,
+              ...v.scenarios.map((r) => `- ${r.tier}: rebate ${r.rebatePercent}, ${r.afterAnnual} a year (about ${r.afterMonthly} a month).`),
+            ]
+          : [
+              `Rebate tier ${v.tier}, age band ${v.ageBand}: rebate ${v.rebatePercent} (rates effective ${v.ruleEffective}).`,
+              `Yearly premium before rebate: ${v.premiumBeforeRebateAnnual}.`,
+              `Yearly premium after rebate: ${v.premiumAfterRebateAnnual} (about ${v.premiumAfterRebateMonthly} a month) (${v.label}).`,
+            ]),
+        ...v.assumptions,
         `Product data is from the PHIO file dated ${v.productDataAsOf}. Rates: ${v.ruleSourceUrl}.`,
         CONFIRM,
       ].join("\n"),
@@ -567,6 +656,7 @@ interface SurchargeData {
   ruleSourceUrl: string;
   productDataAsOf: string;
   label: string;
+  assumptions: string[];
   notice: string;
   outcome: string;
 }
@@ -578,9 +668,17 @@ export const checkLevySurchargeBreakeven = defineTool({
     "For one hospital or combined product variant and an income, shows two yearly figures side by side: the Medicare levy surcharge for that income (ATO rates in force on a date) and the product's premium after the rebate, with the difference and which is lower. It states the condition for the exemption and links the ATO. It shows figures only: it does not say whether to buy, keep or drop cover. Income is used for this call only and is not stored.",
   inputSchema: z.object({
     productId: z.string().max(200).describe("Product id from search_health_cover_products (hospital or combined)"),
-    income: z.number().min(0).max(10_000_000).describe("Income for Medicare levy surcharge purposes in dollars (family income for couples and families); not stored"),
-    household: z.enum(HOUSEHOLDS).describe("Household type"),
-    ageBand: z.enum(AGE_BANDS).describe("Age of the oldest person covered"),
+    income: z
+      .number()
+      .min(0)
+      .max(10_000_000)
+      .optional()
+      .describe("Income for Medicare levy surcharge purposes in dollars (family income for couples and families); not stored. If unknown, leave out and the tool points to the thresholds"),
+    household: z.enum(HOUSEHOLDS).optional().describe("Household type. If unknown, leave out and the tool points to the thresholds"),
+    ageBand: z
+      .enum(AGE_BANDS)
+      .optional()
+      .describe("Age of the oldest person covered. If unknown, leave out: under65 is used and said to be assumed"),
     dependentChildren: z.number().int().min(0).max(20).optional().describe("Dependent children"),
     asAt: dateArg,
   }),
@@ -594,6 +692,12 @@ export const checkLevySurchargeBreakeven = defineTool({
           "needs_input",
           "The surcharge test concerns hospital cover. Choose a hospital or combined product.",
         );
+      if (a.income === undefined || !a.household)
+        return notFound(
+          "needs_input",
+          "The surcharge depends on income and household type, which were not given, so no figure is worked out. Meanwhile, call get_health_cover_rules to show the surcharge thresholds and rates, and offer to run this again if the person shares an income and household (used for that answer only, not stored). Do not guess an income.",
+        );
+      const ageBand = a.ageBand ?? "under65";
       const date = todayOr(a.asAt);
       const sur = estimateSurcharge(
         rates,
@@ -605,7 +709,7 @@ export const checkLevySurchargeBreakeven = defineTool({
         rates,
         p,
         {
-          ageBand: a.ageBand,
+          ageBand,
           income: a.income,
           household: a.household,
           ...(a.dependentChildren !== undefined ? { dependentChildren: a.dependentChildren } : {}),
@@ -635,6 +739,9 @@ export const checkLevySurchargeBreakeven = defineTool({
           ruleSourceUrl: sur.sourceUrl,
           productDataAsOf: isoDay(d.sourceDate),
           label: reb.afterBasis === "published" ? "premium as published" : `calculated: ${CALCULATED_NOTE}`,
+          assumptions: a.ageBand
+            ? []
+            : ["Age of the oldest person was not given, so under 65 is assumed for the rebate. Give the age band for a more accurate figure."],
           notice: HEALTH_NOTICE,
           outcome: "compared",
         },
@@ -649,6 +756,7 @@ export const checkLevySurchargeBreakeven = defineTool({
         `Medicare levy surcharge for this income (${v.surchargeTier}, ${v.surchargeRate}): ${v.surchargeAnnual} a year.`,
         `Premium after rebate: ${v.premiumAfterRebateAnnual} a year (${v.label}).`,
         `Difference: ${v.difference}; ${v.lowerOf}.`,
+        ...v.assumptions,
         v.exemptionCondition,
         `The ATO's own calculator and your insurer's quote govern. Rates: ${v.ruleSourceUrl}. Product data is from the PHIO file dated ${v.productDataAsOf}.`,
         "These are figures, not a view on whether to hold cover.",
