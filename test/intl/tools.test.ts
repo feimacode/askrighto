@@ -42,7 +42,6 @@ describe("international tools", () => {
     expect(none.data.found).toBe(false);
   });
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const details = (r: { data: unknown }) => (r.data as any).details;
 
   it("helps on a thin search: counts by level and sector, and which filter to relax", async () => {
