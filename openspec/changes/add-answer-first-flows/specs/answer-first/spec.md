@@ -22,6 +22,13 @@ An assumption SHALL be a stated default or a range computed by a tool from store
 - **WHEN** a person has no invoice and gives only a household size
 - **THEN** the estimate is labelled typical for that household size (the AER benchmark), not the person's own, and the invoice or readings are offered for an accurate comparison
 
+### Requirement: Energy still asks for the invoice
+The energy skill SHALL ask for the latest invoice first and offer three routes: the invoice, no invoice with the benchmark, or another route (readings, a named current plan, or named plans' rates with no usage). It SHALL NOT assume usage or household size.
+
+#### Scenario: No invoice
+- **WHEN** the person says they have no invoice
+- **THEN** the host asks how many people live there, uses the benchmark for that size, labels it typical, and invites the invoice or readings for a more accurate result
+
 ### Requirement: Courses start from the index
 The domestic and international course skills SHALL search the CRICOS index with what the first message gives, and ask the student's state only when the question reaches admissions rules or dates.
 
@@ -29,8 +36,8 @@ The domestic and international course skills SHALL search the CRICOS index with 
 - **WHEN** a student asks which courses exist in a field
 - **THEN** the host searches before asking anything about the state
 
-### Requirement: Home loans start from published rates
-The home loan skill SHALL read published rates for a few lenders with a stated default (owner-occupier, principal and interest, variable) before asking about the loan, and SHALL still refuse approval, borrowing capacity and switching questions.
+### Requirement: Home loans start from the lender's facts
+The home loan skill SHALL read the lender's published rates through the proxy tools before asking about the loan, quote them exactly with link and fetch time, state any default used to narrow them (owner-occupier, principal and interest, variable), and SHALL still refuse approval, borrowing capacity and switching questions.
 
 #### Scenario: "Show me some home loan rates"
 - **WHEN** a person asks this with no other detail
