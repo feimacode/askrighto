@@ -1,0 +1,15 @@
+[
+  {
+    "verticalIds": ["courses-domestic", "cricos", "home-loans", "health-cover", "career-outcomes"],
+    "decidedBy": "Iven",
+    "decidedOn": "2026-11-28",
+    "decision": "Merge the internal endpoint into the public one because hosts get confused by two connectors. Chose \"Everything public now\" on the thread decision card, knowing it overrides the pending legal views, AGENTS.md rule 5 and the checklist gates.",
+    "waives": [
+      "legal view for cdr-banking-live, health-cover-products, health-cover-rates and career-outcomes",
+      "two weeks of internal counts",
+      "per-vertical host test prompts before listing",
+      "AGENTS.md rule 5 for credit (home loans) and health insurance comparison"
+    ],
+    "stillOpen": "The legal views are not done. Each vertical's gates in docs/promotion-checklist.md stay open and are tracked there. Rollback: remove the vertical from ASKRIGHTO_PUBLIC_VERTICALS and redeploy."
+  }
+]

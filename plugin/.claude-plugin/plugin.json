@@ -2,7 +2,7 @@
   "name": "askrighto",
   "displayName": "Ask Righto",
   "version": "0.2.0-beta.1",
-  "description": "Ask Righto answers everyday Australian questions from public data. These skills help the assistant use its tools: quote only tool results, show the source and date, and never guess.",
+  "description": "Ask Righto answers everyday Australian questions from public data: energy plans, uni courses and admissions, health cover and home loans. These skills help the assistant use its tools: quote only tool results, show the source and date, and never guess.",
   "author": {
     "name": "feimacode",
     "url": "https://github.com/feimacode"
@@ -15,6 +15,10 @@
     "energy",
     "electricity",
     "gas",
+    "uni-courses",
+    "admissions",
+    "health-insurance",
+    "home-loans",
     "public-data",
     "compare"
   ],

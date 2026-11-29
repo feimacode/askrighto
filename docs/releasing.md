@@ -6,7 +6,7 @@ One version covers the hosted server image, the Claude plugin, the ChatGPT plugi
 
 - `x.y.z` for a release, `x.y.z-beta.N` (or `-alpha.N`) for a pre-release. We stay below `1.0.0` until the first listing is live.
 - Patch: fixes with the same public tools and listing. Minor: a public tool added or changed, a new skill, new listing text. Major (after 1.0): a public tool removed or its meaning changed. Removing a public tool needs Iven's go, because listed hosts may still call it.
-- The version lives in `package.json` (the server reports it at `/healthz`), `package-lock.json`, `plugin/askrighto.config.json` (it flows into every manifest) and `plugin-internal/.claude-plugin/plugin.json`. Never edit them by hand; use the bump script.
+- The version lives in `package.json` (the server reports it at `/healthz`), `package-lock.json` and `plugin/askrighto.config.json` (it flows into every manifest). Never edit them by hand; use the bump script.
 
 ## 1. Write the changelog
 

@@ -1,7 +1,7 @@
 {
   "name": "askrighto",
   "version": "0.2.0-beta.1",
-  "description": "Ask Righto answers everyday Australian questions from public data. These skills help the assistant use its tools: quote only tool results, show the source and date, and never guess.",
+  "description": "Ask Righto answers everyday Australian questions from public data: energy plans, uni courses and admissions, health cover and home loans. These skills help the assistant use its tools: quote only tool results, show the source and date, and never guess.",
   "homepage": "https://github.com/feimacode/askrighto",
   "repository": "https://github.com/feimacode/askrighto",
   "keywords": [
@@ -9,25 +9,38 @@
     "energy",
     "electricity",
     "gas",
+    "uni-courses",
+    "admissions",
+    "health-insurance",
+    "home-loans",
     "public-data",
     "compare"
   ],
   "serverUrl": "https://askrighto.feimacode.com/mcp",
   "serverName": "askrighto",
   "publicSkills": [
+    "admissions-timeline",
     "ask-righto-grounding",
-    "energy-start",
-    "energy-current-plan",
-    "energy-readings",
+    "course-compare",
+    "domestic-course-research",
     "energy-compare",
-    "energy-plan-rates"
+    "energy-current-plan",
+    "energy-plan-rates",
+    "energy-readings",
+    "energy-start",
+    "entry-pathways",
+    "health-cover-comparison",
+    "home-loan-comparison",
+    "interstate-applicant",
+    "intl-course-finder",
+    "scaling-reader",
+    "subject-prerequisite-check"
   ],
   "marketplace": {
     "name": "askrighto",
     "description": "Ask Righto skills: grounded answers from public Australian data.",
     "owner": "Ask Righto",
-    "pluginDescription": "Skills and the Ask Righto server for grounded answers from public Australian data.",
-    "internalDescription": "Course, health cover and home loan skills for testers while those tools are internal-only. Not for public listing. Add the internal connector by hand: its address holds a secret token."
+    "pluginDescription": "Skills and the Ask Righto server for grounded answers from public Australian data."
   },
   "displayName": "Ask Righto",
   "author": {
@@ -134,6 +147,26 @@
     "list_current_plan_options",
     "get_readings_upload_link",
     "get_energy_guide",
-    "list_data_sources"
+    "list_data_sources",
+    "search_domestic_courses",
+    "get_domestic_course",
+    "get_admissions_sources",
+    "search_international_courses",
+    "get_international_course",
+    "compare_international_courses",
+    "get_international_entry_checklist",
+    "list_home_loan_lenders",
+    "get_home_loan_products",
+    "get_cdr_banking_guide",
+    "calculate_home_loan_repayments",
+    "search_health_cover_products",
+    "get_health_cover_product",
+    "compare_health_cover_products",
+    "estimate_premium_after_rebate",
+    "check_levy_surcharge_breakeven",
+    "estimate_lifetime_health_cover_loading",
+    "get_health_cover_rules",
+    "find_occupations",
+    "get_occupation_outlook"
   ]
 }

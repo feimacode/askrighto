@@ -40,12 +40,18 @@ describe("release process", () => {
     expect(b.changelogProblems(text, "0.3.0")[0]).toMatch(/no "## \[0.3.0\]"/);
   });
 
-  it("names exactly the energy tools as public", () => {
+  it("names the tools of every vertical as public", () => {
     const config = JSON.parse(
       readFileSync(join(ROOT, "plugin/askrighto.config.json"), "utf8"),
     );
     expect(config.publicTools.length).toBeGreaterThan(0);
-    for (const t of config.publicTools as string[])
-      expect(t).not.toMatch(/course|health|home_loan|vce|career/);
+    for (const t of [
+      "search_energy_plans",
+      "search_domestic_courses",
+      "get_home_loan_products",
+      "search_health_cover_products",
+      "find_occupations",
+    ])
+      expect(config.publicTools).toContain(t);
   });
 });

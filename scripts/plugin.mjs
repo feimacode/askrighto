@@ -8,8 +8,8 @@
 //                                      zips (askrighto-claude-plugin.zip, askrighto-chatgpt-plugin.zip,
 //                                      askrighto-gemini-extension.zip) and SHA256SUMS
 //
-// The packages hold only the public skills and the public server URL. The internal route (its URL
-// carries a secret token) and the internal skills are never included.
+// The packages hold the public skills and the public server URL. The internal route (its URL
+// carries a secret token) is never included.
 import { execFileSync } from "node:child_process";
 import {
   cpSync,
@@ -62,11 +62,6 @@ export function marketplace(c = CONFIG) {
     owner: { name: m.owner },
     plugins: [
       { name: c.name, source: "./plugin", description: m.pluginDescription },
-      {
-        name: `${c.name}-internal`,
-        source: "./plugin-internal",
-        description: m.internalDescription,
-      },
     ],
   };
 }
