@@ -42,6 +42,34 @@ describe("international tools", () => {
     expect(none.data.found).toBe(false);
   });
 
+  const details = (r: { data: unknown }) => (r.data as any).details;
+
+  it("helps on a thin search: counts by level and sector, and which filter to relax", async () => {
+    const c = await connectIntl();
+    // Zero matches: the answer says where else the search would find courses.
+    const none = await call(c, "search_international_courses", { sector: "vet" });
+    expect(none.data.found).toBe(false);
+    expect(details(none).thin.relax).toEqual([{ filter: "sector", matchesIfDropped: expect.any(Number) }]);
+    expect(details(none).thin.relax[0].matchesIfDropped).toBeGreaterThan(0);
+    expect(none.text).toMatch(/Dropping one filter would find more: sector/);
+    // Two filters, one of them words that appear in no name: dropping the words is what finds courses.
+    const words = await call(c, "search_international_courses", { query: "zzzzzz", level: "master" });
+    expect(words.data.found).toBe(false);
+    expect(details(words).thin.relax[0].filter).toBe("query");
+    expect(details(words).thin.relax[1]).toEqual({ filter: "level", matchesIfDropped: 0 });
+    // A thin but non-empty result carries the same help, with the filter that matters least first.
+    const one = await call(c, "search_international_courses", { level: "master", state: "NSW" });
+    expect(one.data.found).toBe(true);
+    expect(one.data.data.thin.relax.map((r: { filter: string }) => r.filter).sort()).toEqual(["level", "state"]);
+    expect(one.data.data.thin.relax[0].matchesIfDropped).toBeGreaterThanOrEqual(one.data.data.total);
+    expect(Object.values(one.data.data.thin.byLevel).reduce((a: number, b) => a + (b as number), 0)).toBeGreaterThan(0);
+    expect(one.text).toMatch(/Few matches\. Dropping one filter would find more/);
+    expect(one.text).toMatch(/by level: .*By sector: /);
+    // A wide search is not thin and carries no help.
+    const wide = await call(c, "search_international_courses", {});
+    if (wide.data.data.total > 3) expect(wide.data.data.thin).toBeUndefined();
+  });
+
   it("filters by level and location, with fee labels, source date and attribution", async () => {
     const c = await connectIntl();
     const { data, text } = await call(c, "search_international_courses", {

@@ -154,6 +154,75 @@ const findByCode = (d: IntlData, code: string) =>
     (c) => c.cricosCode.toLowerCase() === code.trim().toLowerCase(),
   );
 
+type SearchArgs = {
+  query?: string | undefined;
+  level?: string | undefined;
+  sector?: string | undefined;
+  field?: string | undefined;
+  state?: string | undefined;
+  campus?: string | undefined;
+  provider?: string | undefined;
+  maxTotalFee?: number | undefined;
+  maxDurationWeeks?: number | undefined;
+};
+const FILTER_KEYS = ["query", "level", "sector", "field", "state", "campus", "provider", "maxTotalFee", "maxDurationWeeks"] as const;
+
+/** The search filters as a pure function, so a thin result can be re-run with one filter left out. */
+function applyFilters(d: IntlData, a: SearchArgs, skip: readonly string[] = []): IntlCourse[] {
+  const on = (k: (typeof FILTER_KEYS)[number]) => a[k] !== undefined && !skip.includes(k);
+  const prov = (c: IntlCourse) => lower(d.providers.find((p) => p.id === c.providerId)?.name);
+  const words = on("query") ? tokens(normaliseText(a.query)) : [];
+  let list = d.courses.filter((c) => !c.expired);
+  if (words.length)
+    list = list.filter((c) =>
+      words.every((w) => wordMatches(normaliseText(c.name), w) || wordMatches(normaliseText(prov(c)), w)),
+    );
+  if (on("level")) list = list.filter((c) => c.levelGroup === a.level);
+  if (on("sector")) list = list.filter((c) => c.sector === a.sector);
+  if (on("field")) list = list.filter((c) => lower(c.field).includes(lower(a.field)));
+  if (on("state"))
+    list = list.filter((c) => c.locations.some((l) => l.state.toLowerCase() === a.state!.toLowerCase()));
+  if (on("campus")) list = list.filter((c) => c.locations.some((l) => lower(l.campus).includes(lower(a.campus))));
+  if (on("provider")) list = list.filter((c) => prov(c).includes(lower(a.provider)));
+  if (on("maxDurationWeeks"))
+    list = list.filter((c) => c.durationWeeks !== undefined && c.durationWeeks <= a.maxDurationWeeks!);
+  if (on("maxTotalFee"))
+    list = list.filter((c) => c.tuitionFeeTotal !== undefined && c.tuitionFeeTotal <= a.maxTotalFee!);
+  return list;
+}
+
+function thinHelp(d: IntlData, a: SearchArgs): ThinHelp {
+  const given = FILTER_KEYS.filter((k) => a[k] !== undefined && a[k] !== "");
+  const relax = given
+    .map((filter) => ({ filter, matchesIfDropped: applyFilters(d, a, [filter]).length }))
+    .sort((x, y) => y.matchesIfDropped - x.matchesIfDropped || x.filter.localeCompare(y.filter));
+  const wide = applyFilters(d, a, ["level", "sector"]);
+  const tally = (key: (c: IntlCourse) => string | undefined) => {
+    const out: Record<string, number> = {};
+    for (const c of wide) {
+      const k = key(c) ?? "not stated";
+      out[k] = (out[k] ?? 0) + 1;
+    }
+    return out;
+  };
+  return { relax, byLevel: tally((c) => c.levelGroup), bySector: tally((c) => c.sector) };
+}
+
+const thinText = (t: ThinHelp): string[] => {
+  const best = t.relax.filter((r) => r.matchesIfDropped > 0).slice(0, 3);
+  const fmt = (o: Record<string, number>) =>
+    Object.entries(o)
+      .sort((x, y) => y[1] - x[1])
+      .map(([k, v]) => `${k} ${v}`)
+      .join(", ") || "none";
+  return [
+    best.length
+      ? `Few matches. Dropping one filter would find more: ${best.map((r) => `${r.filter} (${r.matchesIfDropped} courses)`).join("; ")}. Offer the student the one that matters least to them.`
+      : "Few matches, and dropping any single filter finds none: the words in the query may not appear in a course or provider name. Try other words.",
+    `Courses matching the other filters, by level: ${fmt(t.byLevel)}. By sector: ${fmt(t.bySector)}.`,
+  ];
+};
+
 // ---------------------------------------------------------------- search_international_courses
 interface SearchData {
   total: number;
@@ -161,8 +230,20 @@ interface SearchData {
   nextCursor?: string;
   matchesWithoutPublishedFee: number;
   notes: string[];
+  /** Only on a thin result: where else the search would find courses. */
+  thin?: ThinHelp;
   courses: IntlView[];
   notice: string;
+}
+
+/** A search with this many matches or fewer is thin: counts and the filter to relax are added. */
+const THIN_MAX = 3;
+interface ThinHelp {
+  /** For each filter given, how many courses would match if only that filter were dropped. Best first. */
+  relax: { filter: string; matchesIfDropped: number }[];
+  /** With level and sector left out, how many courses match the other filters. */
+  byLevel: Record<string, number>;
+  bySector: Record<string, number>;
 }
 
 export const searchIntlCourses = defineTool({
@@ -233,40 +314,7 @@ export const searchIntlCourses = defineTool({
   meta: tableMeta("listings"),
   handler: (a) =>
     withIntl<SearchData>((d) => {
-      const words = tokens(normaliseText(a.query));
-      let list = d.courses.filter((c) => !c.expired);
-      const prov = (c: IntlCourse) =>
-        lower(d.providers.find((p) => p.id === c.providerId)?.name);
-      if (words.length)
-        list = list.filter((c) =>
-          words.every(
-            (w) =>
-              wordMatches(normaliseText(c.name), w) ||
-              wordMatches(normaliseText(prov(c)), w),
-          ),
-        );
-      if (a.level) list = list.filter((c) => c.levelGroup === a.level);
-      if (a.sector) list = list.filter((c) => c.sector === a.sector);
-      if (a.field)
-        list = list.filter((c) => lower(c.field).includes(lower(a.field)));
-      if (a.state)
-        list = list.filter((c) =>
-          c.locations.some(
-            (l) => l.state.toLowerCase() === a.state!.toLowerCase(),
-          ),
-        );
-      if (a.campus)
-        list = list.filter((c) =>
-          c.locations.some((l) => lower(l.campus).includes(lower(a.campus))),
-        );
-      if (a.provider)
-        list = list.filter((c) => prov(c).includes(lower(a.provider)));
-      if (a.maxDurationWeeks !== undefined)
-        list = list.filter(
-          (c) =>
-            c.durationWeeks !== undefined &&
-            c.durationWeeks <= a.maxDurationWeeks!,
-        );
+      let list = applyFilters(d, a, ["maxTotalFee"]); // the fee filter is applied below, with its notes
       const notes: string[] = [];
       let withoutFee = 0;
       if (a.maxTotalFee !== undefined) {
@@ -285,11 +333,13 @@ export const searchIntlCourses = defineTool({
         notes.push(
           "Courses with no published duration are left out of the duration filter.",
         );
-      if (list.length === 0)
+      if (list.length === 0) {
+        const thin = thinHelp(d, a);
         return notFound(
           "not_in_dataset",
-          "No international courses in the Ask Righto index match those filters. Try fewer filters.",
+          `No international courses in the Ask Righto index match those filters. Try fewer filters. ${thinText(thin).join(" ")}`,
           {
+            thin,
             filters: {
               query: a.query,
               level: a.level,
@@ -301,6 +351,7 @@ export const searchIntlCourses = defineTool({
             },
           },
         );
+      }
       list = [...list].sort(
         (x, y) =>
           x.name.localeCompare(y.name) ||
@@ -320,10 +371,13 @@ export const searchIntlCourses = defineTool({
         notes.push(
           "Some rows share a course name, provider and fee. CRICOS registers a course more than once (for example for different campuses or intakes), so they have different CRICOS codes; they are shown separately.",
         );
+      const thin = list.length <= THIN_MAX ? thinHelp(d, a) : undefined;
+      if (thin) notes.push(...thinText(thin));
       const next =
         start + limit < list.length ? String(start + limit) : undefined;
       return okResult(d, {
         total: list.length,
+        ...(thin ? { thin } : {}),
         returned: page.length,
         ...(next ? { nextCursor: next } : {}),
         matchesWithoutPublishedFee: withoutFee,
