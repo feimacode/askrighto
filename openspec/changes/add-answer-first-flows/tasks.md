@@ -11,4 +11,4 @@
 - [x] 2.4 Career outcomes: instructions show the outlook for the closest matches
 - [x] 2.4b Career outcomes: empty-search suggestions and a short skill
 - [x] 2.5 Energy: ask invoice vs benchmark vs other, search at once (Iven, 29 Nov)
-- [x] 2.6 One minimal-first-message prompt per vertical: `docs/answer-first-prompts.md` (not yet run on real hosts)
+- [x] 2.6 One minimal-first-message prompt per vertical: `docs/answer-first-prompts.md`: the `answer-first` set in the eval runner and the Evals workflow (not yet run; Iven runs it with his EVALS values)

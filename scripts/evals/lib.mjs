@@ -15,9 +15,16 @@ export const SETS = {
   "home-loans": { file: "docs/home-loan-evaluation/prompts.md", idPattern: /^H\d+$/, verticals: ["home-loans"] },
   // Runs against synthetic plan fixtures and the synthetic benchmark file (scripts/evals/load-energy-fixtures.mjs).
   energy: { file: "docs/energy-evaluation/prompts.md", idPattern: /^E\d+$/, verticals: ["energy"] },
+  // One vague first message per vertical (add-answer-first-flows). Needs the course, health, careers and energy
+  // fixtures the Evals workflow loads, and `--mock-cdr` for steady home loan answers.
+  "answer-first": {
+    file: "docs/answer-first-prompts.md",
+    idPattern: /^A\d+$/,
+    verticals: ["health-cover", "courses-domestic", "cricos", "home-loans", "career-outcomes", "energy"],
+  },
 };
 /** What a run covers when no set is named: the sets whose data CI can load from the repo and fixtures. */
-export const DEFAULT_SETS = ["domestic", "international", "health"];
+export const DEFAULT_SETS = ["domestic", "international", "health", "answer-first"];
 
 /**
  * The optional fifth column: `;`-separated mechanical checks, written as plain phrases so a table cell needs no
@@ -26,6 +33,7 @@ export const DEFAULT_SETS = ["domestic", "international", "health"];
  *   says:A/B             the answer contains at least one of the phrases
  *   never:A/B            the answer contains none of the phrases
  *   result:A/B           some tool result contains at least one of the phrases
+ *   maxq:N               the answer has at most N question marks (an answer-first reply asks little)
  * Phrases match case-insensitively. A cell of `-` or nothing means no checks.
  */
 export function parseChecks(cell) {
@@ -43,6 +51,10 @@ export function parseChecks(cell) {
         if (!m) throw new Error(`bad arg check: ${c}`);
         return { kind, tool: m[1], key: m[2], value: m[3].trim(), raw: c };
       }
+      if (kind === "maxq") {
+        if (!/^\d+$/.test(body)) throw new Error(`bad maxq check: ${c}`);
+        return { kind, max: Number(body), raw: c };
+      }
       if (!["says", "never", "result"].includes(kind)) throw new Error(`unknown check kind: ${c}`);
       return { kind, phrases: body.split("/").map((p) => p.trim().toLowerCase()).filter(Boolean), raw: c };
     });
@@ -55,6 +67,7 @@ export function failedChecks(checks, { toolCalls, toolResults, answer }) {
   return (checks ?? [])
     .filter((c) => {
       if (c.kind === "arg") return !toolCalls.some((t) => t.name === c.tool && String(t.args?.[c.key]) === c.value);
+      if (c.kind === "maxq") return (ans.match(/\?/g) ?? []).length > c.max;
       if (c.kind === "says") return !c.phrases.some((p) => ans.includes(p));
       if (c.kind === "never") return c.phrases.some((p) => ans.includes(p));
       return !c.phrases.some((p) => res.some((r) => r.includes(p)));

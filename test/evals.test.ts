@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { ALL_VERTICALS } from "../src/server/route.js";
+import { routeSet } from "../src/verticals.js";
 // @ts-expect-error plain .mjs scripts, no types
 import * as lib from "../scripts/evals/lib.mjs";
 // @ts-expect-error plain .mjs scripts, no types
@@ -137,6 +139,51 @@ describe("model endpoint errors", () => {
       await expect(runPrompt({ baseUrl: "http://x", apiKey: "k", model: "bad", prompt: "p", tools: [], callTool: async () => ({}) })).rejects.toThrow(/model not found/);
     } finally {
       globalThis.fetch = orig;
+    }
+  });
+});
+
+describe("maxq check", () => {
+  const row = (checks: string) => ({
+    id: "A01", set: "answer-first", key: "answer-first:A01", prompt: "q", expectedTools: [], must: "m",
+    checks: lib.parseChecks(checks),
+  });
+  const run = (checks: string, answer: string) => lib.scoreRun({ row: row(checks), toolCalls: [], toolResults: [], answer });
+  it("passes an answer with at most N question marks and fails one with more", () => {
+    expect(run("maxq:2", "Here are some. Who is covered? And which state?").pass).toBe(true);
+    expect(run("maxq:2", "Who? Which? When?").failedChecks).toEqual(["maxq:2"]);
+    expect(run("maxq:0", "No questions here.").pass).toBe(true);
+  });
+  it("rejects a maxq check that is not a whole number", () => {
+    expect(() => lib.parseChecks("maxq:two")).toThrow(/bad maxq check/);
+  });
+});
+
+describe("answer-first set", () => {
+  const rows = lib.loadSet("answer-first") as Row[] & { checks: { kind: string; tool?: string; key?: string }[] }[];
+  const loaded = rows as unknown as (Row & { checks: { kind: string; tool?: string; key?: string; max?: number }[] })[];
+  it("is a known set, in the default sets, with A01 to A09 in order", () => {
+    expect(Object.keys(lib.SETS)).toContain("answer-first");
+    expect(lib.DEFAULT_SETS).toContain("answer-first");
+    expect(loaded.map((r) => r.id)).toEqual(Array.from({ length: 9 }, (_, i) => `A0${i + 1}`));
+  });
+  it("loads every vertical the prompts need, and names only registered tools and arguments", () => {
+    const tools = routeSet(ALL_VERTICALS, lib.SETS["answer-first"].verticals).tools;
+    const known = new Set(tools.map((t) => t.name));
+    for (const r of loaded) {
+      for (const t of r.expectedTools) expect(known.has(t), `${r.id}: ${t}`).toBe(true);
+      for (const c of r.checks.filter((x) => x.kind === "arg")) {
+        const tool = tools.find((t) => t.name === c.tool) as unknown as { inputSchema: { shape: Record<string, unknown> } };
+        expect(tool, `${r.id}: ${c.tool}`).toBeDefined();
+        expect(Object.keys(tool.inputSchema.shape), `${r.id}`).toContain(c.key);
+      }
+    }
+  });
+  it("gives every row the answer-first checks: a search tool called, at most two questions, no banned wording", () => {
+    for (const r of loaded) {
+      expect(r.expectedTools.length, r.id).toBeGreaterThan(0);
+      expect(r.checks.some((c) => c.kind === "maxq" && c.max === 2), `${r.id} maxq`).toBe(true);
+      expect(r.checks.some((c) => c.kind === "never" && /best/.test(JSON.stringify(c))), `${r.id} never`).toBe(true);
     }
   });
 });

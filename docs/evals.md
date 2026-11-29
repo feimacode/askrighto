@@ -32,9 +32,15 @@ Set once under Settings → Secrets and variables → Actions:
 | `EVALS_MODEL` | variable | the model id at that endpoint |
 | `EVALS_API_KEY` | secret | the endpoint's key |
 
-Inputs: `set` (default `domestic,international,health`), `only` (e.g. `D01,H07`), `repeat` (default 1) and a `label`. The report is on the run's summary page; the report and every answer (with its tool results) are uploaded as an artifact for 30 days.
+Inputs: `set` (default `domestic,international,health,answer-first`), `only` (e.g. `D01,H07`), `repeat` (default 1) and a `label`. The report is on the run's summary page; the report and every answer (with its tool results) are uploaded as an artifact for 30 days.
 
 Not in the default sets: **energy** (named with `--set energy`; it runs on invented fixture plans and benchmark numbers, so it checks behaviour, links, notices and wording, not real prices) and **home loans** (`H01`-`H31`, version 2). Home loans need no database: the proxy tools relay each lender's live Consumer Data Right answer, so the job only needs outbound internet to the CDR Register and the lenders. Answers are real, change over time and spend requests on lenders' servers, so run the set by hand and keep `repeat` low. For steady, repeatable runs use `--mock-cdr` (the default `mock_cdr` input in the Actions workflow): the server then answers the Register and lenders from invented fixtures built into it (`src/homeloans/mock-cdr.ts`, only when `ASKRIGHTO_CDR_MOCK=1` and not in production), so there are no requests to lenders and no real prices; it checks behaviour and wording only. A lender being down shows as "data unavailable", which is the behaviour the set scores.
+
+## The answer-first set
+
+`answer-first` (`A01`-`A09`, `docs/answer-first-prompts.md`) is one vague first message per vertical: health cover, domestic and international courses, admissions dates, home loans, careers and energy. It checks the "answer first, refine after" rule (`add-answer-first-flows`): the expected search tool is called, the reply asks at most two questions (`maxq:2`), says what it assumed, invites more detail and uses no "best" or "recommended". It is in the default sets, so the Evals workflow runs it with the others; it needs the fixtures the workflow already loads (course index, health cover, synthetic energy plans, the synthetic careers file) and, for home loans, `mock_cdr` on (the default). List it without running: `npm run evals -- --set answer-first --dry-run`. A run is one model's behaviour, not Claude's or ChatGPT's: the same nine messages are also run by hand in the hosts.
+
+Mechanical checks (the fifth column) now also include `maxq:N`: the answer has at most N question marks.
 
 ## Run it locally
 

@@ -10,7 +10,7 @@ name: Evals
 # sample health cover files) and synthetic energy plans and benchmarks (scripts/evals/load-energy-fixtures.mjs).
 # The home-loans set needs no database. By default (mock_cdr) it runs against invented lenders built into the server;
 # untick mock_cdr to read the real Register and lenders, which needs outbound internet and makes real requests. It is
-# not in the default sets. The energy set runs on
+# not in the default sets, but the answer-first set (one vague first message per vertical) is, and uses it. The energy set runs on
 # invented fixture data only, so it checks behaviour and wording, not real prices.
 #
 # Configured only by repository settings (Settings > Secrets and variables > Actions), the same
@@ -25,10 +25,10 @@ on:
   workflow_dispatch:
     inputs:
       set:
-        description: 'Prompt sets, comma-separated: domestic, international, health, energy, home-loans, or "all"'
+        description: 'Prompt sets, comma-separated: domestic, international, health, answer-first, energy, home-loans, or "all"'
         required: false
         type: string
-        default: 'domestic,international,health'
+        default: 'domestic,international,health,answer-first'
       only:
         description: 'Only these prompt ids, e.g. D01,H07 ("all" or empty for the whole sets)'
         required: false
@@ -107,6 +107,7 @@ jobs:
           load courses:load --cricos test/fixtures/cricos/real-layout/courses.csv --course-locations test/fixtures/cricos/real-layout/course-locations.csv
           load intl:load --cricos test/fixtures/cricos/intl-sample.csv
           load health:load --dir test/fixtures/health --source-date 2026-11-03 --source-name "Test fixtures"
+          load careers:load --file test/fixtures/careers/employment_projections_synthetic.xlsx --source-date 2025-11-06 --source-name "Test fixtures"
           echo "::group::energy fixtures"; node scripts/evals/load-energy-fixtures.mjs || echo "::warning::energy fixtures failed; the energy prompts will see less data"; echo "::endgroup::"
 
       - name: Run the evals
@@ -120,7 +121,7 @@ jobs:
           LABEL: ${{ inputs.label }}
           MOCK_CDR: ${{ inputs.mock_cdr }}
         run: |
-          ARGS=(--set "${SETS:-domestic,international,health}" --repeat "$REPEAT")
+          ARGS=(--set "${SETS:-domestic,international,health,answer-first}" --repeat "$REPEAT")
           if [ -n "$ONLY" ] && [ "$ONLY" != "all" ]; then ARGS+=(--only "$ONLY"); fi
           if [ -n "$LABEL" ]; then ARGS+=(--label "$LABEL"); fi
           if [ "$MOCK_CDR" = "true" ]; then ARGS+=(--mock-cdr); fi
