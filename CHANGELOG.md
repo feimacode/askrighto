@@ -6,6 +6,16 @@ One section per release, newest first. The release notes on GitHub are this sect
 - `rescan`: a public tool was added, removed or changed its schema or annotations. Rescan or sync tools in each directory.
 - `resubmit`: listing text, skills, icon or manifest changed. Upload the new ChatGPT zip and update the other listings.
 
+## [0.2.0-beta.2]
+
+**Listing impact:** resubmit (pre-release; deploy to the single production instance to test, do not update the directory listings until 0.2.0)
+
+- The public `/mcp` route now serves every vertical, not energy alone: uni courses and admissions (Victoria, NSW, the ACT, Queensland; CRICOS index plus official links), international course search, home loan rates and repayments, health cover products and rules, and career outlook. There is no separate internal connector or internal plugin any more. Public tools go from 9 to 29 (`publicTools` in `plugin/askrighto.config.json`). Health cover, home loans and careers go public before their legal views, by Iven's decision of 28 Nov 2026 (`src/core/promotion-waivers.json`); remove a vertical from `ASKRIGHTO_PUBLIC_VERTICALS` to roll it back.
+- Skills grow from six to sixteen: admissions timeline, career outlook, course compare, domestic course research, entry pathways, health cover comparison, home loan comparison, interstate applicant, international course finder, scaling reader and subject prerequisite check, beside the energy skills.
+- Answer first: courses, health cover, home loans, careers and energy now give an answer from what the user has said, then offer to refine it. Health cover shows the Lifetime Health Cover rule when no age is given.
+- Courses: state-neutral admissions sources (VTAC, UAC, QTAC), search matches whole words, results show as cards. The international course finder explains topic searches and, on a thin result, shows counts by level and sector and the filter to relax. Career search suggests occupations when it finds none.
+- Operations: the monthly health cover load can run from a local computer through an SSH tunnel with certificate checks against the real host, and fails clearly on an unclosed product; CI evals include an answer-first set.
+
 ## [0.2.0-beta.1]
 
 **Listing impact:** none (pre-release; the public energy tools and skills are unchanged)
