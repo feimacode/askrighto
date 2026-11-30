@@ -1,0 +1,33 @@
+{
+  "note": "Course and occupation names in the style of CRICOS and ANZSCO, used to measure matching. Real-data recall is checked on the WSL against the loaded index.",
+  "courses": [
+    { "name": "Bachelor of Nursing", "provider": "Monash University", "campus": ["Clayton", "Peninsula"], "field": "Nursing" },
+    { "name": "Bachelor of Nursing", "provider": "Western Sydney University", "campus": ["Parramatta"], "field": "Nursing" },
+    { "name": "Bachelor of Nursing (Pre-registration)", "provider": "RMIT University", "campus": ["Melbourne City"], "field": "Nursing" },
+    { "name": "Doctor of Medicine", "provider": "University of Melbourne", "campus": ["Parkville"], "field": "Medicine" },
+    { "name": "Bachelor of Medical Science", "provider": "Monash University", "campus": ["Clayton"], "field": "Medical Science" },
+    { "name": "Bachelor of Information Technology", "provider": "RMIT University", "campus": ["Melbourne City"], "field": "Information Technology" },
+    { "name": "Bachelor of Computer Science", "provider": "University of Sydney", "campus": ["Camperdown"], "field": "Information Technology" },
+    { "name": "Master of Data Science", "provider": "University of Queensland", "campus": ["St Lucia"], "field": "Information Technology" },
+    { "name": "Bachelor of Artificial Intelligence", "provider": "Deakin University", "campus": ["Burwood"], "field": "Information Technology" },
+    { "name": "Bachelor of Laws (Honours)", "provider": "Monash University", "campus": ["Clayton"], "field": "Law" },
+    { "name": "Bachelor of Education (Primary)", "provider": "Deakin University", "campus": ["Burwood"], "field": "Education" },
+    { "name": "Bachelor of Engineering (Honours)", "provider": "University of Melbourne", "campus": ["Parkville"], "field": "Engineering" },
+    { "name": "Bachelor of Psychological Science", "provider": "La Trobe University", "campus": ["Bundoora"], "field": "Psychology" },
+    { "name": "Doctor of Veterinary Medicine", "provider": "University of Sydney", "campus": ["Camperdown"], "field": "Veterinary Studies" },
+    { "name": "Bachelor of Arts", "provider": "James Cook University", "campus": ["Cairns", "Cook Street"], "field": "Society and Culture" },
+    { "name": "Certificate III in Commercial Cookery", "provider": "William Angliss Institute", "campus": ["Melbourne City"], "field": "Food and Hospitality" }
+  ],
+  "occupations": [
+    "Software and Applications Programmers",
+    "Generalist Medical Practitioners",
+    "Registered Nurses",
+    "Primary School Teachers",
+    "Electricians",
+    "Accountants",
+    "Chief Executives and Managing Directors",
+    "Veterinarians",
+    "Electrical Engineers",
+    "Education Advisers"
+  ]
+}

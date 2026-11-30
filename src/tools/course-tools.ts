@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { defineTool } from "../core/define-tool.js";
 import { found, notFound, type Grounded } from "../core/grounded.js";
-import { filterCourses, findCourse } from "../courses/catalogue.js";
+import { courseFields, findCourse, placesOf, rankCourses } from "../courses/catalogue.js";
+import { compileQuery, nearMisses } from "../core/search/index.js";
 import { withCatalogue } from "../courses/index.js";
 import { AGGREGATE_NOTICE } from "../courses/notice.js";
 import {
@@ -50,9 +51,14 @@ export const searchCourses = defineTool({
   name: "search_domestic_courses",
   title: "Search university courses",
   description:
-    "Finds undergraduate courses in the CRICOS index by name or keyword, university, campus and state group. Returns the course, university, campuses, duration, CRICOS code and the university's own link. It holds no entry figures or prerequisites: the assistant reads those from the university's page. Domestic-only courses may be missing because CRICOS lists courses registered for international students.",
+    "Finds undergraduate courses in the CRICOS index by name or keyword (filler words like 'degree' are ignored, place words rank campus matches, and synonyms and one-letter typos are matched; pass other words for the same thing in keywords), university, campus and state group. Returns the course, university, campuses, duration, CRICOS code and the university's own link. It holds no entry figures or prerequisites: the assistant reads those from the university's page. Domestic-only courses may be missing because CRICOS lists courses registered for international students.",
   inputSchema: z.object({
-    query: z.string().max(100).optional().describe("Part of a course name or a keyword, e.g. nursing"),
+    query: z.string().max(100).optional().describe("Part of a course name or a keyword, e.g. nursing. Every content word must match; filler like 'degree' and place words are never required"),
+    keywords: z
+      .array(z.string().max(40))
+      .max(8)
+      .optional()
+      .describe("Other words for the same thing, to widen the search: synonyms and related terms the user did not type, e.g. [\"medicine\"] for a query of doctor"),
     university: z.string().max(80).optional().describe("University name or short name, e.g. RMIT or Monash"),
     campus: z.string().max(60).optional().describe("Campus or location, e.g. Clayton"),
     region: z
@@ -65,10 +71,17 @@ export const searchCourses = defineTool({
   ...base,
   handler: (a) =>
     withCatalogue<SearchData>((cat) => {
-      const list = filterCourses(cat, a).sort(
-        (x, y) => x.name.localeCompare(y.name) || x.id.localeCompare(y.id),
-      );
+      const ranked = rankCourses(cat, a);
+      const list = ranked.map((r) => r.course);
       if (list.length === 0) {
+        const q = compileQuery(a.query, a.keywords, { isPlace: (w) => placesOf(cat).has(w) });
+        const miss = q.empty
+          ? { unmatched: [], near: [] as string[] }
+          : nearMisses(q, cat.courses, (c) => courseFields(cat, c), (c) => c.name);
+        const help = [
+          miss.unmatched.length ? ` No course name, university or campus matched: ${miss.unmatched.join(", ")}. Try other words for it, or pass them in keywords.` : "",
+          miss.near.length ? ` Near matches on part of the query: ${miss.near.join("; ")}.` : "",
+        ].join("");
         const prov = a.university
           ? cat.providers.find((p) =>
               p.name.toLowerCase().includes(a.university!.toLowerCase()),
@@ -76,13 +89,15 @@ export const searchCourses = defineTool({
           : undefined;
         return notFound(
           "not_in_dataset",
-          `No course in the Ask Righto CRICOS index matches those filters. CRICOS lists courses registered for international students, so a domestic-only course can be missing. Try fewer filters, or give the user the university's own course search.${prov ? ` For ${prov.name}: ${prov.searchUrl ?? prov.coursesUrl}` : ""}`,
+          `No course in the Ask Righto CRICOS index matches those filters. CRICOS lists courses registered for international students, so a domestic-only course can be missing. Try fewer filters, or give the user the university's own course search.${prov ? ` For ${prov.name}: ${prov.searchUrl ?? prov.coursesUrl}` : ""}${help}`,
           { filters: { query: a.query, university: a.university, campus: a.campus } },
         );
       }
       const limit = a.limit ?? 20;
       const start = a.cursor ? Math.max(0, parseInt(a.cursor, 10) || 0) : 0;
-      const page = list.slice(start, start + limit).map((c) => viewOf(cat, c));
+      const page = ranked
+        .slice(start, start + limit)
+        .map((r) => ({ ...viewOf(cat, r.course), ...(r.match.evidence.length ? { matchedOn: r.match.evidence.slice(0, 4) } : {}) }));
       const next = start + limit < list.length ? String(start + limit) : undefined;
       return courseFound(
         {
@@ -100,9 +115,9 @@ export const searchCourses = defineTool({
   render: (d) =>
     withNotice(
       [
-        `${d.returned} of ${d.total} courses (CRICOS index, by name).`,
+        `${d.returned} of ${d.total} courses (CRICOS index, best text match first, then by name).`,
         ...d.notes,
-        ...d.courses.map((c) => `- ${courseLine(c)}`),
+        ...d.courses.map((c) => `- ${courseLine(c)}${c.matchedOn?.some((m) => !m.endsWith("(exact)")) ? ` Matched: ${c.matchedOn.join("; ")}.` : ""}`),
         d.nextCursor ? `More results: cursor ${d.nextCursor}.` : "",
       ]
         .filter(Boolean)

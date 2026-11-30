@@ -1,0 +1,21 @@
+{
+  "note": "Curated groups of words people use for the same thing. Each group has a source note. Matching treats every member as a way to say the others. Keep groups small: a group that is too wide returns the wrong records.",
+  "groups": [
+    { "terms": ["doctor", "medicine", "medical"], "source": "ANZSCO title wording for medical practitioners; ASCED field name Medicine" },
+    { "terms": ["nurse", "nursing"], "source": "ANZSCO title wording for registered nurses; ASCED field name Nursing" },
+    { "terms": ["developer", "programmer", "programmers", "coder", "software developer", "software engineer"], "source": "ANZSCO title Software and Applications Programmers" },
+    { "terms": ["coding", "programming", "software development", "software developer", "software engineer", "software engineering", "information technology", "computer science", "computing"], "source": "ASCED field name Information Technology and common course titles" },
+    { "terms": ["it", "information technology", "computing", "computer science"], "source": "ASCED field name Information Technology" },
+    { "terms": ["teacher", "teaching", "education"], "source": "ANZSCO school teacher titles; ASCED field name Education" },
+    { "terms": ["lawyer", "law", "legal", "solicitor", "barrister"], "source": "ANZSCO title wording for legal professionals; ASCED field name Law" },
+    { "terms": ["accountant", "accounting"], "source": "ANZSCO title wording for accountants; ASCED field name Accounting" },
+    { "terms": ["psychologist", "psychology"], "source": "ANZSCO title wording for psychologists; ASCED field name Psychology" },
+    { "terms": ["vet", "veterinary", "veterinarian"], "source": "ANZSCO title Veterinarians; ASCED field name Veterinary Studies" },
+    { "terms": ["chef", "cook", "cookery"], "source": "ANZSCO titles Chef and Cook; VET course names in Commercial Cookery" },
+    { "terms": ["electrician", "electrical"], "source": "ANZSCO title Electricians; ASCED field name Electrical and Electronic Engineering and Technology" },
+    { "terms": ["ai", "artificial intelligence", "machine learning"], "source": "Common course titles; replaces the earlier hard-coded artificial intelligence rule" },
+    { "terms": ["cyber", "cybersecurity", "cyber security", "information security"], "source": "Common course titles in Information Technology" },
+    { "terms": ["physio", "physiotherapy", "physiotherapist"], "source": "ANZSCO title Physiotherapists; ASCED field name Rehabilitation Therapies" },
+    { "terms": ["architect", "architecture"], "source": "ANZSCO title Architects; ASCED field name Architecture and Urban Environment" }
+  ]
+}

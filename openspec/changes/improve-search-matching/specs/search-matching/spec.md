@@ -3,15 +3,19 @@
 ## ADDED Requirements
 
 ### Requirement: Scored matching
-Course and occupation search SHALL score records against the query terms instead of requiring every word, and SHALL order results by score, then name. Records matching every term SHALL rank above partial matches.
+Course and occupation search SHALL require every content word of the query to be satisfied, by an exact word, a word start, a synonym or a one-letter typo fix, SHALL ignore filler words and treat place words as ranking only, and SHALL order results by match score, then name.
 
-#### Scenario: Extra words do not empty the result
+#### Scenario: Filler and place words do not empty the result
 - **WHEN** a course search is given the query "nursing degree in Melbourne"
 - **THEN** nursing courses are returned, those at a Melbourne campus rank first, and no course is excluded only because "degree" or "Melbourne" is not in its name
 
+#### Scenario: An unmatched content word still returns nothing
+- **WHEN** the query is "nursing astronaut"
+- **THEN** no course is returned, and the result names "astronaut" as unmatched and lists near matches
+
 #### Scenario: Exact matches stay first
-- **WHEN** a query matches some courses on every word and others on one word
-- **THEN** the every-word matches come first and are marked `matchAll`
+- **WHEN** a query matches some courses by exact word and others only by prefix or synonym
+- **THEN** the exact matches come first
 
 ### Requirement: Keywords from the host
 The course and occupation search tools SHALL accept an optional `keywords` list of up to 8 strings, matched as alternatives to the query terms, and each match through a keyword SHALL be marked.
