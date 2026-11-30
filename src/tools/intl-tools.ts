@@ -14,6 +14,15 @@ import {
 } from "../core/grounded.js";
 import { withIntl } from "../intl/index.js";
 import {
+  compileQuery,
+  nearMisses,
+  rankRecords,
+  scoreRecord,
+  vocabulary,
+  type CompiledQuery,
+  type SearchField,
+} from "../core/search/index.js";
+import {
   CRICOS_SOURCE,
   FEE_LABEL,
   INTL_BROWSING_RULES,
@@ -34,22 +43,7 @@ const base = {
 const aud = (n: number) => `AUD ${Math.round(n).toLocaleString("en-AU")}`;
 const lower = (s: string | undefined) => (s ?? "").toLowerCase();
 
-/**
- * Word matching for the course search. "artificial intelligence" and "ai" are the same term, so both find
- * "Bachelor of Artificial Intelligence". A query word of 4 or more letters matches the start of a word
- * ("engineer" finds "Engineering"); a shorter one (an acronym such as "ai" or "it") must be a whole word,
- * so "ai" no longer matches "Sustainability" or "Entertainment".
- */
-const SYNONYMS: ReadonlyArray<[RegExp, string]> = [
-  [/\bartificial intelligence\b/g, "ai"],
-];
-const normaliseText = (s: string | undefined) =>
-  SYNONYMS.reduce((t, [re, to]) => t.replace(re, to), lower(s));
-const tokens = (s: string) => s.split(/[^a-z0-9]+/).filter(Boolean);
-export const wordMatches = (haystack: string, word: string): boolean =>
-  tokens(haystack).some((t) =>
-    word.length >= 4 ? t.startsWith(word) : t === word,
-  );
+export { wordMatches } from "../core/search/index.js";
 const withNotice = (t: string) => `${t}\n\n${INTL_NOTICE}`;
 
 /** Total fee over duration, only when both are published. */
@@ -78,6 +72,8 @@ export interface IntlView {
   workComponent?: boolean;
   expired: boolean;
   locations: string[];
+  /** Search results only: which query words matched and how (exact, prefix, synonym, typo, keyword). */
+  matchedOn?: string[];
   domesticCourseId?: string;
 }
 
@@ -156,6 +152,7 @@ const findByCode = (d: IntlData, code: string) =>
 
 type SearchArgs = {
   query?: string | undefined;
+  keywords?: string[] | undefined;
   level?: string | undefined;
   sector?: string | undefined;
   field?: string | undefined;
@@ -165,18 +162,39 @@ type SearchArgs = {
   maxTotalFee?: number | undefined;
   maxDurationWeeks?: number | undefined;
 };
-const FILTER_KEYS = ["query", "level", "sector", "field", "state", "campus", "provider", "maxTotalFee", "maxDurationWeeks"] as const;
+const FILTER_KEYS = ["query", "keywords", "level", "sector", "field", "state", "campus", "provider", "maxTotalFee", "maxDurationWeeks"] as const;
+
+const placeCache = new WeakMap<IntlData, Set<string>>();
+const placesOf = (d: IntlData) => {
+  let v = placeCache.get(d);
+  if (!v) {
+    v = vocabulary(d.courses.flatMap((c) => c.locations.map((l) => l.campus)));
+    placeCache.set(d, v);
+  }
+  return v;
+};
+const providerName = (d: IntlData, c: IntlCourse) => d.providers.find((p) => p.id === c.providerId)?.name ?? "";
+function fieldsOf(d: IntlData, c: IntlCourse): SearchField[] {
+  return [
+    { name: "name", weight: 3, text: c.name },
+    ...(c.field ? [{ name: "field", weight: 2, text: c.field }] : []),
+    { name: "provider", weight: 1, text: providerName(d, c) },
+    ...c.locations.map((l) => ({ name: "campus", weight: 1, text: l.campus })),
+  ];
+}
+function textQuery(d: IntlData, a: SearchArgs, useQuery = true, useKeywords = true): CompiledQuery {
+  return compileQuery(useQuery ? a.query : undefined, useKeywords ? a.keywords : undefined, {
+    isPlace: (w) => placesOf(d).has(w),
+  });
+}
 
 /** The search filters as a pure function, so a thin result can be re-run with one filter left out. */
 function applyFilters(d: IntlData, a: SearchArgs, skip: readonly string[] = []): IntlCourse[] {
   const on = (k: (typeof FILTER_KEYS)[number]) => a[k] !== undefined && !skip.includes(k);
   const prov = (c: IntlCourse) => lower(d.providers.find((p) => p.id === c.providerId)?.name);
-  const words = on("query") ? tokens(normaliseText(a.query)) : [];
+  const q = textQuery(d, a, on("query"), on("keywords"));
   let list = d.courses.filter((c) => !c.expired);
-  if (words.length)
-    list = list.filter((c) =>
-      words.every((w) => wordMatches(normaliseText(c.name), w) || wordMatches(normaliseText(prov(c)), w)),
-    );
+  if (!q.empty) list = list.filter((c) => scoreRecord(q, fieldsOf(d, c)) !== undefined);
   if (on("level")) list = list.filter((c) => c.levelGroup === a.level);
   if (on("sector")) list = list.filter((c) => c.sector === a.sector);
   if (on("field")) list = list.filter((c) => lower(c.field).includes(lower(a.field)));
@@ -250,13 +268,18 @@ export const searchIntlCourses = defineTool({
   name: "search_international_courses",
   title: "Search courses for international students",
   description:
-    "Finds higher-education and VET courses (degrees, diplomas, advanced diplomas and Certificate I to IV) registered for international (overseas, student visa) students in Australia (CRICOS), for people applying from overseas or already in Australia and thinking of switching course, by name or keyword, level, field, state, campus, provider, maximum total tuition fee and maximum duration. Fees are indicative, as published in CRICOS, and some courses have none published. Expired courses are left out. It gives course facts only, no visa, migration, age or welfare advice. School courses, non-award courses and short courses are not covered.",
+    "Finds higher-education and VET courses (degrees, diplomas, advanced diplomas and Certificate I to IV) registered for international (overseas, student visa) students in Australia (CRICOS), for people applying from overseas or already in Australia and thinking of switching course, by name or keyword (filler words like 'degree' are ignored, and synonyms and one-letter typos are matched; pass other words for the same thing in keywords), level, field, state, campus, provider, maximum total tuition fee and maximum duration. Fees are indicative, as published in CRICOS, and some courses have none published. Expired courses are left out. It gives course facts only, no visa, migration, age or welfare advice. School courses, non-award courses and short courses are not covered.",
   inputSchema: z.object({
     query: z
       .string()
       .max(100)
       .optional()
-      .describe("Part of a course or provider name, e.g. data science"),
+      .describe("Part of a course or provider name, e.g. data science. Every content word must match; filler like 'degree' and place words are never required"),
+    keywords: z
+      .array(z.string().max(40))
+      .max(8)
+      .optional()
+      .describe("Other words for the same thing, to widen the search: synonyms and related terms the user did not type, e.g. [\"medicine\"] for a query of doctor"),
     level: z.enum(LEVEL_GROUPS).optional().describe("Course level"),
     sector: z
       .enum(SECTORS)
@@ -335,9 +358,17 @@ export const searchIntlCourses = defineTool({
         );
       if (list.length === 0) {
         const thin = thinHelp(d, a);
+        const q = textQuery(d, a);
+        const miss = q.empty
+          ? { unmatched: [] as string[], near: [] as string[] }
+          : nearMisses(q, d.courses.filter((c) => !c.expired), (c) => fieldsOf(d, c), (c) => c.name);
+        const help = [
+          miss.unmatched.length ? ` No course name, field, provider or campus matched: ${miss.unmatched.join(", ")}. Try other words for it, or pass them in keywords.` : "",
+          miss.near.length ? ` Near matches on part of the query: ${miss.near.join("; ")}.` : "",
+        ].join("");
         return notFound(
           "not_in_dataset",
-          `No international courses in the Ask Righto index match those filters. Try fewer filters. ${thinText(thin).join(" ")}`,
+          `No international courses in the Ask Righto index match those filters. Try fewer filters. ${thinText(thin).join(" ")}${help}`,
           {
             thin,
             filters: {
@@ -357,6 +388,10 @@ export const searchIntlCourses = defineTool({
           x.name.localeCompare(y.name) ||
           x.cricosCode.localeCompare(y.cricosCode),
       );
+      const q = textQuery(d, a);
+      const ranked = q.empty ? list.map((item) => ({ item, match: undefined })) : rankRecords(q, list, (c) => fieldsOf(d, c));
+      list = ranked.map((r) => r.item);
+      const evidence = new Map(ranked.map((r) => [r.item.cricosCode + "|" + r.item.providerId, r.match?.evidence ?? []]));
       const limit = a.limit ?? 20;
       const start = a.cursor ? Math.max(0, parseInt(a.cursor, 10) || 0) : 0;
       const page = list.slice(start, start + limit);
@@ -382,14 +417,17 @@ export const searchIntlCourses = defineTool({
         ...(next ? { nextCursor: next } : {}),
         matchesWithoutPublishedFee: withoutFee,
         notes,
-        courses: page.map((c) => viewOf(d, c)),
+        courses: page.map((c) => {
+          const ev = evidence.get(c.cricosCode + "|" + c.providerId) ?? [];
+          return { ...viewOf(d, c), ...(ev.length ? { matchedOn: ev.slice(0, 4) } : {}) };
+        }),
         outcome: "results",
       }) as unknown as Found<SearchData>;
     }),
   render: (d) =>
     withNotice(
       [
-        `${d.returned} of ${d.total} courses, in order of course name. ${d.matchesWithoutPublishedFee === 0 ? "Every matching course has a published fee." : `${d.matchesWithoutPublishedFee} of the matching courses have no published fee.`}`,
+        `${d.returned} of ${d.total} courses, best text match first, then by course name. ${d.matchesWithoutPublishedFee === 0 ? "Every matching course has a published fee." : `${d.matchesWithoutPublishedFee} of the matching courses have no published fee.`}`,
         ...d.notes,
         ...d.courses.map(
           (c) =>

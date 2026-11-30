@@ -15,7 +15,7 @@ One extra word makes the whole result empty, and nothing is ranked. The host mod
 
 ## What Changes
 
-- **A shared matcher** (`src/core/search/`) replaces the three copies: normalise text, tokenise, light plural and prefix matching, edit distance 1 for words of five or more letters, drop filler words ("degree", "course", "in", "uni"), then **score** each record instead of requiring every word. Records matching more terms, and terms in the name rather than the provider, rank first. Exact all-words matches always rank above partial ones.
+- **A shared matcher** (`src/core/search/`) replaces the three copies: normalise text, tokenise, light plural and prefix matching, edit distance 1 for words of five or more letters, drop filler words ("degree", "course", "in", "uni"), then **score** each record. Every content word must still be satisfied (a result never silently drops a word the user typed), but a word can be satisfied by an exact word, a word start, a synonym, a one-letter typo fix or a keyword. Better matches (exact over prefix over synonym over typo, name over provider) rank first.
 - **A `keywords` input** (flat `string[]`, up to 8) on the three search tools. The host model puts synonyms and related terms here ("doctor" becomes `["medicine","medical"]`). Matching is OR across keywords, and `query` keeps its meaning. The tool descriptions tell the host to expand.
 - **A small curated synonym table** (`src/core/search/synonyms.json`, reviewed by hand, each group sourced from a classification title or an ANZSCO/ASCED field name) as a safety net for hosts that do not expand.
 - **Evidence in each row:** which terms matched, in which field, and whether a synonym or a typo fix was used. Nothing is claimed that the record does not show (rule 1).

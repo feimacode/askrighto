@@ -1,0 +1,23 @@
+{
+  "note": "Queries that returned nothing or the wrong records before. Add real failures here. expect: names that must appear in the top 10. none: queries that must return nothing.",
+  "courses": [
+    { "query": "nursing degree in Melbourne", "expect": ["Bachelor of Nursing (Pre-registration)"] },
+    { "query": "doctor", "keywords": ["medicine"], "expect": ["Doctor of Medicine"] },
+    { "query": "doctor", "expect": ["Doctor of Medicine"] },
+    { "query": "coding", "expect": ["Bachelor of Information Technology", "Bachelor of Computer Science"] },
+    { "query": "teacher", "expect": ["Bachelor of Education (Primary)"] },
+    { "query": "lawyer", "expect": ["Bachelor of Laws (Honours)"] },
+    { "query": "nusing", "expect": ["Bachelor of Nursing"] },
+    { "query": "ai", "expect": ["Bachelor of Artificial Intelligence"] },
+    { "query": "chef", "expect": ["Certificate III in Commercial Cookery"] },
+    { "query": "psychologist", "expect": ["Bachelor of Psychological Science"] }
+  ],
+  "occupations": [
+    { "query": "software developer", "expect": ["Software and Applications Programmers"] },
+    { "query": "doctor", "expect": ["Generalist Medical Practitioners"] },
+    { "query": "nurse", "expect": ["Registered Nurses"] },
+    { "query": "teacher", "expect": ["Primary School Teachers"] },
+    { "query": "electricias", "expect": ["Electricians"] }
+  ],
+  "none": ["astronaut", "zzzzzz", "ar"]
+}

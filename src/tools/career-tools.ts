@@ -2,6 +2,7 @@ import { z } from "zod";
 import { inkview, inkviewResult, inkviewSource, tableMeta } from "./energy-common.js";
 import { defineTool } from "../core/define-tool.js";
 import { found, notFound, type Found, type Grounded } from "../core/grounded.js";
+import { compileQuery, rankRecords } from "../core/search/index.js";
 import { withCareers } from "../careers/index.js";
 import { CAREER_NOT_COVERED, CAREER_NOTICE, CAREER_OFFICIAL_URL, CAREER_SOURCE, CAREER_CAPTION } from "../careers/notice.js";
 import { SKILL_LEVEL_QUALIFICATIONS, type CareerData, type Occupation } from "../careers/types.js";
@@ -34,6 +35,7 @@ interface OccupationRef {
   code: string;
   name: string;
   skillLevel?: string;
+  matchedOn?: string[];
 }
 interface FindData {
   total: number;
@@ -72,19 +74,26 @@ export const findOccupations = defineTool({
   name: "find_occupations",
   title: "Find occupations by name",
   description:
-    "Finds occupations (ANZSCO 4-digit unit groups) whose published name contains every word given, for example 'nurse' or 'software engineer'. Returns each occupation's code and name, to use with get_occupation_outlook. Matches names only: no pay, vacancies, visa information, or course links. With several results, ask the person which occupation they mean.",
+    "Finds occupations (ANZSCO 4-digit unit groups) whose published name matches every word given, for example 'nurse' or 'software engineer'. A word also matches its word start, a few common synonyms (doctor and medical, developer and programmer) and a one-letter typo; pass other words for the same job in keywords. Each row says how it matched when it was not an exact word. Returns each occupation's code and name, to use with get_occupation_outlook. Matches names only: no pay, vacancies, visa information, or course links. With several results, ask the person which occupation they mean.",
   inputSchema: z.object({
-    query: z.string().min(2).max(80).describe("Part of an occupation name, e.g. electrician"),
+    query: z.string().min(2).max(80).describe("Part of an occupation name, e.g. electrician. Every content word must match, by word start, synonym or a one-letter typo fix"),
+    keywords: z
+      .array(z.string().max(40))
+      .max(8)
+      .optional()
+      .describe("Other words for the same thing, to widen the search: synonyms and related terms the user did not type, e.g. [\"programmer\"] for a query of developer"),
     limit: z.number().int().min(1).max(30).optional().describe("Occupations to return, default 10"),
   }),
   ...base,
   handler: (a) =>
     withCareers<FindData>((d) => {
       const words = lower(a.query).split(/\s+/).filter(Boolean);
-      const list = d.occupations
+      const q = compileQuery(a.query, a.keywords);
+      const pool = d.occupations
         .filter((o) => o.level === 4 && !o.nfd)
-        .filter((o) => words.every((w) => lower(o.name).includes(w)))
         .sort((x, y) => x.name.localeCompare(y.name) || x.code.localeCompare(y.code));
+      const ranked = rankRecords(q, pool, (o) => [{ name: "name", weight: 3, text: o.name }]);
+      const list = ranked.map((r) => r.item);
       if (list.length === 0) {
         const suggestions = suggest(d.occupations, words);
         const text = suggestions.length
@@ -101,7 +110,10 @@ export const findOccupations = defineTool({
       return okResult(d, {
         total: list.length,
         returned: page.length,
-        occupations: page.map((o) => ({ code: o.code, name: o.name, ...(o.skillLevel ? { skillLevel: o.skillLevel } : {}) })),
+        occupations: page.map((o) => {
+          const ev = ranked.find((r) => r.item === o)?.match.evidence ?? [];
+          return { code: o.code, name: o.name, ...(o.skillLevel ? { skillLevel: o.skillLevel } : {}), ...(ev.some((e) => !e.endsWith("(exact)")) ? { matchedOn: ev.slice(0, 4) } : {}) };
+        }),
         classification: d.classification,
         outcome: "results",
       }) as unknown as Found<FindData>;

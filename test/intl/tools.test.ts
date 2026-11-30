@@ -105,6 +105,24 @@ describe("international tools", () => {
     ]);
   });
 
+  it("ignores filler words and takes alternative words from keywords, saying how each row matched", async () => {
+    const c = await connectIntl();
+    const names = async (args: Record<string, unknown>) => {
+      const { data } = await call(c, "search_international_courses", args);
+      return data.found ? data.data.courses : [];
+    };
+    expect((await names({ query: "science degree" })).map((x: { name: string }) => x.name).sort()).toEqual([
+      "Bachelor of Science",
+      "Master of Data Science",
+    ]);
+    const viaKeyword = await names({ query: "zzzzzz", keywords: ["arts"] });
+    expect(viaKeyword.map((x: { name: string }) => x.name)).toEqual(["Bachelor of Arts"]);
+    expect(viaKeyword[0].matchedOn.join()).toMatch(/keyword/);
+    const none = await call(c, "search_international_courses", { query: "zzzzzz astronaut" });
+    expect(none.data.found).toBe(false);
+    expect(none.text).toMatch(/matched: zzzzzz, astronaut/);
+  });
+
   it("draws a search as one card per course, with the grounded result beside it", async () => {
     const c = await connectIntl();
     const r = await c.callTool({

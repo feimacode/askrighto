@@ -29,6 +29,13 @@ describe("career outcomes tools", () => {
     expect(r.asOf).toBe("2025-11-06T00:00:00.000Z");
   });
 
+  it("takes alternative words from keywords and marks the match", async () => {
+    const r = await call(await connectCareers(), "find_occupations", { query: "astronaut", keywords: ["chief executives"] });
+    expect(r.found).toBe(true);
+    expect(r.data.occupations[0].code).toBe("1111");
+    expect(r.data.occupations[0].matchedOn.join()).toMatch(/keyword/);
+  });
+
   it("returns not-found with the official link when nothing matches", async () => {
     const r = await call(await connectCareers(), "find_occupations", { query: "astronaut" });
     expect(r.found).toBe(false);
@@ -44,9 +51,11 @@ describe("career outcomes tools", () => {
     const det = (r: unknown) => (r as { details: { suggestions: { code: string; name: string }[] } }).details;
     expect(det(sharing).suggestions.map((o) => o.code)).toContain("1111");
     expect(sharing.message).toMatch(/share a word with it:.*\(code 1111\)/);
-    // A plural finds the singular's names through the four-letter stem.
-    const stem = await call(c, "find_occupations", { query: "executivez" });
-    expect(det(stem).suggestions.length).toBeGreaterThan(0);
+    // A one-letter slip is fixed by the matcher and says so, instead of ending in suggestions.
+    const typo = await call(c, "find_occupations", { query: "executivez" });
+    expect(typo.found).toBe(true);
+    expect(typo.data.occupations[0].code).toBe("1111");
+    expect(typo.data.occupations[0].matchedOn.join()).toMatch(/typo/);
     // Nothing shared: no suggestions and no invented ones.
     const none = await call(c, "find_occupations", { query: "astronaut" });
     expect(det(none).suggestions).toEqual([]);

@@ -22,6 +22,8 @@ export interface CourseView {
   cricosCode: string;
   /** The university's own course search or course list: where the agent reads the course page. */
   courseSearchUrl?: string;
+  /** Search results only: which query words matched and how (exact, prefix, synonym, typo, keyword). */
+  matchedOn?: string[];
 }
 
 export interface CourseDetail extends CourseView {

@@ -6,6 +6,12 @@ One section per release, newest first. The release notes on GitHub are this sect
 - `rescan`: a public tool was added, removed or changed its schema or annotations. Rescan or sync tools in each directory.
 - `resubmit`: listing text, skills, icon or manifest changed. Upload the new ChatGPT zip and update the other listings.
 
+## [Unreleased]
+
+**Listing impact:** rescan (`search_domestic_courses`, `search_international_courses` and `find_occupations` gain an optional `keywords` input)
+
+- Course and occupation search no longer fail on filler words, place words, synonyms or one-letter typos. "Nursing degree in Melbourne" finds nursing courses (Melbourne campuses first), "doctor" finds Medicine, "software developer" finds Software and Applications Programmers, "nusing" finds nursing. Every content word must still be satisfied, results are ordered by match quality, each row says how it matched when not exact, and an empty result names the unmatched words and the nearest names. A new optional `keywords` list lets the host pass synonyms. Why: the old all-words substring rule returned nothing as soon as one word differed from the published name. Plan: `openspec/changes/improve-search-matching`.
+
 ## [0.2.0-beta.2]
 
 **Listing impact:** resubmit (pre-release; deploy to the single production instance to test, do not update the directory listings until 0.2.0)
