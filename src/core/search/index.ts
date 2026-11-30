@@ -104,7 +104,8 @@ function altsFor(words: string[]): Alt[] {
   const out: Alt[] = [];
   for (const g of GROUPS)
     if (g.terms.some((t) => key(t) === k))
-      for (const t of g.terms) if (key(t) !== k) out.push({ words: t, how: "synonym" });
+      // A phrase never matches through one of its own words ("software developer" must not match "Photographic Developers").
+      for (const t of g.terms) if (key(t) !== k && !(words.length > 1 && t.every((w) => words.includes(w)))) out.push({ words: t, how: "synonym" });
   return out;
 }
 
@@ -151,7 +152,7 @@ interface WordHit {
   field: string;
   how: MatchHow;
 }
-function matchWord(word: string, fields: Prepared[]): WordHit | undefined {
+function matchWord(word: string, fields: Prepared[], typo = true): WordHit | undefined {
   let best: WordHit | undefined;
   const consider = (score: number, field: string, how: MatchHow) => {
     if (!best || score > best.score) best = { score, field, how };
@@ -162,7 +163,7 @@ function matchWord(word: string, fields: Prepared[]): WordHit | undefined {
       if (t === word) consider(HOW_VALUE.exact * f.weight, f.name, "exact");
       else if (word.length >= 4 && t.startsWith(word)) consider(HOW_VALUE.prefix * f.weight, f.name, "prefix");
       else if (stem !== word && t.startsWith(stem)) consider(HOW_VALUE.prefix * f.weight, f.name, "prefix");
-      else if (word.length >= 5 && t.length >= 5 && withinOne(word, t)) consider(HOW_VALUE.typo * f.weight, f.name, "typo");
+      else if (typo && word.length >= 5 && t.length >= 5 && withinOne(word, t)) consider(HOW_VALUE.typo * f.weight, f.name, "typo");
     }
   return best;
 }
@@ -172,7 +173,7 @@ interface TermHit {
   how: MatchHow;
   text: string;
 }
-function matchTerm(term: Term, fields: Prepared[], asKeyword = false): TermHit | undefined {
+function matchTerm(term: Term, fields: Prepared[], asKeyword = false, typo = true): TermHit | undefined {
   const all = (words: string[], capHow?: "synonym" | "keyword"): TermHit | undefined => {
     let score = 0;
     let how: MatchHow = "exact";
@@ -180,7 +181,7 @@ function matchTerm(term: Term, fields: Prepared[], asKeyword = false): TermHit |
     // A synonym or keyword only counts in the name and field text, not in provider or campus text.
     const pool = capHow ? fields.filter((f) => f.synonyms) : fields;
     for (const w of words) {
-      const h = matchWord(w, pool);
+      const h = matchWord(w, pool, typo);
       if (!h) return undefined;
       score += h.score;
       field = h.field;
@@ -264,7 +265,8 @@ export function nearMisses<T>(
   for (const t of q.terms) {
     let any = false;
     prepared.forEach((p, i) => {
-      const h = matchTerm(t, p);
+      // No typo fixing here: the typo-fixed words already matched in the main search, and this scan covers every record.
+      const h = matchTerm(t, p, false, false);
       if (h) {
         any = true;
         scores.set(i, (scores.get(i) ?? 0) + h.score);

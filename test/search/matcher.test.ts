@@ -52,6 +52,10 @@ describe("matcher rules", () => {
     expect(names).not.toContain("James Cook University");
     expect(searchCourses("chef")[0]!.item.name).toBe("Certificate III in Commercial Cookery");
   });
+  it("does not let a phrase match through one of its own words", () => {
+    const occ = rankRecords(compileQuery("software developer"), [...corpus.occupations, "Photographic Developers and Printers"], occFields).map((r) => r.item);
+    expect(occ).toEqual(["Software and Applications Programmers"]);
+  });
   it("finds IT courses for software developer", () => {
     expect(searchCourses("software developer").map((r) => r.item.name)).toContain("Bachelor of Information Technology");
   });
