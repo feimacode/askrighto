@@ -178,8 +178,8 @@ function fieldsOf(d: IntlData, c: IntlCourse): SearchField[] {
   return [
     { name: "name", weight: 3, text: c.name },
     ...(c.field ? [{ name: "field", weight: 2, text: c.field }] : []),
-    { name: "provider", weight: 1, text: providerName(d, c) },
-    ...c.locations.map((l) => ({ name: "campus", weight: 1, text: l.campus })),
+    { name: "provider", weight: 1, text: providerName(d, c), synonyms: false },
+    ...c.locations.map((l) => ({ name: "campus", weight: 1, text: l.campus, synonyms: false })),
   ];
 }
 function textQuery(d: IntlData, a: SearchArgs, useQuery = true, useKeywords = true): CompiledQuery {

@@ -17,6 +17,8 @@ export interface SearchField {
   name: string;
   weight: number;
   text: string;
+  /** False for provider and campus text: synonyms and keywords never match there ("cook" must not find James Cook University). Default true. */
+  synonyms?: boolean;
 }
 
 interface Alt {
@@ -58,6 +60,21 @@ export const norm = (s: string): string =>
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
 export const tokens = (s: string): string[] => norm(s).split(" ").filter(Boolean);
+
+/** Tokens of record text, remembered between queries: the same 23k names are scanned on every search. */
+const tokenMemo = new Map<string, string[]>();
+const recordTokens = (s: string): string[] => {
+  let t = tokenMemo.get(s);
+  if (!t) {
+    if (tokenMemo.size > 200_000) tokenMemo.clear();
+    t = tokens(s);
+    tokenMemo.set(s, t);
+  }
+  return t;
+};
+type Prepared = { name: string; weight: number; toks: string[]; synonyms: boolean };
+const prepare = (fields: SearchField[]): Prepared[] =>
+  fields.map((f) => ({ name: f.name, weight: f.weight, toks: recordTokens(f.text), synonyms: f.synonyms !== false }));
 
 /** A query word of 4 or more letters matches the start of a word; a shorter one must be a whole word. */
 export const wordMatches = (haystack: string, word: string): boolean =>
@@ -125,6 +142,7 @@ export function compileQuery(query?: string, keywords?: readonly string[], opts:
   return { terms: kept, keywords: kw, dropped, empty: kept.length === 0 && kw.length === 0 };
 }
 
+const ALT_DISCOUNT = 0.6;
 const HOW_VALUE: Record<MatchHow, number> = { exact: 3, prefix: 2, synonym: 2, keyword: 2, typo: 1 };
 const HOW_RANK: MatchHow[] = ["typo", "keyword", "synonym", "prefix", "exact"];
 
@@ -133,7 +151,7 @@ interface WordHit {
   field: string;
   how: MatchHow;
 }
-function matchWord(word: string, fields: { name: string; weight: number; toks: string[] }[]): WordHit | undefined {
+function matchWord(word: string, fields: Prepared[]): WordHit | undefined {
   let best: WordHit | undefined;
   const consider = (score: number, field: string, how: MatchHow) => {
     if (!best || score > best.score) best = { score, field, how };
@@ -154,19 +172,23 @@ interface TermHit {
   how: MatchHow;
   text: string;
 }
-function matchTerm(term: Term, fields: { name: string; weight: number; toks: string[] }[], asKeyword = false): TermHit | undefined {
+function matchTerm(term: Term, fields: Prepared[], asKeyword = false): TermHit | undefined {
   const all = (words: string[], capHow?: "synonym" | "keyword"): TermHit | undefined => {
     let score = 0;
     let how: MatchHow = "exact";
     let field = "";
+    // A synonym or keyword only counts in the name and field text, not in provider or campus text.
+    const pool = capHow ? fields.filter((f) => f.synonyms) : fields;
     for (const w of words) {
-      const h = matchWord(w, fields);
+      const h = matchWord(w, pool);
       if (!h) return undefined;
       score += h.score;
       field = h.field;
       if (HOW_RANK.indexOf(h.how) < HOW_RANK.indexOf(how)) how = h.how;
     }
     if (capHow && HOW_RANK.indexOf(capHow) < HOW_RANK.indexOf(how)) how = capHow;
+    // Always below an exact match of what the user typed.
+    if (capHow) score *= ALT_DISCOUNT;
     return { score, how, text: `${words.join(" ")} in ${field} (${how})` };
   };
   let best = all(term.words, asKeyword ? "keyword" : undefined);
@@ -180,7 +202,7 @@ function matchTerm(term: Term, fields: { name: string; weight: number; toks: str
 /** Scores one record. Returns undefined when it does not match. */
 export function scoreRecord(q: CompiledQuery, fields: SearchField[]): Match | undefined {
   if (q.empty) return { score: 0, matchAll: true, viaKeyword: false, evidence: [] };
-  const prepared = fields.map((f) => ({ name: f.name, weight: f.weight, toks: tokens(f.text) }));
+  const prepared = prepare(fields);
   const hard = q.terms.filter((t) => !t.soft);
   const soft = q.terms.filter((t) => t.soft);
   const evidence: string[] = [];
@@ -236,7 +258,7 @@ export function nearMisses<T>(
   nameOf: (t: T) => string,
   limit = 8,
 ): { unmatched: string[]; near: string[] } {
-  const prepared = items.map((it) => fieldsOf(it).map((f) => ({ name: f.name, weight: f.weight, toks: tokens(f.text) })));
+  const prepared = items.map((it) => prepare(fieldsOf(it)));
   const unmatched: string[] = [];
   const scores = new Map<number, number>();
   for (const t of q.terms) {

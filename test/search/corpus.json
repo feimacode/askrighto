@@ -15,6 +15,7 @@
     { "name": "Bachelor of Engineering (Honours)", "provider": "University of Melbourne", "campus": ["Parkville"], "field": "Engineering" },
     { "name": "Bachelor of Psychological Science", "provider": "La Trobe University", "campus": ["Bundoora"], "field": "Psychology" },
     { "name": "Doctor of Veterinary Medicine", "provider": "University of Sydney", "campus": ["Camperdown"], "field": "Veterinary Studies" },
+    { "name": "Bachelor of Arts", "provider": "James Cook University", "campus": ["Cairns", "Cook Street"], "field": "Society and Culture" },
     { "name": "Certificate III in Commercial Cookery", "provider": "William Angliss Institute", "campus": ["Melbourne City"], "field": "Food and Hospitality" }
   ],
   "occupations": [
@@ -25,6 +26,8 @@
     "Electricians",
     "Accountants",
     "Chief Executives and Managing Directors",
-    "Veterinarians"
+    "Veterinarians",
+    "Electrical Engineers",
+    "Education Advisers"
   ]
 }

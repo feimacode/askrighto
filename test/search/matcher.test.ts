@@ -9,8 +9,8 @@ const places = vocabulary(corpus.courses.flatMap((c) => c.campus));
 const courseFields = (c: C): SearchField[] => [
   { name: "name", weight: 3, text: c.name },
   { name: "field", weight: 2, text: c.field },
-  { name: "provider", weight: 1, text: c.provider },
-  ...c.campus.map((x) => ({ name: "campus", weight: 1, text: x })),
+  { name: "provider", weight: 1, text: c.provider, synonyms: false },
+  ...c.campus.map((x) => ({ name: "campus", weight: 1, text: x, synonyms: false })),
 ];
 const occFields = (n: string): SearchField[] => [{ name: "name", weight: 3, text: n }];
 const searchCourses = (query: string, keywords?: string[]) =>
@@ -39,6 +39,21 @@ describe("matcher rules", () => {
   it("makes no typo guess on short words and keeps acronyms whole-word", () => {
     expect(searchCourses("ar")).toEqual([]);
     expect(searchCourses("sing")).toEqual([]);
+  });
+  it("ranks an exact match above a synonym match", () => {
+    const occ = rankRecords(compileQuery("electrician"), corpus.occupations, occFields).map((r) => r.item);
+    expect(occ[0]).toBe("Electricians");
+    expect(occ).toContain("Electrical Engineers");
+    const teacher = rankRecords(compileQuery("teacher"), corpus.occupations, occFields).map((r) => r.item);
+    expect(teacher[0]).toBe("Primary School Teachers");
+  });
+  it("does not apply synonyms to provider or campus text", () => {
+    const names = searchCourses("chef").map((r) => r.item.provider);
+    expect(names).not.toContain("James Cook University");
+    expect(searchCourses("chef")[0]!.item.name).toBe("Certificate III in Commercial Cookery");
+  });
+  it("finds IT courses for software developer", () => {
+    expect(searchCourses("software developer").map((r) => r.item.name)).toContain("Bachelor of Information Technology");
   });
   it("matches a query of one place word on campus", () => {
     expect(searchCourses("Clayton").length).toBeGreaterThan(0);

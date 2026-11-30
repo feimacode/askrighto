@@ -3,8 +3,8 @@
   "groups": [
     { "terms": ["doctor", "medicine", "medical"], "source": "ANZSCO title wording for medical practitioners; ASCED field name Medicine" },
     { "terms": ["nurse", "nursing"], "source": "ANZSCO title wording for registered nurses; ASCED field name Nursing" },
-    { "terms": ["developer", "programmer", "programmers", "coder"], "source": "ANZSCO title Software and Applications Programmers" },
-    { "terms": ["coding", "programming", "software development", "software engineering", "information technology", "computer science", "computing"], "source": "ASCED field name Information Technology and common course titles" },
+    { "terms": ["developer", "programmer", "programmers", "coder", "software developer", "software engineer"], "source": "ANZSCO title Software and Applications Programmers" },
+    { "terms": ["coding", "programming", "software development", "software developer", "software engineer", "software engineering", "information technology", "computer science", "computing"], "source": "ASCED field name Information Technology and common course titles" },
     { "terms": ["it", "information technology", "computing", "computer science"], "source": "ASCED field name Information Technology" },
     { "terms": ["teacher", "teaching", "education"], "source": "ANZSCO school teacher titles; ASCED field name Education" },
     { "terms": ["lawyer", "law", "legal", "solicitor", "barrister"], "source": "ANZSCO title wording for legal professionals; ASCED field name Law" },

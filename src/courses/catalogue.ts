@@ -80,8 +80,8 @@ export function courseFields(cat: Catalogue, c: Course): SearchField[] {
   const prov = cat.providers.find((p) => p.id === c.providerId);
   return [
     { name: "name", weight: 3, text: c.name },
-    ...(prov ? [{ name: "university", weight: 1, text: prov.name }] : []),
-    ...c.campuses.map((x) => ({ name: "campus", weight: 1, text: x })),
+    ...(prov ? [{ name: "university", weight: 1, text: prov.name, synonyms: false }] : []),
+    ...c.campuses.map((x) => ({ name: "campus", weight: 1, text: x, synonyms: false })),
   ];
 }
 
