@@ -181,7 +181,7 @@ describe("listing readiness", () => {
   });
 
   it.skipIf(!existsSync(join(ROOT, "dist/askrighto.js")))(
-    "builds three zips that pass the zip checker",
+    "builds four zips that pass the zip checker",
     () => {
       execFileSync("node", ["scripts/plugin.mjs", "--build"], {
         cwd: ROOT,
@@ -190,6 +190,7 @@ describe("listing readiness", () => {
       for (const z of [
         "askrighto-claude-plugin.zip",
         "askrighto-chatgpt-plugin.zip",
+        "askrighto-chatgpt-directory.zip",
         "askrighto-gemini-extension.zip",
       ])
         expect(existsSync(join(ROOT, "dist/plugins", z)), z).toBe(true);

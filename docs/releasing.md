@@ -39,7 +39,7 @@ It never pushes, and commits only the version files and regenerated manifests (o
 `.github/workflows/release.yml`:
 
 1. **validate**: the tag equals the version in every file, the pattern is valid and the changelog section has its listing impact.
-2. **build**: `typecheck`, `lint`, `test`, `guidance:check`, `plugin:check`, `release:check`, then `plugin:build` (the three zips, checked by `scripts/check-plugin-zips.mjs`). The zips are renamed `askrighto-claude-plugin-<version>.zip` etc. and summed into `SHA256SUMS`.
+2. **build**: `typecheck`, `lint`, `test`, `guidance:check`, `plugin:check`, `release:check`, then `plugin:build` (the four zips, checked by `scripts/check-plugin-zips.mjs`). The zips are renamed `askrighto-claude-plugin-<version>.zip` etc. and summed into `SHA256SUMS`.
 3. **image**: builds the `Dockerfile`, starts it with no database and checks `/healthz` reports the version, then pushes `ghcr.io/feimacode/askrighto:<version>` and, for a stable version, `:stable`. (`image.yml` still builds `:latest` and `:sha-<commit>` on every push to `main`.)
 4. **release**: a GitHub release named `v<version>` with the changelog section, the zips, `SHA256SUMS` and the Gemini registration sheet. A `-beta.N` or `-alpha.N` version is a pre-release, so "latest release" links skip it.
 
@@ -66,7 +66,7 @@ By the listing impact in the changelog:
 | --- | --- | --- | --- |
 | `none` | Nothing. The directory scans each commit it follows. | Nothing. OpenAI rescans hosted servers daily. | Nothing. |
 | `rescan` | The directory picks up the commit it follows and scans it. Check the listing in https://claude.ai/directory/manage. | Portal: **Rescan** the MCP server. New tools stay unavailable until approved, and held updates keep the old metadata. | Connected Console: **Sync tools**, then **Send for review**. |
-| `resubmit` | As `rescan`; if fields in the form changed, edit them there. The icon cannot change after the first submission. | Portal: upload `askrighto-chatgpt-plugin-<version>.zip` to the existing plugin, fix issues, **Submit for review**, then **Publish plugin**. One review at a time. | Edit the app details in Connected Console, then **Send for review**. |
+| `resubmit` | As `rescan`; if fields in the form changed, edit them there. The icon cannot change after the first submission. | Portal: upload `askrighto-chatgpt-directory-<version>.zip` (not the manual-install zip) to the existing plugin, fix issues, **Submit for review**, then **Publish plugin**. One review at a time. | Edit the app details in Connected Console, then **Send for review**. |
 
 Set the Claude directory to follow `v*` tags if the portal allows it, so a merge to `main` does not reach the listing before a release.
 
