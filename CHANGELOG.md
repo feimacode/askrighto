@@ -6,6 +6,12 @@ One section per release, newest first. The release notes on GitHub are this sect
 - `rescan`: a public tool was added, removed or changed its schema or annotations. Rescan or sync tools in each directory.
 - `resubmit`: listing text, skills, icon or manifest changed. Upload the new ChatGPT zip and update the other listings.
 
+## [Unreleased]
+
+**Listing impact:** resubmit (upload the new directory zip to the OpenAI portal)
+
+- Packaging: a fourth zip, `askrighto-chatgpt-directory.zip`, for the OpenAI portal. It declares `extensions.com.openai.auth.type: none` on the server, which the portal requires; the manual-install `askrighto-chatgpt-plugin.zip` keeps leaving it out, because ChatGPT desktop drops the server when it is there.
+
 ## [0.2.0]
 
 **Listing impact:** resubmit (first directory submission: energy, domestic courses and international courses)
