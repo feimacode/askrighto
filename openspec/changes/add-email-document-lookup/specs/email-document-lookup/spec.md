@@ -46,3 +46,21 @@ Where the host cannot read email, the skills SHALL continue with attach, read-ou
 #### Scenario: Host without email access
 - **WHEN** no email connector exists
 - **THEN** the journey continues without error or repeated prompting
+
+### Requirement: Placement at the invoice step
+The email offer SHALL appear at the invoice step of `energy-current-plan` and the policy step of `health-cover-comparison`, and SHALL NOT be added to the first reply of `energy-start`.
+
+#### Scenario: Energy start
+- **WHEN** a person asks about energy plans
+- **THEN** the host asks home or business and postcode first and mentions email only when it reaches the invoice step
+
+### Requirement: Distributor usage file by email
+The `energy-readings` skill SHALL have the host offer to look for an interval data file (NEM12 or CSV) the person requested from their distributor or retailer, read that one attachment, and continue with the existing readings steps.
+
+#### Scenario: Data not yet received
+- **WHEN** the person has not received the file
+- **THEN** the host says it can take about 10 business days, offers the invoice or benchmark route meanwhile, and does not search again unprompted
+
+#### Scenario: File cannot be opened
+- **WHEN** the attachment is zipped or unreadable by the host
+- **THEN** the host asks the person to save and attach it, or to request a CSV, and does not guess figures

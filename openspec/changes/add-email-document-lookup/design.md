@@ -30,10 +30,21 @@ None of the three pages names an Australian restriction, but Gemini says availab
 - **Skills are not guaranteed to load** in every host, and ChatGPT and Gemini skill support differs (`docs/listing`), so the same text is also placed in the server instructions where `energy-start` already is.
 - **Directory review.** The text must not look like we ask for mailbox access. Wording says "your assistant can look in your email if you have connected it", never "connect your email to Ask Righto".
 
+## Decisions added 2 Dec 2026
+
+10. **Where the offer goes.** At the invoice step of `energy-current-plan` (Iven). `energy-start` still asks home or business and postcode first and then routes; it does not mention email.
+11. **Distributor usage files.** `energy-readings` gets the same step. Search phrases: sender or subject containing the distributor name (Ausgrid, Endeavour Energy, Essential Energy, Energex, Ergon, Evoenergy, AusNet, CitiPower, Powercor, United Energy, Jemena, SA Power Networks, TasNetworks) or the retailer, with "interval data", "meter data", "NEM12", "usage data", "consumption data", "your data request"; attachment types csv, zip. The file can be large: Claude's Gmail doc says attachments up to about 12 MB and needs code execution on; PDF and CSV support in ChatGPT and Gemini is untested. A zipped file the host cannot open goes to the fallback (ask the user to save it and attach, or request a CSV). The NMI inside the file is never repeated or sent to a tool other than as part of the file text the existing tools already take unchanged.
+12. **Timing.** Distributor data takes up to about 10 business days, so the email may not exist yet. The step says so and offers the benchmark or invoice route meanwhile, then returns to the readings route if the user comes back.
+
+## Guesses on the open items (for Iven's testing)
+
+- **Claude plan availability:** assume Gmail needs a paid plan or Team/Enterprise with owner enablement (the stricter reading); the user text says "if you have the Gmail connector" and does not name plans.
+- **ChatGPT:** assume Outlook works for personal Microsoft accounts and Gmail only where the plan offers it; user text names the connector, not the plan.
+- **PDF and CSV attachments:** assume Claude reads both (documented), ChatGPT and Gemini read PDF attachments but may not open zips; test results go in `docs/email-lookup.md`.
+- **"Free" in the offer:** not said.
+- **Where to click:** Claude Customize > Connectors; Gemini Customize > Connectors or accept the connect prompt; ChatGPT the app's Connected accounts.
+
 ## Open Questions
 
-- Iven: confirm the email offer is wanted in `energy-start` (first reply) or only at the invoice step. Proposal: at the invoice step, after the postcode answer.
-- Which host trials: Claude with Gmail, Gemini with Workspace, ChatGPT with Outlook or Gmail. Needs Iven's inbox with a redacted energy bill and a health renewal notice (`docs/energy-readings-host-test.md` pattern).
-- Does a PDF attachment get read in each host? The pages do not say for ChatGPT or Gemini; test before claiming it.
-- Re-check Claude's plan availability conflict and ChatGPT's consumer Gmail availability before writing user-facing "where to click" text.
-- Should we say "free" in the offer? Proposal: no; nothing in Ask Righto is billed, so no need.
+- Iven will connect Claude to a test email and trial: a redacted energy bill, a health renewal notice and a distributor NEM12 email. Gemini and ChatGPT trials still need accounts.
+- Re-check the host help pages before user-facing "where to click" text ships (they change and the Claude pages disagree).
