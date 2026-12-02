@@ -1,24 +1,24 @@
 ## Context
 
-The reference is `feimacode/open-design-agent-kit` plus feima-infra PR #16 (1 Dec 2026). Open Design runs a `dev` branch, a "Dev publish" workflow that moves the `:dev` image tag, a dev gateway in `global_dev` that pulls `:dev` every 10 minutes, and `feima-design-next` plugins pointing at the dev gateway. Prod refuses the dev tag and auto-update. Ask Righto follows the same shape so the two repos work the same way.
+The reference is `feimacode/open-design-agent-kit` on `dev`: `docs/contributing/releasing.md` ("Branches and channels", "Releasing from dev"), `.github/workflows/dev-publish.yml`, `scripts/next-channel.mjs` (with its test) and the `pr-source` job in `ci.yml`. feima-infra PR #16 runs its dev host (`design-dev.feimacode.com`, global_dev, `:dev` and a 10-minute pull timer). Ask Righto copies the shape, so both repos are released the same way.
 
 ## Decisions
 
-1. **`dev` as the default branch, `main` = released.** This is the smallest change for contributors (PRs target the default branch) and keeps the existing `release.yml`, the bump script and the directory paths on `main`. The alternative, keeping `main` for development and adding a `release` branch, would move every listing path, so it was rejected.
-2. **`:dev` moving tag plus auto-update on dev only.** Dev is always the head of `dev` and needs no deploy step. Prod deploys stay manual and pinned (`askrighto_version` must not be `latest` or `dev` in `global_prod`; the role fails if it is).
-3. **A separate schema, not a separate database.** Rule 3 keeps one shared Azure PostgreSQL. `DATABASE_SCHEMA=askrighto_dev` works with no code change (migrations already create the named schema). A separate role confines dev to its own schema, so a dev migration can never touch prod.
-4. **Energy sync off on dev.** One daily sync per environment would double requests to each retailer. Dev loads by hand (`sync-energy`) when someone needs fresh plans, or weekly at most.
-5. **Second plugin, not a flag.** Hosts key a plugin by name. A separate `askrighto-next` lets a tester keep the listed plugin and the dev one side by side and tell their tools apart. `plugin.mjs` builds it from the same `publicSkills` with an override of `name`, `displayName` and `serverUrl`, and the zip checks get a dev variant (dev host allowed, `-next` name required).
-6. **Dev serves all verticals.** The point of dev is to try what is not listed yet. The waiver of 28 Nov already covers these verticals being reachable. They stay out of every directory listing.
+1. **`main` default and stable, `dev` for work.** This is the same as open-design. Marketplaces and the Claude directory read the default branch, so flipping the default branch would point listed users at preview code.
+2. **A separate next repo, not a second plugin in this repo.** Open-design writes `feima-design-next` from each dev build. Keeping the preview plugin out of this repo means no file here ever names the dev host, and `check-plugin-zips` keeps its single-host rule. `next-channel.mjs` builds from `plugin/` and overrides `name` (`askrighto-next`), `displayName` ("Ask Righto next"), the server URL and the version.
+3. **A nightly build when `dev` moved, plus a manual run.** This replaces a build on every push. It matches open-design, saves CI and VM pulls, and gives one preview version a day.
+4. **Dev version `X.Y.Z-dev.N`, versions stamped in the CI checkout only.** Ask Righto has no npm, so "already released" is checked against git tags (`vX.Y.Z` exists → next minor). The server reports this version at `/healthz`, so a smoke check on dev can confirm the pull.
+5. **One shared database, a separate schema and role.** Rule 3 keeps one shared Azure PostgreSQL. `DATABASE_SCHEMA=askrighto_dev` needs no code change, and a role with rights on that schema alone keeps dev migrations away from prod.
+6. **Dev serves every vertical; energy sync off.** Held verticals (health cover, home loans, careers) can be tried on the preview before they are listed. One daily sync per environment would double requests to each retailer, so dev loads energy by hand when needed.
+7. **ChatGPT preview zip.** Each dev build also attaches `askrighto-next-chatgpt-plugin.zip` to the workflow run, for desktop testing. It is never uploaded to the OpenAI portal.
 
 ## Risks
 
-- **Memory on the single VM.** Prod askrighto is at 768 MB, plus the two Open Design gateways and inkview. Mitigation: a 384 MB cap on dev, no health load on dev, and checking `free -m` on the VM first. If it doesn't fit, dev runs only when needed (`docker compose stop`).
-- **Drift between `dev` and `main`.** Mitigation: merge `main` back into `dev` after every release, and put hotfixes on both.
-- **Testers on the dev plugin see breaking changes.** That is expected. The plugin name and description say "next".
+- **VM memory.** See Impact. If dev doesn't fit, it runs only when someone is testing (`docker compose stop`).
+- **Drift between `dev` and `main`.** Mitigated by merge commits only and same-day back-merges of hotfixes, as in open-design.
+- **The in-flight 0.2.0 listing.** `main` is at 0.2.0 now. Create `dev` from that commit, so no unreleased work sits on `main`.
 
 ## Open questions for Iven
 
-- Is the default-branch switch to `dev` fine, or should PRs keep targeting `main` with `dev` as an integration branch? Recommended: switch.
-- Dev domain: `askrighto-dev.feimacode.com` (recommended, matching `design-dev`) or `dev.askrighto.feimacode.com`?
-- Should the dev plugin be listed in the same marketplace file on `dev`, or in a separate marketplace repo, as `feima-design-next` may be?
+- Dev domain: `askrighto-dev.feimacode.com` (recommended, matches `design-dev`)?
+- Next repo name: `feimacode/askrighto-next`?

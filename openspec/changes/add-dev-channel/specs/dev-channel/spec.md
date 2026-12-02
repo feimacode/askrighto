@@ -1,26 +1,30 @@
 ## ADDED Requirements
 
 ### Requirement: Listed versions are isolated from development
-Merges to `dev` SHALL NOT change what users of the listed plugin or the production server get. Production SHALL run only a versioned image, and the directory packages SHALL come only from `main` or a release.
+Pull requests SHALL merge into `dev`. `main` SHALL change only by a merge from `dev` at a release or from a `hotfix/*` branch, and production SHALL run only a versioned image.
 
-#### Scenario: A merge to dev
-- **WHEN** a pull request merges into `dev`
-- **THEN** the `:dev` image is built and the dev server picks it up, while production and `main` are unchanged
+#### Scenario: A pull request into main from a feature branch
+- **WHEN** a pull request into `main` comes from a branch other than `dev` or `hotfix/*`
+- **THEN** the `pr-source` check fails
 
 #### Scenario: Production refuses a moving tag
-- **WHEN** the production deploy is run with `askrighto_version` set to `dev` or `latest`
+- **WHEN** the production deploy runs with `askrighto_version` set to `dev` or `latest`
 - **THEN** the role fails before changing the running container
 
-### Requirement: Dev server
-A dev server SHALL run the head of `dev` at its own domain, with its own schema in the shared PostgreSQL and every vertical on `/mcp`, and SHALL never run the daily energy sync.
+### Requirement: Next channel
+A dev build SHALL run nightly when `dev` has moved, and on demand. It SHALL run the full suite, push the image as `:dev` and `:X.Y.Z-dev.N`, and rewrite `feimacode/askrighto-next` with the plugin `askrighto-next` pointed at the dev host. No file in this repository SHALL name the dev host.
+
+#### Scenario: Nothing new on dev
+- **WHEN** the nightly run finds `dev` at the commit of the last build
+- **THEN** it skips the build
+
+#### Scenario: Dev version sorts above stable
+- **WHEN** the packages are at `0.2.0` and tag `v0.2.0` exists
+- **THEN** the dev build version is `0.3.0-dev.<run>`
+
+### Requirement: Dev host
+The dev host SHALL run the `:dev` image with its own schema `askrighto_dev` and every vertical on `/mcp`, and SHALL never run the daily energy sync.
 
 #### Scenario: Dev data stays apart
-- **WHEN** a migration runs on the dev server
+- **WHEN** a migration runs on the dev host
 - **THEN** it touches only the `askrighto_dev` schema
-
-### Requirement: Dev plugin
-A plugin named `askrighto-next` SHALL be built from the same skills with the dev server URL, and SHALL never be submitted to a directory.
-
-#### Scenario: Zips name their server
-- **WHEN** `npm run plugin:build` runs
-- **THEN** the listed zips name only `askrighto.feimacode.com` and the `-next` zips name only the dev host

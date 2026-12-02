@@ -1,18 +1,24 @@
 ## 1. Repo (askrighto)
-- [ ] 1.1 Create `dev` from `main`; Iven makes it the default branch and adds the same protection as `main`
-- [ ] 1.2 `image.yml`: build `:dev` and `:sha-*` on pushes to `dev`; drop `:latest` on `main`; CI also runs on PRs to `dev`
-- [ ] 1.3 `plugin.mjs`: build `askrighto-next` (name, display name, dev `serverUrl`) beside the listed plugin; add the dev variant to the zip checks; marketplace entry on `dev` only
-- [ ] 1.4 `docs/releasing.md`: release PR `dev` → `main`, tag on `main`, merge `main` back into `dev`; hotfix path
-- [ ] 1.5 `docs/deploying.md` and `docs/install-plugin.md`: the dev server and how testers install `askrighto-next`
+- [ ] 1.1 Create `dev` from `main` at 0.2.0. Iven adds the `main` ruleset (`pr-source` and tests required)
+- [ ] 1.2 `ci.yml`: run on PRs into `dev` and `main`; add the `pr-source` job
+- [ ] 1.3 `image.yml`: drop `:latest` on `main` (keep `sha-*` for manual runs)
+- [ ] 1.4 `scripts/next-channel.mjs` (`version <run>` from git tags; `plugins --version --out`) with tests, ported from open-design
+- [ ] 1.5 `dev-publish.yml`: nightly 16:00 UTC plus dispatch, skip when unchanged, full suite, stamp the version in the checkout, push `:dev` and `:X.Y.Z-dev.N`, rewrite `feimacode/askrighto-next`, attach the next ChatGPT zip
+- [ ] 1.6 `release.yml` runs on `dev` by hand (tags `dev`'s head); `docs/releasing.md` gets "Branches and channels" and "Releasing from dev", including hotfixes and merge commits
+- [ ] 1.7 `docs/install-plugin.md` and `docs/deploying.md`: how testers install `askrighto-next`, and the dev host
 
 ## 2. Infra (feima-infra)
 - [ ] 2.1 Check VM memory (`free -m`, `docker stats`) and agree the dev cap
-- [ ] 2.2 `global_dev` vars: domain, port, path, network, `askrighto_version: dev`, auto-update timer, `DATABASE_SCHEMA=askrighto_dev`, all verticals public, sync off, 384 MB
-- [ ] 2.3 `deploy-askrighto-dev.yml`; the auto-update task reused from the open-design role or shared
-- [ ] 2.4 Prod: default `askrighto_version: stable`; fail on `dev` or `latest`; set `askrighto_public_verticals: energy,courses-domestic,cricos`
-- [ ] 2.5 Vault: `vault_askrighto_dev_database_url` for a role limited to `askrighto_dev` (Iven creates the role)
+- [ ] 2.2 `global_dev` vars: domain, port, path, network, `askrighto_version: dev`, auto-update timer, schema `askrighto_dev`, all verticals public, sync off, about 384 MB
+- [ ] 2.3 `deploy-askrighto-dev.yml`; share the auto-update task with the open-design role
+- [ ] 2.4 Prod: `askrighto_version` default `stable`, fail on `dev` or `latest`; `askrighto_public_verticals: energy,courses-domestic,cricos`
+- [ ] 2.5 Vault: `vault_askrighto_dev_database_url` (Iven creates a role limited to `askrighto_dev`)
 
-## 3. Verify
-- [ ] 3.1 A merge to `dev` reaches the dev server within 10 minutes; prod `/healthz` version unchanged
-- [ ] 3.2 `release:smoke` against dev (all tools) and prod (16 tools)
-- [ ] 3.3 Install `askrighto-next` in Claude and ChatGPT desktop beside the listed plugin
+## 3. Iven
+- [ ] 3.1 Create `feimacode/askrighto-next` (public, empty) and the `NEXT_REPO_TOKEN` secret
+- [ ] 3.2 Point the Claude directory at `main` (it already reads the default branch)
+
+## 4. Verify
+- [ ] 4.1 Dev publish by hand: the dev host reports `0.3.0-dev.N` at `/healthz` within 10 minutes, and prod is unchanged
+- [ ] 4.2 `release:smoke` against dev (all tools) and prod (16 tools)
+- [ ] 4.3 Install `askrighto-next` from the next marketplace in Claude, and the next zip in ChatGPT desktop
