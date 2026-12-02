@@ -18,7 +18,7 @@ describe("health cover prompt set and skill", () => {
     }
   });
   it("keeps banned wording out of the skill except in its list of forbidden words", () => {
-    const skill = readFileSync("plugin/skills/health-cover-comparison/SKILL.md", "utf8");
+    const skill = readFileSync("skills-held/health-cover-comparison/SKILL.md", "utf8");
     const outside = skill.split("\n").filter((l) => !/^## Wording|^Say "the lowest|^- Recommend a product/.test(l) && !/Never say best/.test(l));
     expect(bannedInHealth(outside.join("\n")).length).toBeLessThanOrEqual(4);
     expect(skill).toMatch(/not law/);

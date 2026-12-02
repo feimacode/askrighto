@@ -7,9 +7,14 @@ import { BASE_RULES } from "../src/guidance/shared.js";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const SKILLS = join(ROOT, "plugin/skills");
-const ALL = [SKILLS];
+const HELD = join(ROOT, "skills-held");
+const ALL = [SKILLS, HELD];
 const skillDirs = () =>
-  ALL.flatMap((d) => readdirSync(d).map((n) => join(d, n)));
+  ALL.flatMap((d) =>
+    readdirSync(d)
+      .map((n) => join(d, n))
+      .filter((p) => statSync(p).isDirectory()),
+  );
 
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((n) => {
@@ -194,14 +199,14 @@ describe("vertical skills", () => {
 describe("home loan skill", () => {
   it("keeps the no-advice rules and uses no currency amounts in its worked example", () => {
     const skill = readFileSync(
-      join(SKILLS, "home-loan-comparison/SKILL.md"),
+      join(HELD, "home-loan-comparison/SKILL.md"),
       "utf8",
     );
     expect(skill).toMatch(/Never/);
     expect(skill).toMatch(/approved/);
     expect(skill).toMatch(/refinance or switch/);
     const rules = readFileSync(
-      join(SKILLS, "home-loan-comparison/references/rules.md"),
+      join(HELD, "home-loan-comparison/references/rules.md"),
       "utf8",
     );
     for (const r of ["suitability", "approval", "switching", "application"])
@@ -215,7 +220,7 @@ describe("home loan skill", () => {
               : "apply for me",
       );
     const ex = readFileSync(
-      join(SKILLS, "home-loan-comparison/references/worked-example.md"),
+      join(HELD, "home-loan-comparison/references/worked-example.md"),
       "utf8",
     );
     expect(ex).toMatch(/invented/i);
@@ -223,10 +228,11 @@ describe("home loan skill", () => {
 });
 
 describe("public bundle", () => {
-  it("holds the course, health and loan skills (promoted 28 Nov 2026) and one plugin", () => {
+  it("holds energy and course skills, keeps health, loan and career skills out (2 Dec 2026), and one plugin", () => {
     const names = readdirSync(SKILLS);
-    expect(names.filter((n) => /course|loan/.test(n)).length).toBeGreaterThan(0);
-    expect(names.filter((n) => /health/.test(n)).length).toBeGreaterThan(0);
+    expect(names.filter((n) => /course/.test(n)).length).toBeGreaterThan(0);
+    expect(names.filter((n) => /health|loan|career/.test(n))).toEqual([]);
+    expect(readdirSync(HELD).filter((n) => /health|loan|career/.test(n)).length).toBe(3);
     const market = JSON.parse(
       readFileSync(join(ROOT, ".claude-plugin/marketplace.json"), "utf8"),
     );

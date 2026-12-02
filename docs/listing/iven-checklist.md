@@ -1,23 +1,24 @@
 # What only Iven can do before listing
 
-Written 26 Nov 2026 for change `add-plugin-listing-readiness`.
+First written 26 Nov 2026 for change `add-plugin-listing-readiness`; updated 2 Dec 2026 for `narrow-first-listing`.
 
-**Decide**
-1. Confirm the MIT licence for code and skills (`LICENSE`). Data licences are separate.
-2. Give a monitored support email (privacy, terms and the forms ask for one; GitHub issues is the stand-in). Confirm the governing law line in `docs/legal/terms.md` and read `docs/legal/privacy.md` against what the deployed server does (log retention in particular).
-3. Icon chosen (option A, "Righto bubble", Iven 26 Nov 2026): `plugin/assets/icon.png`, source `docs/brand/icon.svg`. Claude keeps the first icon it sees, so submit with this one. Also check the OpenAI category (`Productivity` chosen).
-4. Say whether Gemini CLI is worth a separate public repo for the extension gallery.
+**Decided (2 Dec 2026)**
+- MIT licence for code and skills; data licences are separate.
+- Support email support@feimacode.com (support URL `docs/support.md`). Governing law (Victoria) and 30-day log retention confirmed with the other conditions.
+- Icon option A, `plugin/assets/icon.png`. Claude keeps the first icon it sees, so submit with this one. OpenAI category: Productivity.
+- Listing scope: energy, domestic courses and international courses. Health cover, home loans and careers stay internal (`skills-held/`).
 
-**Accounts and forms**
-5. Claude: paid plan with Directory permission; https://claude.ai/directory/manage > Submit new > Plugin bundle (`plugin/` folder). Submit the connector too.
-6. OpenAI: verify an individual or business identity in the Platform dashboard, then upload `askrighto-chatgpt-plugin.zip`, get the domain token and the review attestations done.
-7. Google: apply for the Connected Apps preview (connected.google.com/console/help/?apply); later paste the `google-connected-apps.json` text to infra.
+**Release and deploy**
+1. After the 0.2.0 PR merges: `git pull && npm run release:bump -- 0.2.0 && git push origin v0.2.0` (or run `release.yml` by hand on main).
+2. feima-infra: `ASKRIGHTO_PUBLIC_VERTICALS=energy,courses-domestic,cricos` (loaded list unchanged), deploy `-e askrighto_version=0.2.0`, then `npm run release:smoke` (expects 16 tools). Energy plans and CRICOS loaded so reviewers see real data.
 
-**Infra (feima-infra)**
-8. Set `ASKRIGHTO_OPENAI_CHALLENGE` (after step 6) and `ASKRIGHTO_GOOGLE_CONNECTED_APPS` (after step 7); load energy data (`npm run sync:energy`) so reviewers see real plans; confirm `/mcp` is public and serves all six verticals (29 tools).
+**Submit**
+3. Claude: https://claude.ai/directory/manage > Submit new > Plugin bundle, repository `feimacode/askrighto`, folder `plugin`; submit the connector too.
+4. OpenAI: Platform dashboard > Plugins > upload `askrighto-chatgpt-plugin-0.2.0.zip` from the release, set `ASKRIGHTO_OPENAI_CHALLENGE` in feima-infra, attach the demo recording URL, attestations, Australia.
+5. Google (later): Connected Apps preview; paste the `google-connected-apps.json` text to infra.
 
-**Evidence still missing**
-9. Real installs: upload the Claude zip in Customize > Plugins, the ChatGPT zip to a portal draft, the server in Gemini Connected Apps; record what each accepts. Run `docs/skills/activation-prompts.md` on each host.
-10. Demo recording and screenshots; AER licence review and the energy legal view from project notes.
+**Evidence**
+6. Demo recording and screenshots: an energy comparison, a domestic course search with official links, an international course comparison.
+7. Run `docs/skills/activation-prompts.md` on each host after install.
 
-**Not for this listing:** courses, health cover and home loans stay internal (home loans need the credit legal view first).
+**Still open, not blocking this listing:** the legal views `release:check` prints (cdr-banking-live, health-cover-products, health-cover-rates, career-outcomes, aer-benchmarks). Only aer-benchmarks touches a listed vertical (energy typical usage).

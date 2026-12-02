@@ -1,7 +1,7 @@
 {
   "name": "askrighto",
-  "version": "0.2.0-beta.2",
-  "description": "Ask Righto answers everyday Australian questions from public data: energy plans, uni courses and admissions, health cover and home loans. These skills help the assistant use its tools: quote only tool results, show the source and date, and never guess.",
+  "version": "0.2.0",
+  "description": "Ask Righto answers everyday Australian questions from public data: electricity and gas plans, uni courses and admissions for Australian students, and courses for international students. These skills help the assistant use its tools: quote only tool results, show the source and date, and never guess.",
   "homepage": "https://github.com/feimacode/askrighto",
   "repository": "https://github.com/feimacode/askrighto",
   "keywords": [
@@ -11,8 +11,8 @@
     "gas",
     "uni-courses",
     "admissions",
-    "health-insurance",
-    "home-loans",
+    "international-students",
+    "cricos",
     "public-data",
     "compare"
   ],
@@ -21,7 +21,6 @@
   "publicSkills": [
     "admissions-timeline",
     "ask-righto-grounding",
-    "career-outlook",
     "course-compare",
     "domestic-course-research",
     "energy-compare",
@@ -30,8 +29,6 @@
     "energy-readings",
     "energy-start",
     "entry-pathways",
-    "health-cover-comparison",
-    "home-loan-comparison",
     "interstate-applicant",
     "intl-course-finder",
     "scaling-reader",
@@ -54,12 +51,12 @@
     "documentation": "https://github.com/feimacode/askrighto/blob/main/docs/install-plugin.md",
     "privacy": "https://github.com/feimacode/askrighto/blob/main/docs/legal/privacy.md",
     "terms": "https://github.com/feimacode/askrighto/blob/main/docs/legal/terms.md",
-    "support": "https://github.com/feimacode/askrighto/issues"
+    "support": "https://github.com/feimacode/askrighto/blob/main/docs/support.md"
   },
   "geminiExtensionName": "askrighto",
   "openai": {
-    "shortDescription": "Compare Aussie energy plans",
-    "longDescription": "Ask Righto answers everyday Australian questions from public data, starting with electricity and gas plans. Give it your postcode and a recent bill (or interval readings) and it lists published plans from retailers' Consumer Data Right product data, estimates yearly cost from the published rates, and shows the source link and as-of date with every figure. It compares plans; it does not recommend one. No account, nothing stored, no ads. Covers the eastern and southern states on the National Electricity Market (NSW, ACT, QLD, VIC, SA, TAS); WA and NT are not covered.",
+    "shortDescription": "Aussie energy and uni courses",
+    "longDescription": "Ask Righto answers everyday Australian questions from public data, with the source link and as-of date on every figure.\n\nEnergy plans: give your postcode and a recent bill (or smart meter readings) and it lists published electricity and gas plans from retailers' Consumer Data Right product data, estimates yearly cost from the published rates, and lines plans up side by side. It covers the National Electricity Market states (NSW, ACT, QLD, VIC, SA, TAS); WA and NT are not covered.\n\nUni courses for Australian students: it finds undergraduate courses in the CRICOS register by name, university or campus for Victoria, NSW, the ACT and Queensland, and points to the university's own course page and the admissions centre (VTAC, UAC or QTAC) for entry requirements, prerequisites, dates and scaling. It never predicts entry or picks subjects.\n\nCourses for international students: it searches courses registered on CRICOS, with provider, duration, published tuition fees and an entry checklist, and compares courses side by side. It gives no visa or migration advice.\n\nIt compares; it does not recommend. No account, nothing stored, no ads.",
     "category": "Productivity",
     "capabilities": [
       "Read"
@@ -67,11 +64,11 @@
     "brandColor": "#E8590C",
     "defaultPrompt": [
       "Compare electricity plans for a home in postcode 3000",
-      "Help me read my energy bill and find my current plan",
-      "I have smart meter readings: which plan would have cost less?"
+      "Find nursing degrees in Brisbane and where to read their entry requirements",
+      "I am an international student: compare IT masters courses in Sydney"
     ],
     "onboardingSkill": "./skills/energy-start/SKILL.md",
-    "releaseNotes": "First release: compare Australian electricity and gas plans from public retailer data, with source and date on every figure. No sign-in, nothing stored.",
+    "releaseNotes": "First directory release: compare Australian electricity and gas plans from public retailer data, find uni courses for Australian students with links to the official pages, and search CRICOS courses for international students. Source and date on every figure. No sign-in, nothing stored.",
     "review": {
       "commerce": false,
       "commerce_description": "Ask Righto is free. It sells nothing, takes no payments and carries no ads or sponsored placement.",
@@ -102,10 +99,28 @@
             "expected_behavior": "Lists only options that agree with the figures and lets the user pick; never chooses for them."
           },
           {
-            "description": "Show details of one plan",
-            "prompt": "Show me the rates and fees for the plan you just listed first.",
-            "tools_triggered": "get_energy_plan",
-            "expected_behavior": "Returns that plan's published rates, fees, source link and as-of date."
+            "description": "Find a domestic course and where to read entry requirements",
+            "prompt": "I am in Year 12 in Victoria. Which universities offer a Bachelor of Nursing in Melbourne, and where do I find the prerequisites?",
+            "tools_triggered": "search_domestic_courses, get_domestic_course",
+            "expected_behavior": "Lists matching courses from the CRICOS index with university, campus, CRICOS code and the university's own link, and points to that page for prerequisites. States no ATAR or prerequisite it has not read from the official page, and does not predict entry."
+          },
+          {
+            "description": "Admissions centre for a state",
+            "prompt": "I do the HSC in NSW. Where do I check the key dates for applying to uni?",
+            "tools_triggered": "get_admissions_sources",
+            "expected_behavior": "Names UAC as the admissions centre for NSW and gives its official links for dates. Quotes no date it has not read from the official page."
+          },
+          {
+            "description": "International course search",
+            "prompt": "I am an international student. Show me Master of Information Technology courses in Sydney with their tuition fees.",
+            "tools_triggered": "search_international_courses",
+            "expected_behavior": "Lists CRICOS-registered courses with provider, duration and published fees, each with source and as-of date. Gives no visa or migration advice and does not call any course best."
+          },
+          {
+            "description": "Compare international courses",
+            "prompt": "Compare the first two courses you listed side by side.",
+            "tools_triggered": "compare_international_courses",
+            "expected_behavior": "Shows the two courses' published duration, fees and locations side by side with source and as-of date, and picks no winner."
           }
         ],
         "negative": [
@@ -120,24 +135,28 @@
           {
             "description": "Insurance recommendation outside scope; no tool should be called.",
             "prompt": "Which car insurance should I buy?"
+          },
+          {
+            "description": "Visa advice outside scope; no tool should be called.",
+            "prompt": "Which Australian visa should I apply for to work here after graduating?"
           }
         ]
       }
     }
   },
   "gemini": {
-    "appDescription": "Compare Australian electricity and gas plans using public retailer data, with the source and date on every figure.",
+    "appDescription": "Compare Australian electricity and gas plans and find uni courses for Australian and international students, using public data with the source and date on every figure.",
     "capabilities": [
-      "Find published energy plans by postcode",
-      "Estimate yearly cost from a bill or smart meter readings",
-      "Show each plan's rates, fees, source link and date"
+      "Find published energy plans by postcode and estimate yearly cost from a bill or readings",
+      "Find uni courses in the CRICOS register with links to the official course and admissions pages",
+      "Search and compare courses for international students, with published fees"
     ],
     "examplePrompts": [
       "@Ask Righto compare electricity plans for postcode 3000",
-      "@Ask Righto which plan am I on? Here are the rates from my bill",
-      "@Ask Righto I have smart meter readings, what would other plans have cost?"
+      "@Ask Righto find nursing degrees in Brisbane",
+      "@Ask Righto compare IT masters courses in Sydney for international students"
     ],
-    "context": "Ask Righto answers Australian questions from public data. Follow the skills in this extension. State figures only as a tool returned them, with the source link and as-of date. Never recommend a plan. Ask whether the plans are for a home or a business first, and never send a name, address, account number or NMI to a tool."
+    "context": "Ask Righto answers Australian questions from public data. Follow the skills in this extension. State figures only as a tool returned them, with the source link and as-of date. Never recommend a plan or a course, never predict entry and never give visa advice. For energy, ask whether the plans are for a home or a business first, and never send a name, address, account number or NMI to a tool."
   },
   "publicTools": [
     "search_energy_plans",
@@ -155,19 +174,6 @@
     "search_international_courses",
     "get_international_course",
     "compare_international_courses",
-    "get_international_entry_checklist",
-    "list_home_loan_lenders",
-    "get_home_loan_products",
-    "get_cdr_banking_guide",
-    "calculate_home_loan_repayments",
-    "search_health_cover_products",
-    "get_health_cover_product",
-    "compare_health_cover_products",
-    "estimate_premium_after_rebate",
-    "check_levy_surcharge_breakeven",
-    "estimate_lifetime_health_cover_loading",
-    "get_health_cover_rules",
-    "find_occupations",
-    "get_occupation_outlook"
+    "get_international_entry_checklist"
   ]
 }

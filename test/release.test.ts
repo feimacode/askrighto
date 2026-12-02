@@ -40,18 +40,24 @@ describe("release process", () => {
     expect(b.changelogProblems(text, "0.3.0")[0]).toMatch(/no "## \[0.3.0\]"/);
   });
 
-  it("names the tools of every vertical as public", () => {
+  it("lists energy and both course verticals, and holds back health, loans and careers (2 Dec 2026)", () => {
     const config = JSON.parse(
       readFileSync(join(ROOT, "plugin/askrighto.config.json"), "utf8"),
     );
-    expect(config.publicTools.length).toBeGreaterThan(0);
     for (const t of [
       "search_energy_plans",
       "search_domestic_courses",
+      "get_admissions_sources",
+      "search_international_courses",
+    ])
+      expect(config.publicTools).toContain(t);
+    for (const t of [
       "get_home_loan_products",
       "search_health_cover_products",
       "find_occupations",
     ])
-      expect(config.publicTools).toContain(t);
+      expect(config.publicTools).not.toContain(t);
+    for (const s of ["career-outlook", "health-cover-comparison", "home-loan-comparison"])
+      expect(config.publicSkills).not.toContain(s);
   });
 });

@@ -1,8 +1,8 @@
 {
   "name": "askrighto",
   "displayName": "Ask Righto",
-  "version": "0.2.0-beta.2",
-  "description": "Ask Righto answers everyday Australian questions from public data: energy plans, uni courses and admissions, health cover and home loans. These skills help the assistant use its tools: quote only tool results, show the source and date, and never guess.",
+  "version": "0.2.0",
+  "description": "Ask Righto answers everyday Australian questions from public data: electricity and gas plans, uni courses and admissions for Australian students, and courses for international students. These skills help the assistant use its tools: quote only tool results, show the source and date, and never guess.",
   "author": {
     "name": "feimacode",
     "url": "https://github.com/feimacode"
@@ -17,14 +17,14 @@
     "gas",
     "uni-courses",
     "admissions",
-    "health-insurance",
-    "home-loans",
+    "international-students",
+    "cricos",
     "public-data",
     "compare"
   ],
   "icon": "./assets/icon.png",
   "documentationUrl": "https://github.com/feimacode/askrighto/blob/main/docs/install-plugin.md",
-  "supportUrl": "https://github.com/feimacode/askrighto/issues",
+  "supportUrl": "https://github.com/feimacode/askrighto/blob/main/docs/support.md",
   "privacyPolicyUrl": "https://github.com/feimacode/askrighto/blob/main/docs/legal/privacy.md",
   "termsOfServiceUrl": "https://github.com/feimacode/askrighto/blob/main/docs/legal/terms.md"
 }
