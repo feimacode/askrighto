@@ -38,6 +38,15 @@ Zips before 0.1.1 put `extensions.com.openai.auth` on the server in `mcp.json`; 
 - **Gemini app:** Settings > **Connected Apps** > **Add a custom app**, paste the URL, no credentials. Needs a personal Google account, age 18 or over, in the US, English only, with Gemini Apps activity on (Google help, read 26 Nov 2026). The app has no skills or zip route. Use `@Ask Righto` in a prompt.
 - **Gemini CLI:** unzip `askrighto-gemini-extension.zip` into a folder and run `gemini extensions install <that folder>` (or `gemini extensions link <folder>`). It adds the server (`httpUrl`), the skills and a short `GEMINI.md`. Google's docs say Gemini CLI was replaced by Antigravity CLI on 18 June 2026 for free-tier and Google One users, so this route is best effort; see [Gemini findings](listing/gemini.md).
 
+## Preview builds (testers)
+
+`askrighto-next` is a preview of the next release, rebuilt every night from the `dev` branch and pointed at `https://askrighto-dev.feimacode.com/mcp`. It can break, and it includes verticals that are not listed yet.
+
+- Claude: Customize > Plugins > Add marketplace, `feimacode/askrighto-next`, install **Ask Righto next**. Claude Code: `/plugin marketplace add feimacode/askrighto-next`, then `/plugin install askrighto-next@askrighto-next`.
+- ChatGPT desktop: download `askrighto-next-chatgpt-plugin` from the latest **Dev publish** run (Actions) and upload the zip.
+
+Install one Ask Righto plugin at a time: the stable and next plugins have the same skills.
+
 ## Check it works
 
 Ask: "Which electricity plans are available for a home in postcode 3000?" The assistant should ask whether it is a home or a business, then list plans with a source link and an as-of date and no "best plan".

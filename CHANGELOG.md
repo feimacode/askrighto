@@ -6,6 +6,12 @@ One section per release, newest first. The release notes on GitHub are this sect
 - `rescan`: a public tool was added, removed or changed its schema or annotations. Rescan or sync tools in each directory.
 - `resubmit`: listing text, skills, icon or manifest changed. Upload the new ChatGPT zip and update the other listings.
 
+## [Unreleased]
+
+**Listing impact:** none (release process and CI only)
+
+- Dev channel, as in open-design-agent-kit: pull requests go into `dev`, `main` only takes `dev` at a release or a `hotfix/*` branch (CI `pr-source` check), a nightly **Dev publish** pushes the `:dev` image for the dev host and rewrites the preview marketplace `feimacode/askrighto-next`, and `image.yml` no longer builds `:latest`. Plan: `openspec/changes/add-dev-channel`.
+
 ## [0.2.0]
 
 **Listing impact:** resubmit (first directory submission: energy, domestic courses and international courses)

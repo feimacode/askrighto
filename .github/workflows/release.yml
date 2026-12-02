@@ -2,7 +2,7 @@ name: Release
 
 # Builds a release from a version tag (see docs/releasing.md):
 #   push tag v1.2.3 or v1.2.3-beta.1      → validate, check, image, plugin zips, GitHub release
-#   manual run with a version (on main)   → the same, and the release step creates the tag
+#   manual run with a version (on dev, or main for a hotfix) → the same, and the release step creates the tag
 # Publishing is separate and manual: deploying the image (feima-infra) and updating the directory
 # listings. Pattern from feimacode/open-design-agent-kit (release.yml).
 on:
@@ -37,7 +37,10 @@ jobs:
           INPUT_VERSION: ${{ github.event.inputs.version }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            [ "${{ github.ref }}" = "refs/heads/main" ] || { echo "Run it on main"; exit 1; }
+            case "${{ github.ref }}" in
+              refs/heads/dev|refs/heads/main) ;;
+              *) echo "Run it on dev (or main for a hotfix)"; exit 1 ;;
+            esac
             VERSION="$INPUT_VERSION"
           else
             VERSION="${GITHUB_REF#refs/tags/v}"

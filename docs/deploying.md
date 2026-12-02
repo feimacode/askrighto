@@ -6,9 +6,10 @@ shared Azure VM. State lives in the shared Azure PostgreSQL, schema `askrighto`.
 
 ## The image
 
-`.github/workflows/image.yml` builds the `Dockerfile` and pushes `ghcr.io/feimacode/askrighto`:
-`:latest` and `:sha-<commit>` on every push to `main`, `:<version>` on `v*` tags. The workflow then
-starts the image without a database and checks `/healthz`. A new GHCR package starts **private**:
+`ghcr.io/feimacode/askrighto` gets `:<version>` and `:stable` from `release.yml`, which is what prod
+runs, plus `:dev` and `:X.Y.Z-dev.N` from `dev-publish.yml` for the dev host, and `:sha-<commit>` from
+`image.yml` on pushes to `main`. There is no `:latest`. Each workflow starts the image without a
+database and checks `/healthz`. A new GHCR package starts **private**:
 make it public in the package settings (the repo is public), or set `askrighto_ghcr_private` in
 feima-infra.
 
@@ -39,6 +40,20 @@ file and the commands `migrate` and `sync-energy`.
 After the first load the daily refresh runs inside the server at 02:30 Australia/Sydney.
 
 Releases (version, tag, image, zips, smoke check, listing updates) are in [releasing.md](releasing.md).
+
+## Dev host
+
+`askrighto-dev.feimacode.com` runs the head of `dev` (change `add-dev-channel`, following
+open-design-agent-kit's `design-dev.feimacode.com`). Infra handoff (feima-infra, `global_dev`):
+
+- the same `askrighto` role on `askrighto_version: dev`, with an auto-update timer (`docker compose pull && up -d` every 10 minutes, as the open-design dev gateway does);
+- its own compose project, port, network and deploy path; about 384 MB of memory, after checking `free -m` on the VM;
+- `DATABASE_SCHEMA=askrighto_dev` with a role limited to that schema (`vault_askrighto_dev_database_url`), so dev migrations never touch `askrighto`;
+- every vertical loaded and on `/mcp` (`ASKRIGHTO_PUBLIC_VERTICALS` unset), so held work can be tried before it is listed;
+- `ASKRIGHTO_SYNC_SCHEDULE=off`: load energy by hand (`docker exec dev-askrighto node askrighto.js sync-energy`) when fresh plans are needed, so retailers see no doubled traffic; CRICOS loads on deploy as in prod; no health or careers load by default.
+
+Prod in the same change: default `askrighto_version: stable`, refuse `dev` and `latest`.
+Check a dev build with `curl https://askrighto-dev.feimacode.com/healthz` (it reports `X.Y.Z-dev.N`).
 
 ## Roll back
 

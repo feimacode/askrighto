@@ -2,6 +2,35 @@
 
 One version covers the hosted server image, the Claude plugin, the ChatGPT plugin and the Gemini CLI extension. A release has two halves, as in `feimacode/open-design-agent-kit`: **build** is automatic (a tag runs `release.yml`) and **publish** is manual (deploy the image, then update the listings). A tag alone never changes what users get. Change: `add-release-process`.
 
+## Branches and channels
+
+Two branches, two channels, as in `feimacode/open-design-agent-kit`. Work never reaches listed users before a release promotes it. Change: `add-dev-channel`.
+
+| | `dev` (preview, `next`) | `main` (stable) |
+|---|---|---|
+| Gets changes from | Pull requests from feature, fix and `claude/*` branches, with **CI** green | `dev` at a release, or a `hotfix/*` branch |
+| Server image | `:dev` and `:X.Y.Z-dev.N` from **Dev publish**, pulled by the dev host `askrighto-dev.feimacode.com` on a timer | `:X.Y.Z` and `:stable` from **Release**, deployed to prod by hand |
+| Plugins | [feimacode/askrighto-next](https://github.com/feimacode/askrighto-next), rewritten by each dev build: `askrighto-next`, pointed at the dev host. The ChatGPT desktop zip is an artifact of the Dev publish run | This repository's marketplace, the Claude directory, the ChatGPT zip from a GitHub release |
+
+- `main` stays the default branch, because Claude's marketplace and the Claude directory read the default branch. **Open pull requests against `dev`.**
+- **CI** (`ci.yml`) runs on every pull request. Its `pr-source` check fails a pull request into `main` that doesn't come from `dev` or `hotfix/*`. Make `pr-source` and `test` required in the `main` ruleset.
+- **Dev publish** (`dev-publish.yml`) runs every night at 16:00 UTC (3 AM in Sydney in summer), only when `dev` has commits since the last build. For a build now, use **Run workflow**, which always builds `dev`'s head. It runs the full checks first. A dev build's version is the package version plus `-dev.<run number>`. Once that version has a `v` tag (right after a release), it moves to the next minor, so a dev build always sorts above the stable one. The server reports it at `/healthz`. It needs the secret `NEXT_REPO_TOKEN`, a fine-grained token with contents write on `feimacode/askrighto-next` only. Without it, the image is still pushed and the next repo is left alone.
+- Files in this repository always point at prod: `plugin/` keeps `askrighto.feimacode.com` on every branch. `scripts/next-channel.mjs` writes the dev host, the `askrighto-next` name and the dev version into the copies in the next repo only (a test checks that the dev host never appears in `plugin/`, `src/` or `.claude-plugin/`).
+- `image.yml` no longer builds `:latest`. Prod runs only versioned images.
+- A hotfix merged into `main` is merged back into `dev` the same day, or the next release reverts it.
+- Merge `dev` into `main` with a merge commit, never a squash, so the branches keep one history.
+
+## Releasing from dev
+
+A release is cut on `dev` and promoted:
+
+1. On a branch off `dev`: write the changelog (step 1), bump with `--no-git` (step 2), open the pull request into `dev` and merge it.
+2. Run **Release** on `dev` with the `version` input (step 3). It tags `dev`'s head and creates the GitHub release.
+3. Open the pull request from `dev` into `main` and merge it with a merge commit. The marketplace and the directory now match the release.
+4. Deploy the version and run the smoke check (step 4), then update the listings (step 5).
+
+A hotfix: branch `hotfix/<what>` from `main`, fix, bump the patch version with its changelog, merge into `main`, run **Release** on `main`, deploy, then merge `main` into `dev`.
+
 ## Versions
 
 - `x.y.z` for a release, `x.y.z-beta.N` (or `-alpha.N`) for a pre-release. We stay below `1.0.0` until the first listing is live.
@@ -30,9 +59,9 @@ npm run release:bump -- 0.2.0              # sets every version, regenerates the
 git push origin main --follow-tags
 ```
 
-It never pushes, and commits only the version files and regenerated manifests (other local changes stay as they are). When every file already has the version, as for the first release `0.1.0`, it tags the current commit without a commit. It refuses a tag that already exists. Do this on `main` after the release pull request is merged, or bump in the pull request with `--no-git` and tag after merging.
+It never pushes, and commits only the version files and regenerated manifests (other local changes stay as they are). When every file already has the version, as for the first release `0.1.0`, it tags the current commit without a commit. It refuses a tag that already exists. With the branch model above, bump with `--no-git` in the release pull request into `dev` and tag by running **Release** on `dev` after it merges.
 
-**Where tags cannot be pushed** (a cloud session): bump with `--no-git` in the pull request, merge it, then run the **Release** workflow by hand on `main` with the version. It creates the tag and the release at `main`'s head. Tick **dry run** to check the build without pushing an image or creating a release.
+**Where tags cannot be pushed** (a cloud session): bump with `--no-git` in the pull request, merge it, then run the **Release** workflow by hand on `dev` (or `main` for a hotfix) with the version. It creates the tag and the release at that branch's head. Tick **dry run** to check the build without pushing an image or creating a release.
 
 ## 3. Release workflow (automatic)
 
@@ -40,7 +69,7 @@ It never pushes, and commits only the version files and regenerated manifests (o
 
 1. **validate**: the tag equals the version in every file, the pattern is valid and the changelog section has its listing impact.
 2. **build**: `typecheck`, `lint`, `test`, `guidance:check`, `plugin:check`, `release:check`, then `plugin:build` (the three zips, checked by `scripts/check-plugin-zips.mjs`). The zips are renamed `askrighto-claude-plugin-<version>.zip` etc. and summed into `SHA256SUMS`.
-3. **image**: builds the `Dockerfile`, starts it with no database and checks `/healthz` reports the version, then pushes `ghcr.io/feimacode/askrighto:<version>` and, for a stable version, `:stable`. (`image.yml` still builds `:latest` and `:sha-<commit>` on every push to `main`.)
+3. **image**: builds the `Dockerfile`, starts it with no database and checks `/healthz` reports the version, then pushes `ghcr.io/feimacode/askrighto:<version>` and, for a stable version, `:stable`. (`image.yml` builds only `:sha-<commit>` on pushes to `main`; there is no `:latest`. The preview `:dev` comes from **Dev publish**.)
 4. **release**: a GitHub release named `v<version>` with the changelog section, the zips, `SHA256SUMS` and the Gemini registration sheet. A `-beta.N` or `-alpha.N` version is a pre-release, so "latest release" links skip it.
 
 `release:check` notes datasets awaiting a legal view without failing; those block a public listing or promotion, not a release.
@@ -56,7 +85,7 @@ npm run release:smoke -- https://askrighto.feimacode.com 0.2.0
 
 The smoke check fails unless `/healthz` reports the version and `/mcp` lists exactly the tools in `publicTools` (`plugin/askrighto.config.json`), each read-only and not destructive. A course, health or home loan tool on the public route fails it by name. Add a tool to `publicTools` in the same pull request that makes it public. Then ask one real question in one host (for example "Which electricity plans are available for a home in postcode 3000?").
 
-The playbook's default is `latest` (the head of `main`); always pass the release version for a release.
+Always pass the release version. feima-infra's prod default moves from `latest` to `stable` with this change, and prod refuses `dev` and `latest`.
 
 ## 5. Update the listings
 
@@ -68,7 +97,7 @@ By the listing impact in the changelog:
 | `rescan` | The directory picks up the commit it follows and scans it. Check the listing in https://claude.ai/directory/manage. | Portal: **Rescan** the MCP server. New tools stay unavailable until approved, and held updates keep the old metadata. | Connected Console: **Sync tools**, then **Send for review**. |
 | `resubmit` | As `rescan`; if fields in the form changed, edit them there. The icon cannot change after the first submission. | Portal: upload `askrighto-chatgpt-plugin-<version>.zip` to the existing plugin, fix issues, **Submit for review**, then **Publish plugin**. One review at a time. | Edit the app details in Connected Console, then **Send for review**. |
 
-Set the Claude directory to follow `v*` tags if the portal allows it, so a merge to `main` does not reach the listing before a release.
+The Claude directory follows `main`, which only moves at a release or a hotfix, so day-to-day work on `dev` never reaches the listing.
 
 Users who installed by hand update by uploading the new zip from the release (same name overwrites in Claude), or by `/plugin marketplace update askrighto` in Claude Code.
 
