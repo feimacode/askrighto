@@ -5,7 +5,8 @@
 //                                      .claude-plugin/marketplace.json)
 //   node scripts/plugin.mjs --check    fails if those committed files are stale
 //   node scripts/plugin.mjs --build    also writes dist/plugins/{claude,chatgpt,gemini}, three upload-ready
-//                                      zips (askrighto-claude-plugin.zip, askrighto-chatgpt-plugin.zip,
+//                                      zips (askrighto-claude-plugin.zip, askrighto-chatgpt-plugin.zip for manual
+//                                      install, askrighto-chatgpt-directory.zip for the OpenAI portal,
 //                                      askrighto-gemini-extension.zip) and SHA256SUMS
 //
 // The packages hold the public skills and the public server URL. The internal route (its URL
@@ -122,18 +123,23 @@ export function geminiContext(c = CONFIG) {
 }
 
 /**
- * ChatGPT `mcp.json`: one streamable-http server, public data so no sign-in. No
- * `extensions["com.openai"].auth` block: with it, ChatGPT desktop installed an uploaded zip with the
- * skills but without the server (Iven, 27 Nov 2026); without it the server is added (same shape as
- * open-design-agent-kit's hosted zip). Auth "none" is chosen in the portal instead.
+ * ChatGPT `mcp.json`: one streamable-http server, public data so no sign-in. Two variants, because the
+ * two ChatGPT routes want opposite things:
+ * - manual install (`askrighto-chatgpt-plugin.zip`, uploaded in ChatGPT desktop): no
+ *   `extensions["com.openai"].auth` block. With it, ChatGPT desktop installed the skills but not the
+ *   server (Iven, 27 Nov 2026).
+ * - directory (`askrighto-chatgpt-directory.zip`, uploaded to the OpenAI Platform portal): the portal
+ *   refuses a server without `extensions.com.openai.auth.type` ("Declare extensions.com.openai.auth.type
+ *   for the MCP server", Iven, 3 Dec 2026), so it declares `none`.
  */
-export function chatgptMcp(c = CONFIG) {
+export function chatgptMcp(c = CONFIG, { directory = false } = {}) {
   return {
     $schema: "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
     mcpServers: {
       [c.serverName]: {
         type: "streamable-http",
         url: c.serverUrl,
+        ...(directory ? { extensions: { "com.openai": { auth: { type: "none" } } } } : {}),
       },
     },
   };
@@ -234,6 +240,10 @@ async function buildDist() {
   writeFileSync(join(chatgpt, "plugin.json"), json(chatgptManifest()));
   writeFileSync(join(chatgpt, "mcp.json"), json(chatgptMcp()));
   zip(chatgpt, join(dist, "askrighto-chatgpt-plugin.zip"));
+  // The same package for the OpenAI Platform portal, with the auth declaration it requires.
+  writeFileSync(join(chatgpt, "mcp.json"), json(chatgptMcp(CONFIG, { directory: true })));
+  zip(chatgpt, join(dist, "askrighto-chatgpt-directory.zip"));
+  writeFileSync(join(chatgpt, "mcp.json"), json(chatgptMcp()));
 
   // Gemini CLI extension (gemini extensions install <github url> or unzip into ~/.gemini/extensions).
   const gemini = join(dist, "gemini-extension");

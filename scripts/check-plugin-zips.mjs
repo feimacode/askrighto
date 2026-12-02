@@ -99,7 +99,11 @@ function checkChatgpt(name, root, files) {
   const s = servers[0];
   if (s.type !== "streamable-http" || s.url !== CONFIG.serverUrl) bad(name, "mcp.json must be streamable-http at the server URL");
   if (s.headers && Object.keys(s.headers).length) bad(name, "public submission rejects server headers");
-  if (s.extensions) bad(name, "mcp.json server must have no extensions block: ChatGPT then installs the zip without the server");
+  if (name.includes("directory")) {
+    // The OpenAI portal refuses a server without an auth type; public data, so none.
+    if (s.extensions?.["com.openai"]?.auth?.type !== "none" || Object.keys(s.extensions).length !== 1)
+      bad(name, "the directory zip must declare extensions.com.openai.auth.type none and nothing else");
+  } else if (s.extensions) bad(name, "mcp.json server must have no extensions block: ChatGPT desktop then installs the zip without the server");
   common(name, root, files);
 }
 
@@ -112,7 +116,7 @@ function checkGemini(name, root, files) {
 }
 
 const zips = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".zip")) : [];
-if (zips.length !== 3) bad("dist", `expected 3 zips in ${dir}, found ${zips.length}`);
+if (zips.length !== 4) bad("dist", `expected 4 zips in ${dir}, found ${zips.length}`);
 for (const z of zips) {
   const tmp = mkdtempSync(join(tmpdir(), "plugin-zip-"));
   try {

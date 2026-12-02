@@ -8,8 +8,9 @@ One section per release, newest first. The release notes on GitHub are this sect
 
 ## [Unreleased]
 
-**Listing impact:** none (release process and CI only)
+**Listing impact:** resubmit (upload the new directory zip to the OpenAI portal; the dev channel is CI only)
 
+- Packaging: a fourth zip, `askrighto-chatgpt-directory.zip`, for the OpenAI portal. It declares `extensions.com.openai.auth.type: none` on the server, which the portal requires; the manual-install `askrighto-chatgpt-plugin.zip` keeps leaving it out, because ChatGPT desktop drops the server when it is there.
 - Dev channel, as in open-design-agent-kit: pull requests go into `dev`, `main` only takes `dev` at a release or a `hotfix/*` branch (CI `pr-source` check), a nightly **Dev publish** pushes the `:dev` image for the dev host and rewrites the preview marketplace `feimacode/askrighto-next`, and `image.yml` no longer builds `:latest`. Plan: `openspec/changes/add-dev-channel`.
 
 ## [0.2.0]
