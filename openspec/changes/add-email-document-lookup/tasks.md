@@ -9,11 +9,12 @@
 
 ## 2. Build
 
-- [ ] 2.1 Add the shared email-lookup block to `src/guidance/shared.ts` and include it in `energy-current-plan` (at the invoice step) and `energy-readings` (distributor usage file, with the wait-for-it note); regenerate skills and journeys; verify the stale-copy test passes
-- [ ] 2.2 Add the same step to `plugin/skills/health-cover-comparison/SKILL.md` (policy or renewal notice, fields, no member number or names)
-- [ ] 2.3 Add a guidance test: the step forbids sending identifiers, forbids write actions, offers the fallback, and says to ask only once
-- [ ] 2.4 Add activation and eval prompts (email found, no connector, declined, wrong message, no email access host) to `docs/skills/activation-prompts.md` and `docs/evals.md`
-- [ ] 2.5 Write `docs/email-lookup.md`; add one sentence to `docs/legal/privacy.md` that we never receive the user's email
+- [x] 2.1 Add the shared email-lookup block to `src/guidance/shared.ts` and include it in `energy-current-plan` (at the invoice step) and `energy-readings` (distributor usage file, with the wait-for-it note); regenerate skills and journeys; verify the stale-copy test passes
+- [x] 2.2 Add the same step to `plugin/skills/health-cover-comparison/SKILL.md` (policy or renewal notice, fields, no member number or names)
+- [x] 2.3 Add a guidance test: the step forbids sending identifiers, forbids write actions, offers the fallback, and says to ask only once
+- [x] 2.4 Add activation and eval prompts (email found, no connector, declined, wrong message, no email access host) to `docs/skills/activation-prompts.md` and `docs/evals.md`
+  - Done in cloud: activation prompts only; `docs/evals.md` not changed (the evals need a host with an email connector).
+- [x] 2.5 Write `docs/email-lookup.md`; add one sentence to `docs/legal/privacy.md` that we never receive the user's email
 
 ## 3. Before shipping
 

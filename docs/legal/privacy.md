@@ -12,6 +12,8 @@ Ask Righto has no accounts, no sign-in, no stored conversations and no user prof
 
 Your assistant sends us the inputs of a tool call, for example a postcode, a household size, the kWh and days from a bill, the rates printed on a bill, or a smart meter readings file. The skills tell the assistant not to send your name, address, account number or meter identifier (NMI), and no tool asks for them. If the assistant sends such details anyway, we do not look for them and do not store them.
 
+If you let your assistant look in your email for a bill, policy notice or usage file, your assistant reads it under its own provider's terms. We never get access to your mailbox and receive only the figures the assistant sends to our tools.
+
 We do not receive your conversation with the assistant. That stays with the assistant's provider under its own privacy policy.
 
 ## What we keep
