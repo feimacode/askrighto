@@ -41,6 +41,8 @@ describe.skipIf(!existsSync(BUNDLE))("release smoke check", () => {
         HOST: "127.0.0.1",
         ASKRIGHTO_VERTICALS:
           "energy,courses-domestic,cricos,home-loans,health-cover,career-outcomes",
+        // The listing setting from 2 Dec 2026 (docs/deploying.md): the rest stay internal.
+        ASKRIGHTO_PUBLIC_VERTICALS: "energy,courses-domestic,cricos",
       },
       stdio: ["ignore", "pipe", "pipe"],
     });

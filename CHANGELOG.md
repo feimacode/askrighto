@@ -6,10 +6,14 @@ One section per release, newest first. The release notes on GitHub are this sect
 - `rescan`: a public tool was added, removed or changed its schema or annotations. Rescan or sync tools in each directory.
 - `resubmit`: listing text, skills, icon or manifest changed. Upload the new ChatGPT zip and update the other listings.
 
-## [Unreleased]
+## [0.2.0]
 
-**Listing impact:** rescan (`search_domestic_courses`, `search_international_courses` and `find_occupations` gain an optional `keywords` input)
+**Listing impact:** resubmit (first directory submission: energy, domestic courses and international courses)
 
+- The listing covers energy, domestic courses and international courses, by Iven's decision of 2 Dec 2026. `/mcp` lists 16 tools (`publicTools`; production sets `ASKRIGHTO_PUBLIC_VERTICALS=energy,courses-domestic,cricos`). Health cover, home loans and careers stay loaded on the internal route, and their skills move to `skills-held/`, outside every package. This narrows the 28 Nov 2026 "everything public" decision for the listing. Plan: `openspec/changes/narrow-first-listing`.
+- Listing text, default prompts, release notes, the Gemini sheet and the OpenAI review test cases (eight positive, four negative) now cover courses as well as energy.
+- Support: support@feimacode.com, at `docs/support.md`. The privacy policy and terms are final (no longer drafts) and mention course searches.
+- Energy skills offer, once, to find the latest bill or a distributor's readings file in the user's email through the host's own email connector, reading that one message only; the server sees only the confirmed figures. Plan: `openspec/changes/add-email-document-lookup`.
 - Course and occupation search no longer fail on filler words, place words, synonyms or one-letter typos. "Nursing degree in Melbourne" finds nursing courses (Melbourne campuses first), "doctor" finds Medicine, "software developer" finds Software and Applications Programmers, "nusing" finds nursing. Every content word must still be satisfied, results are ordered by match quality, each row says how it matched when not exact, and an empty result names the unmatched words and the nearest names. A new optional `keywords` list lets the host pass synonyms. Why: the old all-words substring rule returned nothing as soon as one word differed from the published name. Plan: `openspec/changes/improve-search-matching`.
 
 ## [0.2.0-beta.2]

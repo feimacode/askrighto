@@ -27,7 +27,7 @@ describe("email document lookup guidance", () => {
 
   it("is in the grounding skill and linked from the three skills, not from energy-start", () => {
     expect(read("plugin/skills/ask-righto-grounding/references/rules.md")).toContain("Documents you read from the user's email");
-    for (const f of ["plugin/skills/energy-current-plan/SKILL.md", "plugin/skills/energy-readings/SKILL.md", "plugin/skills/health-cover-comparison/SKILL.md"]) {
+    for (const f of ["plugin/skills/energy-current-plan/SKILL.md", "plugin/skills/energy-readings/SKILL.md", "skills-held/health-cover-comparison/SKILL.md"]) {
       expect(read(f)).toMatch(/email/i);
     }
     expect(read("plugin/skills/energy-start/SKILL.md")).not.toMatch(/email/i);

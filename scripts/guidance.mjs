@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 const ROOT = resolve(import.meta.dirname, "..");
 const TARGETS = [
   { src: "src/guidance/shared.ts", fn: "renderRulesReference", out: "plugin/skills/ask-righto-grounding/references/rules.md" },
-  { src: "src/homeloans/guidance.ts", fn: "renderHomeLoanRulesReference", out: "plugin/skills/home-loan-comparison/references/rules.md" },
+  { src: "src/homeloans/guidance.ts", fn: "renderHomeLoanRulesReference", out: "skills-held/home-loan-comparison/references/rules.md" },
 ];
 let stale = false;
 

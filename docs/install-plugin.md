@@ -15,8 +15,6 @@ Three ready-made packages are attached to every [GitHub release](https://github.
 /plugin install askrighto@askrighto
 ```
 
-(The marketplace also lists `askrighto-internal`, which is for testers; ignore it.)
-
 **Or only the server.** Settings > Connectors > Add custom connector, URL above, no sign-in. You get the tools without the skills.
 
 ## ChatGPT

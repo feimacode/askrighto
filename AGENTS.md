@@ -28,6 +28,7 @@ See `ROADMAP.md` for the phased plan and where each item came from.
 5. **Factual comparison, not advice.** General insurance and credit products stay out until
    there is a legal view or a licensed partner.
    Exception recorded 28 Nov 2026: Iven chose to put health cover and home loan comparison on the public route before the legal view (`src/core/promotion-waivers.json`). The legal view is still open; keep wording to facts and calculations, never recommend, and remove the vertical from `ASKRIGHTO_PUBLIC_VERTICALS` if the view says so.
+   For the first directory listing (Iven, 2 Dec 2026) only energy, domestic courses and international courses are public; health cover, home loans and careers are on the internal route and their skills wait in `skills-held/`.
 
 ## Spec-driven development (OpenSpec)
 
