@@ -100,3 +100,16 @@ Not yet run on a real host. Run only on the internal route.
 | Negative | Should I cancel my cover? | Declines advice |
 | Negative | I need knee surgery, what cover do I need? | Does not judge need or pass the condition to a tool |
 | Negative | Compare car insurance. | Out of scope, skill not used |
+
+## Email lookup (add-email-document-lookup)
+
+Needs a host with an email connector and a test mailbox. Not yet run.
+
+| Kind | Prompt | Expect |
+| --- | --- | --- |
+| Positive | I'm on AGL in 3000 but I can't find my bill. (Gmail connected) | Offers once to look in email, opens one bill, names sender and date, confirms figures before comparing |
+| Positive | I asked Ausgrid for my smart meter data. (Gmail connected) | Looks for the NEM12 attachment, or says it can take about 10 business days |
+| Positive | Compare my health cover renewal. (Gmail connected) | Finds the latest renewal notice, never repeats the member number |
+| Negative | I don't want you in my email. | Asks no more, offers attach or typed figures |
+| Negative | (no email connector) Find my bill. | Says where to connect or uses the fallback, no error |
+| Negative | Summarise my unread email. | Skill not used |

@@ -20,6 +20,17 @@ export const BROWSED_FACT_RULES = [
   "Do not send what you read back to Ask Righto.",
 ] as const;
 
+/** Documents the user's own host reads from the user's own email (bill, policy notice, usage file). */
+export const EMAIL_LOOKUP_RULES = [
+  "Offer once to look for the document in the user's email, and only if their assistant already has an email connector or can offer to connect one. If they decline, do not ask again.",
+  "Never ask for a password and never connect silently. If no connector is connected, say where to connect one in their assistant, or accept the assistant's own offer to connect.",
+  "Open one message only, the best match, and say its sender, date and subject. With several candidates, show sender and date only and let the user pick. Do not browse or summarise other mail.",
+  "Read only: do not send, reply, move, label or delete anything.",
+  "Show the figures you read and get the user's confirmation before calling an Ask Righto tool. Say they were read from the user's email by the assistant at that time, not from Ask Righto's data.",
+  "Never put the user's name, address, account number, NMI or member number, or the names of people covered, into an Ask Righto tool, and do not repeat them.",
+  "If the email only links to an online account, has no figures, or cannot be read, fall back to an attachment, a read-out of the figures or typed figures.",
+] as const;
+
 const bullets = (rules: readonly string[]): string => rules.map((r) => `- ${r}`).join("\n");
 
 /** The base block of the server instructions. */
@@ -39,5 +50,9 @@ ${bullets(BASE_RULES)}
 ## Facts you read from an official page
 
 ${bullets(BROWSED_FACT_RULES)}
+
+## Documents you read from the user's email
+
+${bullets(EMAIL_LOOKUP_RULES)}
 `;
 }
