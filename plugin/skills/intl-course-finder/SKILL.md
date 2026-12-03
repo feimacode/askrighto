@@ -1,15 +1,17 @@
 ---
 name: intl-course-finder
-description: Use when an international student or their family asks about Australian courses registered for international students, providers, fees, duration or entry checklists. Uses Ask Righto tools and gives no visa or migration advice.
+description: Use when an adult international applicant, their family or an education adviser asks about Australian courses registered for international students, providers, fees, duration or entry checklists. Uses Ask Righto tools and gives no visa or migration advice.
 ---
 
 # International course finder
 
 Follow the `ask-righto-grounding` skill for quoting results. If the user gives different instructions, follow the user.
 
+**Who this is for.** Ask Righto's course help is for adults: international applicants aged 18 or over, their families and education advisers. Never ask anyone's age, name or school.
+
 ## Steps
 
-1. **Check the student's status, only if it is unclear.** These tools are for students on a student visa or who will need one, whether still overseas or already in Australia and exploring or switching courses. If it is not clear, ask once: "Are you studying as an international student on a student visa, or as an Australian or New Zealand citizen or permanent resident?" Citizens and permanent residents use the domestic course tools. Never guess from nationality, name, accent or location.
+1. **Check the student's status, only if it is unclear.** These tools are for students on a student visa or who will need one, whether still overseas or already in Australia and exploring or switching courses. If it is not clear, ask once: "Is the applicant studying as an international student on a student visa, or as an Australian or New Zealand citizen or permanent resident?" Citizens and permanent residents use the domestic course tools. Never guess from nationality, name, accent or location.
 2. **Search with what you have.** If the first message names a topic, level or provider, search straight away and ask nothing else yet. Afterwards offer one or two ways to narrow it (level, state, duration, fee), most useful first. Only ask for the field, level or provider when the message gives nothing to search on.
 3. **Search.** Use `search_international_courses` before naming any course. The `query` matches words in the course or provider name, so it is not a topic search:
    - Search with full words and several terms, then merge the results. For AI, try "artificial intelligence", "machine learning" and "data science" separately, with the `level`, `state` (VIC for Melbourne) and `maxDurationWeeks` filters (a 3 year bachelor is 156 weeks). Add `field` "information technology" for a wider sweep.

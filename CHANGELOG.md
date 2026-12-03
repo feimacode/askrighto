@@ -13,6 +13,24 @@ One section per release, newest first. The release notes on GitHub are this sect
 - Packaging: a fourth zip, `askrighto-chatgpt-directory.zip`, for the OpenAI portal. It declares `extensions.com.openai.auth.type: none` on the server, which the portal requires; the manual-install `askrighto-chatgpt-plugin.zip` keeps leaving it out, because ChatGPT desktop drops the server when it is there.
 - Dev channel, as in open-design-agent-kit: pull requests go into `dev`, `main` only takes `dev` at a release or a `hotfix/*` branch (CI `pr-source` check), a nightly **Dev publish** pushes the `:dev` image for the dev host and rewrites the preview marketplace `feimacode/askrighto-next`, and `image.yml` no longer builds `:latest`. Plan: `openspec/changes/add-dev-channel`.
 
+## [0.2.2]
+
+**Listing impact:** resubmit (upload the new ChatGPT directory zip and submit the new commit to the Claude directory; deploy too, because the course server instructions changed)
+
+- Fix: the OpenAI review test cases are now exactly five positive (two energy, three courses) and three negative. The OpenAI portal rejects any other count; 0.2.0 shipped eight and four. Kept: plans for a postcode, compare plans from a bill, a domestic course and where to read its entry requirements, the admissions centre for a state, and an international course search; negatives are general knowledge, an insurance recommendation and visa advice. `plugin:check` and the packaging test now require exactly these counts.
+- Claude directory fixes (version 0.2.1 was refused by directory policy):
+  - Course help is now written for adults: parents and guardians, careers advisers and teachers, and applicants aged 18 or over. The directory does not list products aimed at under-18s. The course skills, server instructions, listing text, review prompts, README, terms and privacy policy speak about "the applicant", never ask anyone's age, name or school, and say Ask Righto is for adults. This is Iven's choice of 4 Dec 2026 (reframe rather than drop domestic courses).
+  - The icon moves to `.claude-plugin/icon.png`, where the directory wants it; the ChatGPT zip still carries it at `assets/icon.png`.
+  - `documentationUrl` is gone from `plugin.json`, because the directory refuses fields it does not read. The icon, support, privacy and terms fields stay as listing fields.
+  - The `energy-readings` skill no longer shows a `curl` command for the readings upload; it describes the HTTP PUT in words. The directory flags download-and-run commands in skills.
+
+## [0.2.1]
+
+**Listing impact:** rescan (the widget template's CSP and description change; tools are unchanged)
+
+- Fix: the widget template no longer allows images from about fifteen third-party hosts (Gravatar, Unsplash, Amazon and others) and OpenStreetMap tiles, which `registerInkview` adds by default. The OpenAI directory scan flagged every tool with "a template where a CSP is either missing or too broad". Ask Righto's components load nothing from outside the chat, so the template now declares no outside domains (`resourceDomains` and `connectDomains` empty), as open-design-agent-kit does.
+- Fix: the widget template has its own description instead of the energy plan description, which hosts showed for every tool.
+
 ## [0.2.0]
 
 **Listing impact:** resubmit (first directory submission: energy, domestic courses and international courses)

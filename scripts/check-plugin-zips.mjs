@@ -91,7 +91,7 @@ function checkChatgpt(name, root, files) {
   const text = JSON.stringify(m);
   if (/"hooks"|userConfig|"apps"|test_credentials|reviewer_instructions/.test(text)) bad(name, "plugin.json has a field the portal rejects");
   const t = o?.review?.test_cases;
-  if (!t || t.positive?.length < 5 || t.negative?.length < 3) bad(name, "review needs 5 positive and 3 negative test cases");
+  if (!t || t.positive?.length !== 5 || t.negative?.length !== 3) bad(name, "review needs exactly 5 positive and 3 negative test cases (OpenAI rejects any other count)");
   for (const c of t?.positive ?? []) for (const k of ["description", "prompt", "tools_triggered", "expected_behavior"]) if (!c[k]) bad(name, `a positive test case lacks ${k}`);
   const mcp = JSON.parse(readFileSync(join(root, "mcp.json"), "utf8"));
   const servers = Object.values(mcp.mcpServers);
