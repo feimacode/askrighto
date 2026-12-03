@@ -6,6 +6,12 @@ One section per release, newest first. The release notes on GitHub are this sect
 - `rescan`: a public tool was added, removed or changed its schema or annotations. Rescan or sync tools in each directory.
 - `resubmit`: listing text, skills, icon or manifest changed. Upload the new ChatGPT zip and update the other listings.
 
+## [0.2.2]
+
+**Listing impact:** resubmit (upload the new ChatGPT directory zip; tools are unchanged)
+
+- Fix: the OpenAI review test cases are now exactly five positive (two energy, three courses) and three negative. The OpenAI portal rejects any other count; 0.2.0 shipped eight and four. Kept: plans for a postcode, compare plans from a bill, a domestic course and where to read its entry requirements, the admissions centre for a state, and an international course search; negatives are general knowledge, an insurance recommendation and visa advice. `plugin:check` and the packaging test now require exactly these counts.
+
 ## [0.2.1]
 
 **Listing impact:** rescan (the widget template's CSP and description change; tools are unchanged)

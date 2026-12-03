@@ -1,7 +1,7 @@
 {
   "name": "askrighto",
   "displayName": "Ask Righto",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Ask Righto answers everyday Australian questions from public data: electricity and gas plans, uni courses and admissions for Australian students, and courses for international students. These skills help the assistant use its tools: quote only tool results, show the source and date, and never guess.",
   "author": {
     "name": "feimacode",
