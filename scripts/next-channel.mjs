@@ -25,6 +25,7 @@ import {
 import { dirname, join, resolve } from "node:path";
 import { VERSION_FILES } from "./bump-version.mjs";
 import {
+  CHATGPT_ICON,
   chatgptManifest,
   chatgptMcp,
   claudeManifest,
@@ -160,8 +161,8 @@ export function buildNextRepo({ out, host = DEV_HOST, chatgptZip }) {
     cpSync(join(ROOT, "plugin/skills"), join(dir, "skills"), {
       recursive: true,
     });
-    mkdirSync(dirname(join(dir, c.icon)), { recursive: true });
-    cpSync(join(ROOT, "plugin", c.icon), join(dir, c.icon));
+    mkdirSync(dirname(join(dir, CHATGPT_ICON)), { recursive: true });
+    cpSync(join(ROOT, "plugin", c.icon), join(dir, CHATGPT_ICON));
     writeFileSync(join(dir, "plugin.json"), json(chatgptManifest(c)));
     writeFileSync(join(dir, "mcp.json"), json(chatgptMcp(c)));
     const target = resolve(chatgptZip);

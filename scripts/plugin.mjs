@@ -29,7 +29,7 @@ const CONFIG = JSON.parse(
   readFileSync(join(ROOT, "plugin/askrighto.config.json"), "utf8"),
 );
 /** Where the ChatGPT package carries the icon (the source is CONFIG.icon, under plugin/). */
-const CHATGPT_ICON = "assets/icon.png";
+export const CHATGPT_ICON = "assets/icon.png";
 const json = (o) => JSON.stringify(o, null, 2) + "\n";
 
 /** Claude plugin manifest (also the source of truth for the committed copy). */

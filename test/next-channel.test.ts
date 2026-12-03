@@ -53,6 +53,10 @@ describe("next channel", () => {
     expect(
       manifest.extensions["com.openai"].interface.shortDescription.length,
     ).toBeLessThanOrEqual(30);
+    // The logo the manifest names must be in the zip.
+    const logo = manifest.extensions["com.openai"].interface.logo.replace(/^\.\//, "");
+    const listing = execFileSync("unzip", ["-Z1", zip], { encoding: "utf8" });
+    expect(listing.split("\n")).toContain(logo);
   });
 
   it("keeps the dev host out of every file that ships from this repo", () => {
