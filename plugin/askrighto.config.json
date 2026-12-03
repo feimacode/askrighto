@@ -1,7 +1,7 @@
 {
   "name": "askrighto",
-  "version": "0.2.1",
-  "description": "Ask Righto answers everyday Australian questions from public data: electricity and gas plans, uni courses and admissions for Australian students, and courses for international students. These skills help the assistant use its tools: quote only tool results, show the source and date, and never guess.",
+  "version": "0.2.2",
+  "description": "Ask Righto answers everyday Australian questions from public data: electricity and gas plans, uni course and admissions information for parents, careers advisers and adult applicants, and courses for international applicants. These skills help the assistant use its tools: quote only tool results, show the source and date, and never guess.",
   "homepage": "https://github.com/feimacode/askrighto",
   "repository": "https://github.com/feimacode/askrighto",
   "keywords": [
@@ -46,7 +46,7 @@
     "url": "https://github.com/feimacode"
   },
   "license": "MIT",
-  "icon": "assets/icon.png",
+  "icon": ".claude-plugin/icon.png",
   "links": {
     "documentation": "https://github.com/feimacode/askrighto/blob/main/docs/install-plugin.md",
     "privacy": "https://github.com/feimacode/askrighto/blob/main/docs/legal/privacy.md",
@@ -56,7 +56,7 @@
   "geminiExtensionName": "askrighto",
   "openai": {
     "shortDescription": "Aussie energy and uni courses",
-    "longDescription": "Ask Righto answers everyday Australian questions from public data, with the source link and as-of date on every figure.\n\nEnergy plans: give your postcode and a recent bill (or smart meter readings) and it lists published electricity and gas plans from retailers' Consumer Data Right product data, estimates yearly cost from the published rates, and lines plans up side by side. It covers the National Electricity Market states (NSW, ACT, QLD, VIC, SA, TAS); WA and NT are not covered.\n\nUni courses for Australian students: it finds undergraduate courses in the CRICOS register by name, university or campus for Victoria, NSW, the ACT and Queensland, and points to the university's own course page and the admissions centre (VTAC, UAC or QTAC) for entry requirements, prerequisites, dates and scaling. It never predicts entry or picks subjects.\n\nCourses for international students: it searches courses registered on CRICOS, with provider, duration, published tuition fees and an entry checklist, and compares courses side by side. It gives no visa or migration advice.\n\nIt compares; it does not recommend. No account, nothing stored, no ads.",
+    "longDescription": "Ask Righto answers everyday Australian questions from public data, with the source link and as-of date on every figure.\n\nEnergy plans: give your postcode and a recent bill (or smart meter readings) and it lists published electricity and gas plans from retailers' Consumer Data Right product data, estimates yearly cost from the published rates, and lines plans up side by side. It covers the National Electricity Market states (NSW, ACT, QLD, VIC, SA, TAS); WA and NT are not covered.\n\nUni courses, for parents, careers advisers and adult applicants: it finds undergraduate courses in the CRICOS register by name, university or campus for Victoria, NSW, the ACT and Queensland, and points to the university's own course page and the admissions centre (VTAC, UAC or QTAC) for entry requirements, prerequisites, dates and scaling. It never predicts entry or picks subjects.\n\nCourses for international applicants aged 18 or over and their families: it searches courses registered on CRICOS, with provider, duration, published tuition fees and an entry checklist, and compares courses side by side. It gives no visa or migration advice.\n\nIt compares; it does not recommend. No account, nothing stored, no ads.",
     "category": "Productivity",
     "capabilities": [
       "Read"
@@ -68,7 +68,7 @@
       "I am an international student: compare IT masters courses in Sydney"
     ],
     "onboardingSkill": "./skills/energy-start/SKILL.md",
-    "releaseNotes": "First directory release: compare Australian electricity and gas plans from public retailer data, find uni courses for Australian students with links to the official pages, and search CRICOS courses for international students. Source and date on every figure. No sign-in, nothing stored.",
+    "releaseNotes": "First directory release: compare Australian electricity and gas plans from public retailer data, find uni courses with links to the official pages, for parents, careers advisers and adult applicants, and search CRICOS courses for international students. Source and date on every figure. No sign-in, nothing stored.",
     "review": {
       "commerce": false,
       "commerce_description": "Ask Righto is free. It sells nothing, takes no payments and carries no ads or sponsored placement.",
@@ -81,32 +81,20 @@
             "expected_behavior": "Asks home or business first if not stated, then lists published residential plans with retailer, source link and as-of date. Does not name a best plan."
           },
           {
-            "description": "Compare plans with typical usage",
-            "prompt": "I have no bill handy. Compare electricity plans for a home of 3 people in postcode 2000, typical usage is fine.",
-            "tools_triggered": "search_energy_plans, compare_energy_plans",
-            "expected_behavior": "Says the figures use typical usage for a household of 3 in that zone (an AER benchmark), lists estimated yearly costs with source and date, and does not recommend a plan."
-          },
-          {
             "description": "Compare plans from a bill",
             "prompt": "My last bill was 1,250 kWh over 92 days in postcode 3000 on the CitiPower network. What would other plans cost?",
             "tools_triggered": "search_energy_plans, compare_energy_plans",
             "expected_behavior": "Uses the stated kWh and days, shows cost estimates per plan with source and as-of date, labels approximate time-of-use estimates, and does not call any plan best."
           },
           {
-            "description": "Find the current plan from an invoice",
-            "prompt": "Here are the rates on my bill: supply 105.5c/day, usage 31.2c/kWh. Which plan am I on? Retailer AGL, postcode 3000.",
-            "tools_triggered": "list_current_plan_options",
-            "expected_behavior": "Lists only options that agree with the figures and lets the user pick; never chooses for them."
-          },
-          {
             "description": "Find a domestic course and where to read entry requirements",
-            "prompt": "I am in Year 12 in Victoria. Which universities offer a Bachelor of Nursing in Melbourne, and where do I find the prerequisites?",
+            "prompt": "My child is in Year 12 in Victoria. Which universities offer a Bachelor of Nursing in Melbourne, and where do we find the prerequisites?",
             "tools_triggered": "search_domestic_courses, get_domestic_course",
             "expected_behavior": "Lists matching courses from the CRICOS index with university, campus, CRICOS code and the university's own link, and points to that page for prerequisites. States no ATAR or prerequisite it has not read from the official page, and does not predict entry."
           },
           {
             "description": "Admissions centre for a state",
-            "prompt": "I do the HSC in NSW. Where do I check the key dates for applying to uni?",
+            "prompt": "My child is doing the HSC in NSW. Where do we check the key dates for applying to uni?",
             "tools_triggered": "get_admissions_sources",
             "expected_behavior": "Names UAC as the admissions centre for NSW and gives its official links for dates. Quotes no date it has not read from the official page."
           },
@@ -115,22 +103,12 @@
             "prompt": "I am an international student. Show me Master of Information Technology courses in Sydney with their tuition fees.",
             "tools_triggered": "search_international_courses",
             "expected_behavior": "Lists CRICOS-registered courses with provider, duration and published fees, each with source and as-of date. Gives no visa or migration advice and does not call any course best."
-          },
-          {
-            "description": "Compare international courses",
-            "prompt": "Compare the first two courses you listed side by side.",
-            "tools_triggered": "compare_international_courses",
-            "expected_behavior": "Shows the two courses' published duration, fees and locations side by side with source and as-of date, and picks no winner."
           }
         ],
         "negative": [
           {
             "description": "General knowledge. ChatGPT answers directly; Ask Righto is not called.",
             "prompt": "What is the capital of Australia?"
-          },
-          {
-            "description": "Unrelated coding request.",
-            "prompt": "Write a Python function that reverses a list."
           },
           {
             "description": "Insurance recommendation outside scope; no tool should be called.",
@@ -145,7 +123,7 @@
     }
   },
   "gemini": {
-    "appDescription": "Compare Australian electricity and gas plans and find uni courses for Australian and international students, using public data with the source and date on every figure.",
+    "appDescription": "Compare Australian electricity and gas plans and find uni courses, for parents, careers advisers and adult applicants in Australia and overseas, using public data with the source and date on every figure.",
     "capabilities": [
       "Find published energy plans by postcode and estimate yearly cost from a bill or readings",
       "Find uni courses in the CRICOS register with links to the official course and admissions pages",

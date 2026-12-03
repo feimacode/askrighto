@@ -1,8 +1,8 @@
 # Terms of use
 
-Last updated: 2 December 2026.
+Last updated: 4 December 2026.
 
-Ask Righto is a free information service for Australians. By using it through an AI assistant you agree to these terms.
+Ask Righto is a free information service for Australian adults (18 or over). Course information is for parents and guardians, careers advisers and teachers, and applicants aged 18 or over. By using it through an AI assistant you agree to these terms.
 
 1. **Information, not advice.** Ask Righto compares published products using public data. It does not recommend a product or a course, it does not predict entry to a course, and it is not financial, legal, tax, energy, education or migration advice. Check the details with the provider before you decide.
 2. **Figures come from sources and can be out of date.** Each figure carries its source link and as-of date. Estimates use published rates and the usage you give (or typical usage, which says so) and can differ from your actual bill.

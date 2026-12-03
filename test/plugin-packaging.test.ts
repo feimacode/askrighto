@@ -176,8 +176,8 @@ describe("listing readiness", () => {
     expect(o.interface.shortDescription.length).toBeLessThanOrEqual(30);
     expect(o.interface.longDescription.length).toBeLessThanOrEqual(4000);
     expect(o.interface.defaultPrompt.length).toBeLessThanOrEqual(3);
-    expect(o.review.test_cases.positive.length).toBeGreaterThanOrEqual(5);
-    expect(o.review.test_cases.negative.length).toBeGreaterThanOrEqual(3);
+    expect(o.review.test_cases.positive.length).toBe(5);
+    expect(o.review.test_cases.negative.length).toBe(3);
   });
 
   it.skipIf(!existsSync(join(ROOT, "dist/askrighto.js")))(
