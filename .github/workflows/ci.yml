@@ -1,9 +1,31 @@
 name: CI
+# Pull requests go into `dev`; `main` only takes `dev` at a release or a `hotfix/*` branch
+# (docs/releasing.md, "Branches and channels"). Make `pr-source` and `test` required in the `main` ruleset.
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   pull_request:
 jobs:
+  pr-source:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pull requests into main come from dev or hotfix/*
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+        run: |
+          if [ "$BASE" != "main" ]; then
+            echo "Base is $BASE; no source rule."
+            exit 0
+          fi
+          if [ "$SAME_REPO" = "true" ] && { [ "$HEAD" = "dev" ] || [[ "$HEAD" == hotfix/* ]]; }; then
+            echo "$HEAD may merge into main."
+            exit 0
+          fi
+          echo "::error::Pull requests into main must come from dev or a hotfix/* branch. Open this one against dev."
+          exit 1
   test:
     runs-on: ubuntu-latest
     services:
