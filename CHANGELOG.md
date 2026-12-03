@@ -12,6 +12,13 @@ One section per release, newest first. The release notes on GitHub are this sect
 
 - Packaging: a fourth zip, `askrighto-chatgpt-directory.zip`, for the OpenAI portal. It declares `extensions.com.openai.auth.type: none` on the server, which the portal requires; the manual-install `askrighto-chatgpt-plugin.zip` keeps leaving it out, because ChatGPT desktop drops the server when it is there.
 
+## [0.2.1]
+
+**Listing impact:** rescan (the widget template's CSP and description change; tools are unchanged)
+
+- Fix: the widget template no longer allows images from about fifteen third-party hosts (Gravatar, Unsplash, Amazon and others) and OpenStreetMap tiles, which `registerInkview` adds by default. The OpenAI directory scan flagged every tool with "a template where a CSP is either missing or too broad". Ask Righto's components load nothing from outside the chat, so the template now declares no outside domains (`resourceDomains` and `connectDomains` empty), as open-design-agent-kit does.
+- Fix: the widget template has its own description instead of the energy plan description, which hosts showed for every tool.
+
 ## [0.2.0]
 
 **Listing impact:** resubmit (first directory submission: energy, domestic courses and international courses)
