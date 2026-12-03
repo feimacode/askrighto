@@ -1,9 +1,9 @@
-import { registerInkview } from "@feimacode/inkview-sdk";
 import { McpServer } from "@modelcontextprotocol/server";
 import { registerTools, type AnyToolDefinition } from "../core/define-tool.js";
 import { allTools } from "../tools/index.js";
 import { VERSION } from "../version.js";
 import { serverInstructions } from "./instructions.js";
+import { registerWidgetResource } from "./widget-resource.js";
 
 export interface RouteOptions {
   /** Route name for counters: "public" or "internal". */
@@ -20,7 +20,7 @@ export function createServer(
     { name: "askrighto", version: VERSION },
     { instructions: serverInstructions(opts.instructions) },
   );
-  registerInkview(server);
+  registerWidgetResource(server);
   registerTools(server, tools, { route: opts.route ?? "public" });
   return server;
 }
