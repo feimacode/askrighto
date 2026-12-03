@@ -27,6 +27,8 @@ const ROOT = resolve(import.meta.dirname, "..");
 const CONFIG = JSON.parse(
   readFileSync(join(ROOT, "plugin/askrighto.config.json"), "utf8"),
 );
+/** Where the ChatGPT package carries the icon (the source is CONFIG.icon, under plugin/). */
+const CHATGPT_ICON = "assets/icon.png";
 const json = (o) => JSON.stringify(o, null, 2) + "\n";
 
 /** Claude plugin manifest (also the source of truth for the committed copy). */
@@ -41,8 +43,9 @@ export function claudeManifest(c = CONFIG) {
     repository: c.repository,
     license: c.license,
     keywords: c.keywords,
+    // The Claude directory wants the icon at .claude-plugin/icon.png and refuses fields it does not read
+    // (documentationUrl); the URLs below are listing fields it does read.
     icon: `./${c.icon}`,
-    documentationUrl: c.links.documentation,
     supportUrl: c.links.support,
     privacyPolicyUrl: c.links.privacy,
     termsOfServiceUrl: c.links.terms,
@@ -95,8 +98,8 @@ export function chatgptManifest(c = CONFIG) {
           termsOfServiceURL: c.links.terms,
           defaultPrompt: o.defaultPrompt,
           brandColor: o.brandColor,
-          composerIcon: `./${c.icon}`,
-          logo: `./${c.icon}`,
+          composerIcon: `./${CHATGPT_ICON}`,
+          logo: `./${CHATGPT_ICON}`,
         },
         // Review metadata for the portal (remote MCP plugins), as in open-design-agent-kit.
         review: o.review,
@@ -220,7 +223,6 @@ async function buildDist() {
   mkdirSync(join(claude, ".claude-plugin"), { recursive: true });
   writeFileSync(join(claude, ".claude-plugin/plugin.json"), json(claudeManifest()));
   writeFileSync(join(claude, ".mcp.json"), json(claudeMcp()));
-  mkdirSync(join(claude, "assets"), { recursive: true });
   cpSync(ICON(), join(claude, CONFIG.icon));
   cpSync(join(ROOT, "plugin/README.md"), join(claude, "README.md"));
   cpSync(join(ROOT, "LICENSE"), join(claude, "LICENSE"));
@@ -230,7 +232,7 @@ async function buildDist() {
   const chatgpt = join(dist, "chatgpt");
   cpSync(skills, join(chatgpt, "skills"), { recursive: true });
   mkdirSync(join(chatgpt, "assets"), { recursive: true });
-  cpSync(ICON(), join(chatgpt, CONFIG.icon));
+  cpSync(ICON(), join(chatgpt, CHATGPT_ICON));
   writeFileSync(join(chatgpt, "plugin.json"), json(chatgptManifest()));
   writeFileSync(join(chatgpt, "mcp.json"), json(chatgptMcp()));
   zip(chatgpt, join(dist, "askrighto-chatgpt-plugin.zip"));
