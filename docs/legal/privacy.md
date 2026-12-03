@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated: 2 December 2026.
+Last updated: 4 December 2026.
 
 This policy covers Ask Righto: the hosted server at `askrighto.feimacode.com` that your AI assistant (ChatGPT, Claude, Gemini or another) calls, and the plugin files that tell the assistant how to use it. Ask Righto is published by feimacode at [github.com/feimacode/askrighto](https://github.com/feimacode/askrighto).
 
@@ -29,7 +29,7 @@ The server runs on Microsoft Azure in Australia East, behind Cloudflare, which p
 
 ## Children
 
-Ask Righto is a general-audience information service. It does not ask for any personal information from anyone, including people under 18, and is not directed at children under 13.
+Ask Righto is for adults (18 or over). Its course information is written for parents and guardians, careers advisers and teachers, and applicants aged 18 or over; it is not directed at people under 18. It does not ask for or collect personal information from anyone, and it never asks anyone's age, name or school.
 
 ## Your choices
 

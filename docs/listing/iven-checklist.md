@@ -5,7 +5,7 @@ First written 26 Nov 2026 for change `add-plugin-listing-readiness`; updated 2 D
 **Decided (2 Dec 2026)**
 - MIT licence for code and skills; data licences are separate.
 - Support email support@feimacode.com (support URL `docs/support.md`). Governing law (Victoria) and 30-day log retention confirmed with the other conditions.
-- Icon option A, `plugin/assets/icon.png`. Claude keeps the first icon it sees, so submit with this one. OpenAI category: Productivity.
+- Icon option A, `plugin/.claude-plugin/icon.png` (the Claude directory wants it there; the ChatGPT zip carries a copy at `assets/icon.png`). Claude keeps the first icon it sees, so submit with this one. OpenAI category: Productivity.
 - Listing scope: energy, domestic courses and international courses. Health cover, home loans and careers stay internal (`skills-held/`).
 
 **Release and deploy**
