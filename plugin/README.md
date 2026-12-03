@@ -5,10 +5,10 @@ Ask Righto answers everyday Australian questions from public data. This plugin a
 Today it covers:
 
 - electricity and gas plans on the National Electricity Market (NSW, ACT, QLD, VIC, SA, TAS);
-- uni courses for Australian students in Victoria, NSW, the ACT and Queensland: the CRICOS course index plus links to the university's and admissions centre's own pages, which your assistant reads for entry requirements, prerequisites, dates and scaling;
-- courses for international students registered on CRICOS, with provider, duration and published fees.
+- uni courses in Victoria, NSW, the ACT and Queensland: the CRICOS course index plus links to the university's and admissions centre's own pages, which your assistant reads for entry requirements, prerequisites, dates and scaling, for parents, careers advisers and applicants aged 18 or over;
+- courses registered on CRICOS for international applicants aged 18 or over and their families, with provider, duration and published fees.
 
-It compares; it does not recommend a plan or a course, predict entry or give visa advice.
+Ask Righto is for adults (18 or over). It compares; it does not recommend a plan or a course, predict entry or give visa advice.
 
 ## Install
 
