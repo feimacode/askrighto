@@ -207,3 +207,91 @@ Matching is name based, so the real match rate depends on the rules. The unmatch
 - Real-browser (non-headless) runs, as planned for later.
 - Whether the default mode follows the visitor's location.
 - The sitemap match used name matching only, not CRICOS codes.
+
+## Real-browser pass and Monash code bridge
+
+Run later the same day (4 Dec 2026). Browser used: **Claude's built-in browser pane** (a full Chromium with JavaScript, not headless Playwright). It was not challenged by any of the five sites that blocked headless, and no bot check appeared, so none had to be abandoned. A few pages per site, no repeated loads. No course facts are stored here; the figures on the pages are not copied.
+
+### Monash: course code to CRICOS code to URLs
+
+The Monash 2027 International Undergraduate Course Guide (supplied by Iven) prints "COURSE CODE: x CRICOS CODE: y" next to each course title. The probe script `scripts/course-probe/monash-pairs.mjs` parses those pairs from the guide's extracted text (kept outside the repo) and checks them read-only against `askrighto_dev.intl_courses`.
+
+| Check | Result |
+|---|---|
+| Pairs parsed | 55 (56 lines contain "COURSE CODE", one is a table heading) |
+| One-to-one | 55 distinct course codes and 55 distinct CRICOS codes, no duplicates |
+| CRICOS code found in `askrighto_dev` | 55 of 55, all under provider `00008C`, none expired |
+| Guide title equals the database course name (normalised, prefix allowed) | 55 of 55 |
+
+Four pairs were also checked on the live handbook page (the page shows the course code in its heading and the CRICOS code in its details block):
+
+| Course code | CRICOS (guide and DB) | Handbook page heading | CRICOS shown on handbook page | DB name |
+|---|---|---|---|---|
+| M2006 | 075119J | Bachelor of Nursing | 075119J (full) | Bachelor of Nursing |
+| C2000 | 085120M | Bachelor of Information Technology | 085120 (last letter cut off by my regex, unchecked) | Bachelor of Information Technology |
+| M2012 | 094997E | Bachelor of Public Health | 094997 (last letter unchecked) | Bachelor of Public Health |
+| M3007 | 089708F | Bachelor of Nursing and Bachelor of Midwifery (Honours) | 089708 (last letter unchecked) | Bachelor of Nursing and Bachelor of Midwifery (Honours) |
+
+So the bridge holds on the sample: code to CRICOS to name agree between the guide, the DB and the live handbook (7 of 7 characters confirmed for M2006, 6 of 7 for the other three).
+
+**URL patterns (all loaded in the real browser):**
+
+| Page | Pattern | Verified |
+|---|---|---|
+| Handbook | `https://handbook.monash.edu/2027/courses/<COURSE CODE>` (for example `M2006`) | Loads for M2006, C2000, M2012, M3007. Content fills in after scrolling (lazy). Year 2027 is live; 2026 was not needed |
+| Find-a-course (canonical) | `https://www.monash.edu/study/courses/find-a-course/<name>-<code lower case>` (for example `nursing-m2006`) | Yes |
+| Find-a-course (from the code alone) | `https://www.monash.edu/study/courses/find-a-course/<code lower case>` | **Redirects to the canonical page**: m2006 to `nursing-m2006`, m3007 to `nursing-and-midwifery-m3007`, a2000 to `arts-a2000`, f2001 to `architectural-design-f2001`. An unknown code (`z9999`) returns a 404 |
+| Handbook to find-a-course | The handbook only links to the generic `/find-a-course` list, not the course | Yes |
+| CRICOS course code on the page | On the **handbook** page ("CRICOS code:"). **Not** on the find-a-course page (provider number only) | Yes |
+
+Consequence: from one CRICOS code we can build both links without a sitemap, if we hold the course code (the one-to-one table above). Source of the mapping: the guide, which is Monash's own publication; whether we may store it needs a licence view (rule 2 of AGENTS.md). Coverage: 55 courses, undergraduate international only.
+
+**Mode on Monash find-a-course:**
+
+| Item | Finding |
+|---|---|
+| Default | Domestic ("Domestic student" in the header, "Entry Requirements (Domestic students)") |
+| `?international=true` | Works. Header changes to "International student" and the heading to "Entry Requirements (International students)" |
+| Text that differs | Domestic: a table of selection ranks by pathway. International: sections for secondary education, predicted results, post-secondary and higher education, English tests, language of instruction, English and maths subject notes |
+| Sticky? | **No.** After loading with the parameter, a second course page loaded without it showed Domestic again. The cookie `monash_site__type` changed to 1 and localStorage `student_type` was set to "international", yet the page rendered domestic. So the parameter has to be on every link |
+| Location based default? | Unverified |
+
+### The remaining blocked unis (one course page each, real browser)
+
+| Uni | Access | URL pattern verified | CRICOS shown | Mode switch |
+|---|---|---|---|---|
+| Melbourne | Loads, no challenge. Master of Nursing Science page, since there is no bachelor nursing | `/find/courses/graduate/master-of-nursing-science/` (uses its own code `MC-NURSC`) | Provider number only | UI control "Showing information for: Domestic students / International students". No URL rule found. Stickiness unverified |
+| Deakin | Loads, no challenge | `/course/bachelor-nursing` (domestic). **International is a separate page**: `/course/bachelor-nursing-international`, reached by the page's "International" control | Provider code only | Separate path `<slug>-international`. The domestic page also carries a "Domestic or International" control |
+| La Trobe | Loads, no challenge | `/courses/bachelor-of-nursing` (and `bachelor-of-information-technology`), which redirects to `#/overview?location=BU&studentType=dom&year=2027` | Provider number only | **URL fragment** `studentType=dom` or `studentType=int` (with `location` and `year`). `studentType=int` showed "Course information for international students" and no ATAR text. **Sticky**: the second course page opened straight into `studentType=int` |
+| QUT | Loads, no challenge | `/courses/bachelor-of-nursing` | Provider number only | **Query** `?international` or `?domestic` (links on the page use exactly these). `?international` showed a banner "showing you information for international students" and no ATAR figures. The second page also lacked ATAR text, which suggests it stays on, but I did not see its banner (partly verified) |
+
+### UNSW search and mode (real browser)
+
+| Item | Finding |
+|---|---|
+| CRICOS course code on the course page | Yes: "CRICOS Code 056835E" on Bachelor of Engineering (Honours); matches `askrighto_dev` (same name, provider `00098G`) |
+| Mode | A UI "International" control on the course page. Clicking it changed the page content and set localStorage `student-residency`; the URL stays the same. So it is stored per browser, not in the URL |
+| Search | The "View all degrees" link is `/study/find-a-degree-or-course/degree-search-results?studentType=Domestic&undergraduate=false&...&sort=metadegreeName`, so the results page carries a `studentType` parameter. The keyword parameter name was not found, so a search-by-name template is **unverified** |
+
+### Updated scorecard
+
+| Criterion | Result after the real-browser pass |
+|---|---|
+| E2: real browser reads 8 of 10 | **10 of 10 loaded** with no challenge (Monash, Melbourne, Deakin, La Trobe, QUT, plus the five that already worked). This covers one course page each; entry text was visible on all those I read |
+| E4: mode rule documented 10 of 10 | RMIT (cookie), UQ (`?studentType=`), Monash (`?international=true`, not sticky), La Trobe (fragment `studentType`, sticky), QUT (`?international`), Deakin (separate path), UNSW (UI plus localStorage, no URL rule), UTS, Sydney and Melbourne (UI controls, no URL rule found). So **6 of 10 have a URL or path rule**, 4 only a UI control |
+| E3: template works 10 of 10 | Not changed by this pass for search. For course URLs: Monash is derivable from the course code alone |
+
+### Implications for the course-link ladder
+
+1. For Monash, a stored course code per CRICOS code gives a correct handbook link and a find-a-course link (with `?international=true` for international students). That is the best link we can hand over for any uni, but it needs the mapping table and the licence question answered first.
+2. The same trick may work elsewhere (RMIT and UQ already carry the code in the URL; UNSW, UTS and Monash print the CRICOS code on the course page, so a search by CRICOS code could find the page). Not tested.
+3. A link must name the mode: Monash needs `?international=true` on each link, QUT `?international`, La Trobe `#/overview?...studentType=int`, UQ `?studentType=international`, Deakin a different slug.
+
+### Not verified in this pass
+
+- Last letter of three handbook CRICOS codes (my regex dropped it).
+- Monash 2026 handbook year and whether older years redirect.
+- Whether Monash, Melbourne, Deakin, La Trobe and QUT would serve a challenge to a non-browser client later (the real browser was never challenged).
+- Whether the course code to CRICOS mapping holds for postgraduate courses, and for Monash courses outside this undergraduate guide.
+- UNSW keyword search parameter, Melbourne, UTS and Sydney mode URL rules, location-based defaults, QUT stickiness.
+- robots.txt for the five previously blocked unis was not re-read in this pass.
