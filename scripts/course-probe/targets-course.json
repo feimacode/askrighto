@@ -1,0 +1,17 @@
+[
+{"uni":"monash","kind":"course","url":"https://www.monash.edu/study/courses/find-a-course/nursing-m2006"},
+{"uni":"unimelb","kind":"course","url":"https://study.unimelb.edu.au/find/courses/graduate/master-of-nursing-science/"},
+{"uni":"rmit","kind":"course","url":"https://www.rmit.edu.au/study-with-us/levels-of-study/undergraduate-study/bachelor-degrees/bachelor-of-nursing-bp032"},
+{"uni":"deakin","kind":"course","url":"https://www.deakin.edu.au/course/bachelor-nursing"},
+{"uni":"latrobe","kind":"course","url":"https://www.latrobe.edu.au/courses/bachelor-of-nursing"},
+{"uni":"unsw","kind":"course","url":"https://www.unsw.edu.au/study/undergraduate/bachelor-of-engineering-honours"},
+{"uni":"usyd","kind":"course","url":"https://www.sydney.edu.au/courses/courses/uc/bachelor-of-nursing-advanced-studies0.html"},
+{"uni":"uts","kind":"course","url":"https://www.uts.edu.au/courses/bachelor-of-nursing"},
+{"uni":"uq","kind":"course","url":"https://study.uq.edu.au/study-options/programs/bachelor-nursing-2241"},
+{"uni":"qut","kind":"course","url":"https://www.qut.edu.au/courses/bachelor-of-nursing"},
+{"uni":"rmit","kind":"course2","url":"https://www.rmit.edu.au/study-with-us/levels-of-study/undergraduate-study/bachelor-degrees/bachelor-of-information-technology-bp162"},
+{"uni":"usyd","kind":"course2","url":"https://www.sydney.edu.au/courses/courses/uc/bachelor-of-engineering-honours-software-engineering1.html"},
+{"uni":"uts","kind":"course2","url":"https://www.uts.edu.au/courses/bachelor-of-information-technology"},
+{"uni":"uq","kind":"course2","url":"https://study.uq.edu.au/study-options/programs/bachelor-information-technology-2570"},
+{"uni":"uts","kind":"finder","url":"https://www.uts.edu.au/courses"}
+]

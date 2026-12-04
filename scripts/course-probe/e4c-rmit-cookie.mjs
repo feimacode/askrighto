@@ -1,0 +1,28 @@
+// E4: RMIT stores a domesticOrInternational cookie. Read its default, then switch it to the other value (as the site's own toggle would) and compare entry text.
+import { pw, CHROMIUM, polite } from './lib.mjs';
+const url = 'https://www.rmit.edu.au/study-with-us/levels-of-study/undergraduate-study/bachelor-degrees/bachelor-of-nursing-bp032';
+const { chromium } = pw();
+const b = await chromium.launch({ executablePath: CHROMIUM });
+const ctx = await b.newContext({ locale: 'en-AU' });
+const p = await ctx.newPage();
+await polite(url);
+await p.goto(url, { waitUntil: 'domcontentloaded' });
+await p.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
+const ck = (await ctx.cookies()).filter((c) => /domesticOrInternational|geo/.test(c.name)).map((c) => `${c.name}=${c.value}`);
+const t0 = (await p.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
+const btns = await p.$$eval('button, [role=tab], a', (els) => els.map((e) => e.innerText.trim()).filter((t) => /^(domestic|international|local)\b/i.test(t) && t.length < 50).slice(0, 8));
+console.log('cookies', ck, 'controls', btns);
+const cur = ck.find((c) => c.startsWith('domesticOrInternational='))?.split('=')[1];
+const other = /intern/i.test(cur ?? '') ? 'domestic' : 'international';
+await ctx.addCookies([{ name: 'domesticOrInternational', value: other, domain: 'www.rmit.edu.au', path: '/' }]);
+await polite(url);
+await p.goto(url, { waitUntil: 'domcontentloaded' });
+await p.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
+const t1 = (await p.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
+const S = (t) => new Set(t.split(/(?<=[.!?])\s+|\s{2,}/).map((s) => s.trim()).filter((s) => s.length > 12));
+const a = S(t0), z = S(t1);
+const K = /(atar|selection rank|prerequisite|english|ielts|pathway|entry|admission|fee|\$)/i;
+console.log('default=', cur, 'switched=', other, 'sameText=', t0 === t1);
+console.log('ONLY_DEFAULT', [...a].filter((s) => !z.has(s) && K.test(s)).slice(0, 8).map((s) => s.slice(0, 180)));
+console.log('ONLY_SWITCHED', [...z].filter((s) => !a.has(s) && K.test(s)).slice(0, 8).map((s) => s.slice(0, 180)));
+await b.close();
