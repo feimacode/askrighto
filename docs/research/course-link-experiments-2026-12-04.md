@@ -240,7 +240,7 @@ So the bridge holds on the sample: code to CRICOS to name agree between the guid
 |---|---|---|
 | Handbook | `https://handbook.monash.edu/2027/courses/<COURSE CODE>` (for example `M2006`) | Loads for M2006, C2000, M2012, M3007. Content fills in after scrolling (lazy). Year 2027 is live; 2026 was not needed |
 | Find-a-course (canonical) | `https://www.monash.edu/study/courses/find-a-course/<name>-<code lower case>` (for example `nursing-m2006`) | Yes |
-| Find-a-course (from the code alone) | `https://www.monash.edu/study/courses/find-a-course/<code lower case>` | **Redirects to the canonical page**: m2006 to `nursing-m2006`, m3007 to `nursing-and-midwifery-m3007`, a2000 to `arts-a2000`, f2001 to `architectural-design-f2001`. An unknown code (`z9999`) returns a 404 |
+| Find-a-course (from the code alone) | `https://www.monash.edu/study/courses/find-a-course/<code lower case>` | **Redirects to the canonical page**: m2006 to `nursing-m2006`, m3007 to `nursing-and-midwifery-m3007`, a2000 to `arts-a2000`, f2001 to `architectural-design-f2001`. An unknown code (`z9999`) returns a 404. Also confirmed on `b2017` (to `business-and-information-technology-b2017`, a composed key whose name part is not the course title) and `c2000` (to `information-technology-c2000`). 6 of 6 valid codes redirected. Not checked: whether the redirect is a server 301 or done by the page script |
 | Handbook to find-a-course | The handbook only links to the generic `/find-a-course` list, not the course | Yes |
 | CRICOS course code on the page | On the **handbook** page ("CRICOS code:"). **Not** on the find-a-course page (provider number only) | Yes |
 
