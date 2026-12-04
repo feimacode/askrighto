@@ -295,3 +295,76 @@ Consequence: from one CRICOS code we can build both links without a sitemap, if 
 - Whether the course code to CRICOS mapping holds for postgraduate courses, and for Monash courses outside this undergraduate guide.
 - UNSW keyword search parameter, Melbourne, UTS and Sydney mode URL rules, location-based defaults, QUT stickiness.
 - robots.txt for the five previously blocked unis was not re-read in this pass.
+
+## Monash find-a-course redirect check
+
+Run 4 Dec 2026 in Claude's built-in browser. For each of the 55 guide course codes plus B2017 (Iven's example, not in the guide), one same-origin request from a monash.edu page to `https://www.monash.edu/study/courses/find-a-course/<code lowercase>`, following redirects, at least 3.2 s apart (about 4 s in practice). Script: the in-page loop is described here; the join and table are `scripts/course-probe/monash-redirect-table.mjs`. No bot check or challenge appeared, and all 56 responses were HTTP 200 after a **server-side redirect** (the browser's fetch reported `redirected: true`). Each canonical URL ends in `-<code>`. Page titles are shown trimmed; the name check compares the words in the slug with the words in the `intl_courses` name for the paired CRICOS code (read-only), ignoring bachelor, of, and, honours, advanced.
+
+**Totals: 56 codes, 56 ok, 0 fail.** 55 of the 56 are pairs in the guide; B2017 is not in the guide and was checked against the handbook page and the database separately.
+
+The slug name part is not the course title: for example M3007 is `nursing-and-midwifery-m3007` for the double degree, F2001 is `architectural-design-f2001` and B2017 is `business-and-information-technology-b2017`. So the canonical URL cannot be built from the CRICOS name, only reached through the bare code.
+
+Handbook re-check (full 7 characters, real browser, after scrolling): M2012 094997E, M3007 089708F, C2000 085120M, B2017 085441E. All match the guide and the database.
+
+| Course code | CRICOS | Canonical URL slug | Matches `-<code>` | Page title (trimmed) | DB name agrees | Result |
+|---|---|---|---|---|---|---|
+| B2017 | 085441E (from the handbook page; DB name "Bachelor of Business and Bachelor of Information Technology" agrees) | `business-and-information-technology-b2017` | yes | Bachelor of Business and Information Technology | yes (title omits the repeated "Bachelor of") | ok |
+| F2001 | 059372G | `architectural-design-f2001` | yes | Bachelor of Architectural Design / Interest-Led and Studio-B | yes | ok |
+| F6003 | 090745B | `architectural-design-and-architecture-f6003` | yes | Architectural Design and Architecture - F6003 - Study at Mon | yes | ok |
+| F2021 | 120434J | `art-history-and-curating-f2021` | yes | Art History and Curating - F2021 - Study at Monash | yes | ok |
+| F2010 | 085345E | `design-f2010` | yes | Bachelor of Design / No folio entrance requirement / Monash | yes | ok |
+| F2003 | 075112E | `fine-art-f2003` | yes | Bachelor of Fine Art | yes | ok |
+| A2000 | 075404D | `arts-a2000` | yes | Arts Bachelor Degree / Change starts at Monash | yes | ok |
+| A2008 | 096756F | `criminology-a2008` | yes | Criminology Bachelor Degree / Change starts at Monash | yes | ok |
+| A2001 | 083203B | `global-studies-a2001` | yes | Bachelor of Global Studies / Study at Monash University | yes | ok |
+| A2020 | 114243M | `international-relations-a2020` | yes | International Relations Bachelor Degree / Study at Monash | yes | ok |
+| A2002 | 093854F | `media-communication-a2002` | yes | Media Communication Bachelor Degree / Change starts at Monas | yes | ok |
+| A2003 | 017113G | `music-a2003` | yes | Music Bachelor's Degree / Change starts at Monash | yes | ok |
+| A2010 | 0100405 | `politics-philosophy-and-economics-a2010` | yes | Politics, Philosophy and Economics Bachelor Degree | yes | ok |
+| B2029 | 097256G | `accounting-b2029` | yes | Bachelor of Accounting / Study at Monash University | yes | ok |
+| B2033 | 097257F | `actuarial-science-b2033` | yes | Actuarial Science | yes | ok |
+| B6060 | 113701J | `actuarial-science-and-actuarial-studies-b6060` | yes | Actuarial Science and Actuarial Studies - B6060 - Study at M | yes | ok |
+| B2042 | 084684E | `banking-and-finance-b2042` | yes | Banking and Finance - B2042 - Study at Monash | yes | ok |
+| B2000 | 056414D | `business-b2000` | yes | Bachelor of Business - Flexible Business Degree / Monash Uni | yes | ok |
+| B2007 | 079046M | `business-administration-b2007` | yes | Bachelor of Business Administration / Study at Monash Univer | yes | ok |
+| B2001 | 013382G | `commerce-b2001` | yes | Bachelor of Commerce / Study at Monash University | yes | ok |
+| B2049 | 114241B | `digital-business-b2049` | yes | Digital Business - B2049 - Study at Monash | yes | ok |
+| B2031 | 001447E | `economics-b2031` | yes | Economics - B2031 - Study at Monash | yes | ok |
+| B2034 | 084687B | `finance-b2034` | yes | Finance | yes | ok |
+| B2036 | 084685D | `marketing-b2036` | yes | Study a Marketing Degree / Monash University | yes | ok |
+| D2003 | 115056F | `learning-design-and-technology-d2003` | yes | Learning Design and Technology - D2003 - Study at Monash | yes | ok |
+| E3001 | 001722B | `engineering-e3001` | yes | Bachelor of Engineering / Study at Monash University | yes | ok |
+| C2001 | 079336A | `computer-science-c2001` | yes | Bachelor of Computer Science Melbourne / AI, Data Science sp | yes | ok |
+| C3001 | 085350G | `computer-science-advanced-c3001` | yes | Bachelor of Computer Science Advanced (Honours)/ Monash | yes | ok |
+| C2013 | 121158E | `cybersecurity-c2013` | yes | Cybersecurity - C2013 - Study at Monash | yes | ok |
+| C2000 | 085120M | `information-technology-c2000` | yes | Bachelor of IT / Study Information Technology at Monash Univ | yes | ok |
+| C2012 | 121145K | `agentic-software-engineering-c2012` | yes | Agentic Software Engineering - C2012 - Study at Monash | yes | ok |
+| C3003 | 121161K | `agentic-software-engineering-c3003` | yes | Agentic Software Engineering - C3003 - Study at Monash | yes | ok |
+| C2005 | 120433K | `artificial-intelligence-c2005` | yes | Artificial Intelligence - C2005 - Study at Monash | yes | ok |
+| C3002 | 121160M | `artificial-intelligence-advanced-c3002` | yes | Artificial Intelligence Advanced - C3002 - Study at Monash | yes | ok |
+| L3001 | 080585G | `laws-l3001` | yes | Bachelor of Laws  with Honours - LLB Honours Degree / Monash | yes | ok |
+| M2003 | 028805K | `biomedical-science-m2003` | yes | Bachelor of Biomedical Science | yes | ok |
+| M2014 | 068365J | `health-sciences-m2014` | yes | Bachelor of Health Sciences / Honours Year Option / Monash | yes | ok |
+| M6011 | 088889D | `medical-science-and-medicine-direct-entry-m6011` | yes | Bachelor of Medical Science and Doctor of Medicine (Direct e | yes | ok |
+| M2006 | 075119J | `nursing-m2006` | yes | Bachelor of Nursing | yes | ok |
+| M3007 | 089708F | `nursing-and-midwifery-m3007` | yes | Nursing and Midwifery | yes | ok |
+| M2001 | 075117M | `nutrition-science-m2001` | yes | Nutrition Degree / Only UK AfN Accredited in AU / Monash Uni | yes | ok |
+| M3001 | 082509C | `occupational-therapy-m3001` | yes | Bachelor of Occupational Therapy (Honours) - Monash Universi | yes | ok |
+| M2011 | 094996F | `paramedicine-m2011` | yes | Bachelor of Paramedicine | yes | ok |
+| M3002 | 064804A | `physiotherapy-m3002` | yes | Bachelor of Physiotherapy (Honours) - Study at Monash | yes | ok |
+| M2018 | 108900M | `psychology-m2018` | yes | Psychology - M2018 - Study at Monash | yes | ok |
+| M2012 | 094997E | `public-health-m2012` | yes | Bachelor of Public Health | yes | ok |
+| M3006 | 080032G | `radiography-and-medical-imaging-m3006` | yes | Bachelor of Radiography and Medical Imaging (Honours) - Mona | yes | ok |
+| M3008 | 117403J | `speech-pathology-m3008` | yes | Speech Pathology - M3008 - Study at Monash | yes | ok |
+| P2001 | 058486E | `pharmaceutical-science-p2001` | yes | Bachelor of Pharmaceutical Science - Study at Monash | yes | ok |
+| P3002 | 077237J | `pharmaceutical-science-advanced-p3002` | yes | Bachelor of Pharmaceutical Science Advanced (Honours) - Mona | yes | ok |
+| P6007 | 120970G | `pharmacy-p6007` | yes | Pharmacy - P6007 - Study at Monash | yes | ok |
+| S2010 | 099359F | `applied-data-science-s2010` | yes | Bachelor of Applied Data Science - Study at Monash | yes | ok |
+| S3003 | 099360B | `applied-data-science-advanced-s3003` | yes | Bachelor of Applied Data Science Advanced (Honours) - Study  | yes | ok |
+| S3001 | 083682D | `science-advanced-global-challenges-s3001` | yes | Bachelor of Science Advanced - Global Challenges (Honours) - | yes | ok |
+| S3002 | 083681E | `science-advanced-research-s3002` | yes | Bachelor of Science Advanced - Research (Honours) - Monash | yes | ok |
+| S2000 | 017092G | `science-s2000` | yes | Bachelor of Science - Study at Monash | yes | ok |
+
+TOTAL 56 codes: 56 ok, 0 fail
+
+Limits: the check covers undergraduate international courses from the 2027 guide only. Titles such as "Study at Monash" are marketing text and change. The result is a point in time (4 Dec 2026). Unverified: whether the redirect is a permanent (301) or temporary (302) status, since the browser hides it; whether it needs the browser's cookies (a plain fetch is challenged by Cloudflare, so it cannot be used to test that).

@@ -14,6 +14,7 @@ for (const p of pairs) {
   if (norm(r.name).startsWith(norm(p.title)) || norm(p.title).startsWith(norm(r.name)) || norm(r.name) === norm(p.title)) ok++; else nameDiff.push({ ...p, db: r.name });
   if (r.provider_id !== '00008C') nameDiff.push({ ...p, db: r.name, provider: r.provider_id });
 }
+if (process.argv[3]) { const { writeFileSync } = await import('node:fs'); const out = []; for (const p of pairs) { const { rows } = await c.query('select name from askrighto.intl_courses where cricos_code=$1', [p.cricos]); out.push({ ...p, db: rows[0]?.name }); } writeFileSync(process.argv[3], JSON.stringify(out)); }
 const dupCourse = pairs.length - new Set(pairs.map((p) => p.course)).size, dupCricos = pairs.length - new Set(pairs.map((p) => p.cricos)).size;
 console.log(JSON.stringify({ pairs: pairs.length, nameMatchesDb: ok, dupCourseCodes: dupCourse, dupCricosCodes: dupCricos, notInDb: missing, badFormat: badFmt, nameDiff }, null, 1));
 await c.end();
