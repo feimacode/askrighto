@@ -13,6 +13,7 @@ import {
   type Grounded,
 } from "../core/grounded.js";
 import { withIntl } from "../intl/index.js";
+import { linkFor, pageLinkText, type PageLink } from "../courselinks/index.js";
 import {
   compileQuery,
   nearMisses,
@@ -46,6 +47,12 @@ const lower = (s: string | undefined) => (s ?? "").toLowerCase();
 export { wordMatches } from "../core/search/index.js";
 const withNotice = (t: string) => `${t}\n\n${INTL_NOTICE}`;
 
+/** A short page-link tail for one search line: only a course page or a candidate is worth a line; the full text is on the course result. */
+const linkTail = (c: IntlView) =>
+  c.pageLink && (c.pageLink.precision === "course" || c.pageLink.precision === "candidate")
+    ? ` Page link (${c.pageLink.precision === "course" ? "course page" : "possible course page, check it first"}, ${c.pageLink.audience}): ${c.pageLink.url}`
+    : "";
+
 /** Total fee over duration, only when both are published. */
 export function yearlyFee(c: IntlCourse): number | undefined {
   return c.tuitionFeeTotal !== undefined && c.durationWeeks
@@ -58,6 +65,11 @@ export interface IntlView {
   name: string;
   provider: string;
   providerWebsite?: string;
+  /**
+   * The best link Ask Righto holds for this course, with how sure it is (precision), the audience it is for (international) and how to check
+   * the page. Only a precision of "course" is the course's own page; "candidate" must be checked first; "search" and "provider" are not.
+   */
+  pageLink?: PageLink;
   level: string;
   sector: string;
   vetNationalCode?: string;
@@ -86,11 +98,19 @@ const SECTOR_LABEL: Record<string, string> = {
 function viewOf(d: IntlData, c: IntlCourse): IntlView {
   const p = d.providers.find((x) => x.id === c.providerId);
   const y = yearlyFee(c);
+  const pageLink = linkFor({
+    providerId: c.providerId,
+    cricosCode: c.cricosCode,
+    audience: "international",
+    courseName: c.name,
+    ...(p?.website ? { fallbackUrl: p.website, fallbackKind: "provider" as const } : {}),
+  });
   return {
     cricosCode: c.cricosCode,
     name: c.name,
     provider: p?.name ?? c.providerId,
     ...(p?.website ? { providerWebsite: p.website } : {}),
+    ...(pageLink ? { pageLink } : {}),
     level: c.level,
     sector: SECTOR_LABEL[c.sector ?? "unset"]!,
     ...(c.vetNationalCode ? { vetNationalCode: c.vetNationalCode } : {}),
@@ -431,7 +451,7 @@ export const searchIntlCourses = defineTool({
         ...d.notes,
         ...d.courses.map(
           (c) =>
-            `- ${c.name}, ${c.provider} (${c.level}). CRICOS ${c.cricosCode}. ${c.durationWeeks ? `${c.durationWeeks} weeks. ` : "Duration not published. "}${c.tuitionFeeTotal !== undefined ? `Total tuition fee ${aud(c.tuitionFeeTotal)} (${c.feeNote}). ` : "Tuition fee not published. "}${c.locations.length ? `Locations: ${c.locations.join(", ")}.` : "Locations not published."}`,
+            `- ${c.name}, ${c.provider} (${c.level}). CRICOS ${c.cricosCode}. ${c.durationWeeks ? `${c.durationWeeks} weeks. ` : "Duration not published. "}${c.tuitionFeeTotal !== undefined ? `Total tuition fee ${aud(c.tuitionFeeTotal)} (${c.feeNote}). ` : "Tuition fee not published. "}${c.locations.length ? `Locations: ${c.locations.join(", ")}.` : "Locations not published."}${linkTail(c)}`,
         ),
         d.nextCursor ? `More results: cursor ${d.nextCursor}.` : "",
       ]
@@ -507,6 +527,7 @@ const courseMarkdown = (v: IntlView) =>
       ? `Locations: ${v.locations.join(", ")}.`
       : "Locations: not published.",
     v.providerWebsite ? `Provider website: ${v.providerWebsite}.` : "",
+    v.pageLink ? `Page link: ${pageLinkText(v.pageLink)}` : "",
     v.domesticCourseId
       ? `Also in the domestic index as ${v.domesticCourseId}.`
       : "",
@@ -687,6 +708,7 @@ interface ChecklistData {
   name: string;
   provider: string;
   providerWebsite?: string;
+  pageLink?: PageLink;
   message: string;
   readingChecklist: readonly string[];
   browsingRules: string;
@@ -717,6 +739,7 @@ export const checkIntlEntryChecklist = defineTool({
         name: v.name,
         provider: v.provider,
         ...(v.providerWebsite ? { providerWebsite: v.providerWebsite } : {}),
+        ...(v.pageLink ? { pageLink: v.pageLink } : {}),
         message: v.providerWebsite
           ? "Ask Righto holds no English, entry-requirement, intake or scholarship facts for this course. Read them on the provider's website."
           : "Ask Righto holds no English, entry-requirement, intake or scholarship facts for this course, and CRICOS lists no website for the provider. Search for the provider's own international student page.",
@@ -732,6 +755,7 @@ export const checkIntlEntryChecklist = defineTool({
         `${d.name}, ${d.provider} (CRICOS ${d.cricosCode}).`,
         d.message,
         d.providerWebsite ? `Provider website: ${d.providerWebsite}` : "",
+        d.pageLink ? `Page link: ${pageLinkText(d.pageLink)}` : "",
         "Reading checklist:",
         ...d.readingChecklist.map((x) => `- ${x}`),
         d.browsingRules,
