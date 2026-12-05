@@ -27,9 +27,6 @@ for (const c of cands) {
   const t = ((await c.innerText().catch(() => '')) || '').replace(/\s+/g, ' ').trim();
   if (re.test(t) && t.length < 60) {
     try {
-      if (!(await c.isVisible())) {
-        const par = await c.evaluateHandle((e) => e.closest('[aria-haspopup],details,nav')).catch(() => null);
-      }
       await c.click({ timeout: 4000, force: false }); clicked = t; break;
     } catch { /* try next */ }
   }

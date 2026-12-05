@@ -23,7 +23,6 @@ for (let i = 0; i < lines.length; i++) {
     const cr = m[1];
     if (!db.has(cr)) continue;
     const before = lines[i].slice(0, m.index).trim().split(/\s+/).filter(Boolean).pop() ?? '';
-    const after = lines[i].slice(m.index + 7).trim().split(/\s+/).filter(Boolean)[0] ?? '';
     const labelled = /CRICOS/i.test(lines[i].slice(Math.max(0, m.index - 40), m.index));
     const code = codeRe.test(before) && !tokenRe.test(before) ? before : null;
     tokenRe.lastIndex = 0;

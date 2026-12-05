@@ -14,7 +14,8 @@ for (const [code, slug, title] of res) {
   const st = toks(slug.slice(0, -(code.length + 1))), dt = toks(db ?? '');
   const sub = [...st].every((w) => dt.has(w)) ; const sup = [...dt].every((w) => st.has(w));
   const agree = sub || sup; const good = shape && agree && db;
-  good ? ok++ : fail++; if (!agree) review.push(`${code}: slug "${slug}" vs DB "${db}"`);
+  if (good) ok++;
+  else fail++; if (!agree) review.push(`${code}: slug "${slug}" vs DB "${db}"`);
   console.log(`| ${code.toUpperCase()} | ${cricos} | \`${slug}\` | ${shape ? 'yes' : 'NO'} | ${title.replace(/\|/g, '/').slice(0, 60)} | ${agree ? 'yes' : 'REVIEW'} | ${good ? 'ok' : 'fail: ' + (!shape ? 'slug shape' : 'name differs')} |`);
 }
 console.log(`\nTOTAL ${res.length} codes: ${ok} ok, ${fail} fail`); if (review.length) console.log('REVIEW\n' + review.join('\n'));
