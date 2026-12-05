@@ -368,3 +368,24 @@ Handbook re-check (full 7 characters, real browser, after scrolling): M2012 0949
 TOTAL 56 codes: 56 ok, 0 fail
 
 Limits: the check covers undergraduate international courses from the 2027 guide only. Titles such as "Study at Monash" are marketing text and change. The result is a point in time (4 Dec 2026). Unverified: whether the redirect is a permanent (301) or temporary (302) status, since the browser hides it; whether it needs the browser's cookies (a plain fetch is challenged by Cloudflare, so it cannot be used to test that).
+
+## Which other unis print the CRICOS course code (real browser, 5 Dec 2026)
+
+This corrects the earlier E3 table ("CRICOS course code on page"), which looked only at visible text and at the first matches. Here the search covers the full page source of one nursing course per uni, for the CRICOS code held in `askrighto_dev`. One course per uni, so "yes" means the pattern exists, not that every course has it.
+
+| Uni | Page checked | CRICOS course code present? | Where | Own course code in the URL |
+|---|---|---|---|---|
+| Monash | handbook `/2027/courses/M2006` | Yes | Handbook details block ("CRICOS code:"); not on find-a-course | Yes (`m2006`) |
+| UNSW | `/study/undergraduate/<slug>` | Yes | Course page ("CRICOS Code 056835E") | No (slug only) |
+| UTS | `/courses/bachelor-of-nursing` | Yes | Course page ("CRICOS: 019877B") | No (slug only) |
+| RMIT | `.../bachelor-of-nursing-bp032` | Yes | Course-structure table, per campus plan | Yes (`bp032`) |
+| UQ | `/study-options/programs/bachelor-nursing-2241` | **Yes** (the earlier "no" was wrong) | Page source ("CRICOS Code 050456J" next to "Program Code 2241") | Yes (`2241`) |
+| QUT | `/courses/bachelor-of-nursing` | **Yes** (earlier "no" was wrong) | Page source, "CRICOS code" section | Not in the URL (slug) |
+| Melbourne | `/find/courses/graduate/master-of-nursing-science/` | **Yes** (earlier "no" was wrong) | Page data ("CRICOS code" 061211F) | Not in the URL (slug) |
+| Deakin | handbook `courses-search/course.php?course=H326` | **Yes** | Handbook "CRICOS code 018327G"; **not** on the marketing page `/course/bachelor-nursing` | Yes (`H326`) |
+| La Trobe | handbook `/courses/2027/HB003` | **Yes**, label found; the code `113570D` is in the page source | Handbook; the marketing page was not checked | Yes (`HB003`) |
+| Sydney | `.../bachelor-of-nursing-advanced-studies0.html` | **No** (only the provider number) on the one page checked | n/a | No (slug, with a digit suffix) |
+
+So the CRICOS to URL bridge exists in the pages of 9 of 10 unis, but not as a published table like Monash's guide. To use it we would have to read each uni's course pages (sitemaps give 350 to 500 URLs per uni) and record CRICOS code to URL pairs. That is a crawl, so it needs a decision on volume, pace and licence before anyone runs it. For Sydney the code is not on the page and name matching is the only route.
+
+Not verified: the other courses at each uni (one page each); Sydney beyond one page; La Trobe's marketing page; whether the code on the page is the one for the mode a visitor sees (domestic or international); and whether the handbook and marketing URLs can be reached from a CRICOS code without a crawl (only Monash's bare-code redirect was tested).
