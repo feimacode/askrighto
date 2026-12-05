@@ -431,3 +431,41 @@ Slug derivable from the course name: UTS, UNSW (plus level), QUT, Melbourne (plu
 - The content of every guide PDF (only titles, years and search snippets).
 - Whether the CRICOS code on a page differs by domestic or international mode.
 - Courses beyond the 3 per uni, Sydney's commerce page, Deakin bare codes, and RMIT or La Trobe behaviour for other levels.
+
+## Guide PDFs and code pairs
+
+Run 5 Dec 2026, after Iven agreed to downloads. Each guide was downloaded once with plain `curl` (self-identifying agent, 3 s apart, official university links only) to a scratch folder outside the repo, and its text extracted with `pypdf`. The parser is `scripts/course-probe/guide-pairs.mjs`; it prints counts only. **No PDF, no extracted text and no code pairs are stored in the repo.** A Cloudflare challenge was never solved or evaded: where `curl` was challenged I stopped.
+
+Test per guide: does it print **both** the university course code and the CRICOS course code for each course (like Monash's "COURSE CODE: M2006 CRICOS CODE: 075119J")? Pairs are counted when a CRICOS code that exists in `intl_courses` for that provider sits on the same line as a course-code-shaped token. Names are compared on the same line (wrapped names lower the name figure, not the pair count).
+
+| Uni | Guide file and year | Both codes? | Pairs parsed | CRICOS in `intl_courses` for that provider | Names agree | One-to-one | Live spot-check (3 pairs) |
+|---|---|---|---|---|---|---|---|
+| Monash | 2027 International Undergraduate Course Guide (supplied by Iven) | **Yes** | 55 | 55 of 55 | 55 of 55 | Yes | 4 handbook pages and 56 find-a-course redirects, all ok (see earlier sections) |
+| UNSW | 2027 International Student Guide (`2027-INT-Guide.pdf`, 17 pages): a "Program, Program code, CRICOS code" table | **Yes** | 258 | 258 of 258 | 198 of 258 (the rest wrap onto a second line) | Yes | Arts 3409 / 001916C, Engineering (Hons) 3707 / 056835E, Psychological Science 3435 / 072206A: program code and CRICOS code both on the live page, 3 of 3. A bare program code is not a URL (404), so the bridge from the guide is code to name slug |
+| UTS | 2027 International Undergraduate Course Summary Table (`utsi-listing-grid-...summary-table.pdf`, 7 pages) | **Yes, undergraduate only** | 52 (62 candidate rows; 10 CRICOS codes not in the database) | 52 of 62 rows (84%) | 26 of 52 on the same line (names are split under headings, so this figure is low) | Yes | Business C10026 / 006487A, Laws C10124 / 013614G, Nursing C10122 / 019877B: both codes on the live page, 3 of 3. A bare course code is not a URL ("course not found") |
+| UQ | International Undergraduate and Postgraduate Guide (`international-guide-undergraduate-postgraduate.pdf`, 44 pages) | **No** | 0 | 0 CRICOS codes of the provider found; no program codes | n/a | n/a | n/a. Program codes and CRICOS codes appear only on each program page |
+| RMIT | 2025 Higher education course list (`2025-he-course-list.pdf`, 155 pages) | **No** | 0 | 0 | n/a | n/a | n/a. It is a fee-band list (HECS), not a CRICOS list |
+| Sydney | 2027-entry International Guide | **No** (and not used) | 0 usable | n/a | n/a | n/a | n/a |
+| Deakin | 2025 International UG and PG Course Guides (links found) | **Unverified** | n/a | n/a | n/a | n/a | n/a. Download was challenged by Cloudflare (HTTP 403); not retried |
+| QUT | 2027 International Quick Guide (link found) | **Unverified** (best candidate: described as listing course code and CRICOS code) | n/a | n/a | n/a | n/a | n/a. Download challenged (403) |
+| Melbourne | No course guide. A 2027 International Fee Tables PDF exists and is described as listing course codes beside CRICOS codes | **Unverified** | n/a | n/a | n/a | n/a | n/a. Download challenged (403). Its handbook gives code-keyed URLs (for example `handbook.unimelb.edu.au/courses/b-envs`) with the CRICOS code, so it may already be bridgeable another way |
+| La Trobe | An "International Course list" PDF (`International-Course-list.pdf`) is described as listing CRICOS codes; a 2027 undergraduate course guide is domestic-focused | **Unverified** | n/a | n/a | n/a | n/a | n/a. Download challenged (403). The handbook URL is the course code and robots.txt allows it |
+
+**Sydney note:** I downloaded one copy of Sydney's international guide (same file under two links) before reading its robots.txt. That file, and the separate international admission guide, are both listed as disallowed in robots.txt. I read only enough to see that the degree courses carry no university course code, then **deleted both copies and excluded the guide**. The 2027-entry guide printed CRICOS codes only for English and preparation programs in what I saw.
+
+### Universities without a usable guide
+
+Of the 10 sampled universities:
+
+- **Usable guide, both codes printed:** Monash, UNSW, UTS (undergraduate only).
+- **No usable guide (checked):** UQ (the guide has no codes), RMIT (the list is fee bands), Sydney (guide disallowed by robots.txt, and no university course code on the degrees).
+- **Unknown because the file could not be downloaded** (Cloudflare challenge): Deakin (2025 UG and PG guides), QUT (2027 Quick Guide), Melbourne (2027 International Fee Tables; no course guide), La Trobe (International Course list). If Iven saves these four files by hand I can run the same test on them.
+
+Not covered: the other universities outside the 10 sampled (this sample does not say anything about them).
+
+### Not verified
+
+- The Deakin, QUT, Melbourne and La Trobe documents (only titles and search summaries seen).
+- Guide editions: UNSW's file is named 2027; UTS's table is titled 2027; UQ's file path carries 2023-05 and its edition year was not read.
+- Postgraduate coverage: UTS's table is undergraduate only; UNSW's guide covers the courses in its table.
+- The UTS and UNSW pairs show that the codes agree between the guide and the live pages for 3 courses each, not for every row.
