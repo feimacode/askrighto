@@ -6,7 +6,7 @@ Send a host's browsing assistant to the right university page for a CRICOS cours
 ## ADDED Requirements
 
 ### Requirement: Link index holds identifiers only
-The system SHALL keep, per pilot provider, a file of rows that each hold the CRICOS course code, the university's course code, the course name as printed in the provider's own published guide (for matching and slug building only), and no other course fact. Each file SHALL name its source document, edition year, read date and generation date. The system SHALL NOT store text from the guide or the guide itself.
+The system SHALL keep, per pilot provider, a file of rows that each hold the CRICOS course code, the university's course code, the course name as printed in the provider's own published guide, completed from the CRICOS name where the printed line wrapped (for matching and slug building only), and no other course fact. Each file SHALL name its source document, edition year, read date and generation date. The system SHALL NOT store text from the guide or the guide itself.
 
 #### Scenario: Row content
 - **WHEN** a link index file is loaded

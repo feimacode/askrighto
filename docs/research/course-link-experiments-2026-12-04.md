@@ -442,7 +442,7 @@ Test per guide: does it print **both** the university course code and the CRICOS
 |---|---|---|---|---|---|---|---|
 | Monash | 2027 International Undergraduate Course Guide (supplied by Iven) | **Yes** | 55 | 55 of 55 | 55 of 55 | Yes | 4 handbook pages and 56 find-a-course redirects, all ok (see earlier sections) |
 | UNSW | 2027 International Student Guide (`2027-INT-Guide.pdf`, 17 pages): a "Program, Program code, CRICOS code" table | **Yes** | 258 | 258 of 258 | 198 of 258 (the rest wrap onto a second line) | Yes | Arts 3409 / 001916C, Engineering (Hons) 3707 / 056835E, Psychological Science 3435 / 072206A: program code and CRICOS code both on the live page, 3 of 3. A bare program code is not a URL (404), so the bridge from the guide is code to name slug |
-| UTS | 2027 International Undergraduate Course Summary Table (`utsi-listing-grid-...summary-table.pdf`, 7 pages) | **Yes, undergraduate only** | 52 (62 candidate rows; 10 CRICOS codes not in the database) | 52 of 62 rows (84%) | 26 of 52 on the same line (names are split under headings, so this figure is low) | Yes | Business C10026 / 006487A, Laws C10124 / 013614G, Nursing C10122 / 019877B: both codes on the live page, 3 of 3. A bare course code is not a URL ("course not found") |
+| UTS | 2027 International Undergraduate Course Summary Table (`utsi-listing-grid-...summary-table.pdf`, 7 pages) | **Yes, undergraduate only** | 52 distinct (62 rows; 10 are repeated rows of the same course) | 52 of 52 distinct (the earlier figure of 84% counted the 10 repeats as misses) | 26 of 52 on the same line (names are split under headings, so this figure is low) | Yes | Business C10026 / 006487A, Laws C10124 / 013614G, Nursing C10122 / 019877B: both codes on the live page, 3 of 3. A bare course code is not a URL ("course not found") |
 | UQ | International Undergraduate and Postgraduate Guide (`international-guide-undergraduate-postgraduate.pdf`, 44 pages) | **No** | 0 | 0 CRICOS codes of the provider found; no program codes | n/a | n/a | n/a. Program codes and CRICOS codes appear only on each program page |
 | RMIT | 2025 Higher education course list (`2025-he-course-list.pdf`, 155 pages) | **No** | 0 | 0 | n/a | n/a | n/a. It is a fee-band list (HECS), not a CRICOS list |
 | Sydney | 2027-entry International Guide | **No** (and not used) | 0 usable | n/a | n/a | n/a | n/a |
@@ -469,3 +469,12 @@ Not covered: the other universities outside the 10 sampled (this sample does not
 - Guide editions: UNSW's file is named 2027; UTS's table is titled 2027; UQ's file path carries 2023-05 and its edition year was not read.
 - Postgraduate coverage: UTS's table is undergraduate only; UNSW's guide covers the courses in its table.
 - The UTS and UNSW pairs show that the codes agree between the guide and the live pages for 3 courses each, not for every row.
+
+
+## Pilot build check (add-course-code-bridge, 6 Dec 2026)
+
+Rebuilt the three link files with `scripts/course-links/build.mjs` from the extracted guide text (outside the repo): Monash 55 rows, UNSW 258, UTS 52 (62 parsed, 10 repeated rows), none dropped; every CRICOS code in `intl_courses` for the provider and not expired.
+
+Real tool path against `askrighto_dev` (read-only): `get_international_course` for Monash 075119J (Nursing) and 085120M (IT) returned precision `course` with `?international=true`; UNSW 001916C (Arts) and UTS 019877B (Nursing) returned precision `candidate`; Melbourne 002153M (not in the bridge) returned the provider website, precision `provider`; `get_international_entry_checklist` and the domestic `search_domestic_courses` and `get_domestic_course` for Monash Nursing returned the domestic link (no parameter, audience `domestic`).
+
+Live check of the returned links in a real browser: Monash m2006 and c2000 with `?international=true` redirected to `nursing-m2006` and `information-technology-c2000`, headings "Entry Requirements (International students)"; handbook M2006 shows CRICOS 075119J and C2000 shows 085120M; UNSW Bachelor of Arts page shows CRICOS 001916C and program 3409; UTS Bachelor of Nursing page shows CRICOS 019877B and course C10122.

@@ -27,6 +27,10 @@ The two title rows above each sheet's header are skipped. Without the other two 
 
 `ASKRIGHTO_VERTICALS=energy,courses-domestic,cricos` loads it. Leave it out of `ASKRIGHTO_PUBLIC_VERTICALS` and it is served only on `/mcp-internal/<token>`. Domestic and international rows link through the CRICOS code (`domesticCourseId`).
 
+## Page links
+
+`search_international_courses`, `get_international_course` and `get_international_entry_checklist` return a `pageLink` beside `providerWebsite`: the course page for Monash (with `?international=true`), a name-derived candidate for UNSW and UTS, and otherwise the provider's website, labelled `provider`. See `docs/course-links.md`.
+
 ## Comparing with the domestic finder
 
 See `docs/use-case-comparison/`.

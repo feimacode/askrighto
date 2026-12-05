@@ -249,7 +249,42 @@
       }
     ],
     "attribution": null,
-    "conditions": ["Never stored. Links only."],
+    "conditions": [
+      "Never stored. Links only."
+    ],
     "reviewBy": "2027-02-01"
+  },
+  {
+    "datasetId": "course-link-index",
+    "owner": "Monash University, UNSW Sydney and the University of Technology Sydney (each from its own published international course guide)",
+    "basis": "own_words_facts",
+    "status": "cleared_pending_legal_view",
+    "evidence": [
+      {
+        "url": "https://www.monash.edu/study/courses/find-a-course",
+        "readOn": "2026-12-04",
+        "note": "Monash 2027 International Undergraduate Course Guide (PDF supplied by Iven; the public download link was not recorded). It prints COURSE CODE beside CRICOS CODE for 55 courses; only those identifier pairs are read."
+      },
+      {
+        "url": "https://www.unsw.edu.au/content/dam/pdfs/future-students/2027-INT-Guide.pdf",
+        "readOn": "2026-12-05",
+        "note": "UNSW 2027 International Student Guide. Its table prints program code beside CRICOS code (258 courses); only those identifier pairs are read."
+      },
+      {
+        "url": "https://uts.edu.au/for-students/admissions-entry/how-to-apply/international-applicants/international-guides-and-brochures/contentassets/utsi-listing-grid-international-undergraduate-course-summary-table.pdf",
+        "readOn": "2026-12-05",
+        "note": "UTS 2027 International Undergraduate Course Summary Table. It prints course code beside CRICOS code (52 distinct undergraduate courses); only those identifier pairs are read."
+      }
+    ],
+    "attribution": null,
+    "conditions": [
+      "Decision of Iven, 6 Dec 2026: store the mapping from CRICOS course code to each university's own course code as an index of identifiers and URL inputs only.",
+      "Only the CRICOS course code, the university's course code and the course name (as printed, completed from the CRICOS name where the printed line wrapped) are stored. No guide text, no PDF, no fee, score, entry or prerequisite fact.",
+      "The pairs come from each university's own published guide for the edition named in the data file's header; the file records the source name, edition, read date and generation date.",
+      "Re-read on 6 Dec 2026: the extracted text of the three guides holds no copyright, reproduction or licence notice (UNSW's carries only a disclaimer that programs and fees can change); the robots.txt files of the three universities allow the pages the links point at. Re-read the guides' terms before each yearly rebuild.",
+      "Links built from the index are links only: the server never fetches or reads the university page; the user's own browsing assistant does.",
+      "The legal view on holding identifier pairs read from a university's guide is still open. If it says no, delete the file for that provider; the tools then fall back to the provider link."
+    ],
+    "reviewBy": "2027-08-01"
   }
 ]
