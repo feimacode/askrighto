@@ -67,7 +67,7 @@ describe("link rules", () => {
       const l = linkFor({ providerId: p, cricosCode: c, audience: "international", courseName: "Bachelor of Nursing" }, idx)!;
       expect(l.readWith).toBe("browser");
       expect(l.howToRead).toMatch(/browser tool/);
-      expect(l.howToRead).toMatch(/Claude in Chrome/);
+      expect(l.howToRead).toMatch(/browser extension/);
       expect(l.howToRead).toMatch(/fails|bot check/);
       expect(l.howToRead).toMatch(/domestic version/);
       expect(pageLinkText(l)).toContain("How to read it:");

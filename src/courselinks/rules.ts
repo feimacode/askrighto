@@ -61,7 +61,7 @@ const sourceLine = (f: LinkFile) => `${f.name}'s own ${f.source.edition} ${f.sou
 type Built = Omit<PageLink, "audience">;
 
 const BROWSER_FIRST =
-  "a browser tool if you have one (for example Claude in Chrome, a browser connector or a built-in browser)";
+  "a browser tool if you have one (for example a browser extension or connector, or a built-in browser)";
 
 /** How to open a link that needs a browser. A failed fetch is a reason to try the browser, never a reason to read another page. */
 function browserHow(reason: string, audience: Audience): string {
