@@ -4,7 +4,7 @@
  * a finder or search URL is "search"; a home page is "provider".
  */
 import { getLinkIndex, type LinkIndex } from "./load.js";
-import type { Audience, LinkFile, LinkRow, Method, PageLink, Precision, VerifyBy } from "./types.js";
+import type { Audience, AudienceGuard, LinkFile, LinkRow, Method, PageLink, Precision, VerifyBy } from "./types.js";
 
 /** Dates each rule was last checked on the live site (see docs/research/course-link-experiments-2026-12-04.md). */
 export const RULE_CHECKED_ON = {
@@ -58,7 +58,7 @@ function verify(row: LinkRow, shown: VerifyBy["codeShownOn"]): VerifyBy {
 
 const sourceLine = (f: LinkFile) => `${f.name}'s own ${f.source.edition} ${f.source.name}, read ${f.source.readOn}`;
 
-type Built = Omit<PageLink, "audience">;
+type Built = Omit<PageLink, "audience" | "answerRule">;
 
 const BROWSER_FIRST =
   "a browser tool if you have one (for example a browser extension or connector, or a built-in browser)";
@@ -66,6 +66,26 @@ const BROWSER_FIRST =
 /** How to open a link that needs a browser. A failed fetch is a reason to try the browser, never a reason to read another page. */
 function browserHow(reason: string, audience: Audience): string {
   return `Open this link in ${BROWSER_FIRST}, not a plain page fetch: ${reason}. If a fetch fails, shows a bot check or comes back empty, retry in the browser tool before giving up. With no browser tool, give the user the link and stop. Do not read another page instead (for example the ${audience === "international" ? "domestic" : "international"} version of the same course): if the ${audience} page cannot be read, say so.`;
+}
+
+const NEVER_QUOTE: Record<Audience, string[]> = {
+  international: ["VCE", "Victorian Certificate of Education", "ATAR", "selection rank", "VTAC", "UAC", "QTAC", "domestic fees", "the domestic students section"],
+  domestic: ["the international students section", "international fees", "English tests by country", "visa-based entry", "overseas qualifications"],
+};
+
+function audienceGuard(audience: Audience, heading?: string): AudienceGuard {
+  return {
+    audience,
+    mustShow: heading ?? `the page's ${audience} view (its student-type control or heading says ${audience})`,
+    neverQuote: NEVER_QUOTE[audience],
+  };
+}
+
+/** The one sentence that leads a link in the tool text. */
+export function audienceLead(l: Pick<PageLink, "audience" | "modeNote">): string {
+  const A = l.audience.toUpperCase();
+  const other = l.audience === "international" ? "domestic" : "international";
+  return `This answer is for ${l.audience === "international" ? "an" : "a"} ${A} applicant. Quote only the page's ${l.audience} section. If the page you opened shows the ${other} view, do not quote any entry requirement from it: say the ${l.audience} view did not load and give the link${l.modeNote ? " with the parameter or control to switch" : ""}.`;
 }
 
 const EITHER_HOW =
@@ -80,6 +100,7 @@ function monash(row: LinkRow, file: LinkFile, audience: Audience): Built {
     checkedOn: RULE_CHECKED_ON.monash,
     verifyBy: verify(row, "handbook page"),
     readWith: "browser",
+    audienceGuard: audienceGuard(audience, audience === "international" ? "Entry Requirements (International students)" : "Entry Requirements (Domestic students)"),
     howToRead: browserHow("Monash answers plain page fetches with a bot check, and the international view needs the ?international=true link", audience),
     handbookUrl: `https://handbook.monash.edu/${file.source.edition}/courses/${row.code.toUpperCase()}`,
     modeNote:
@@ -93,7 +114,7 @@ function monash(row: LinkRow, file: LinkFile, audience: Audience): Built {
 function unsw(row: LinkRow, file: LinkFile, audience: Audience): Built {
   const slug = slugFor(row.name);
   const level = /^(master|graduate|doctor)/i.test(row.name) ? "postgraduate" : "undergraduate";
-  if (!slug) return searchBuilt(row, FINDER.unsw);
+  if (!slug) return searchBuilt(row, FINDER.unsw, audience);
   return {
     url: `https://www.unsw.edu.au/study/${level}/${slug}`,
     precision: "candidate",
@@ -101,6 +122,7 @@ function unsw(row: LinkRow, file: LinkFile, audience: Audience): Built {
     checkedOn: RULE_CHECKED_ON.unsw,
     verifyBy: verify(row, "course page"),
     readWith: "browser",
+    audienceGuard: audienceGuard(audience),
     howToRead: browserHow("the domestic or international view is a control on the page, which a plain fetch cannot use", audience),
     modeNote: `A name-derived link: UNSW does not accept a bare program code, so confirm the page shows this CRICOS code and program ${row.code} before quoting it; if it does not, say so and give the finder link ${FINDER.unsw}. The page opens in its default mode and the ${audience} mode is a control on the page (kept in the browser, not a URL setting): use it and say which mode you read.`,
     source: sourceLine(file),
@@ -109,7 +131,7 @@ function unsw(row: LinkRow, file: LinkFile, audience: Audience): Built {
 
 function uts(row: LinkRow, file: LinkFile, audience: Audience): Built {
   const slug = slugFor(row.name);
-  if (!slug) return searchBuilt(row, FINDER.uts);
+  if (!slug) return searchBuilt(row, FINDER.uts, audience);
   return {
     url: `https://www.uts.edu.au/courses/${slug}`,
     precision: "candidate",
@@ -117,13 +139,14 @@ function uts(row: LinkRow, file: LinkFile, audience: Audience): Built {
     checkedOn: RULE_CHECKED_ON.uts,
     verifyBy: verify(row, "course page"),
     readWith: "browser",
+    audienceGuard: audienceGuard(audience),
     howToRead: browserHow("the domestic or international view is a control on the page, which a plain fetch cannot use", audience),
     modeNote: `A name-derived link: UTS does not accept a bare course code, and a wrong slug opens a 'Course not found' page with a normal 200 status. Confirm the page shows this CRICOS code and course ${row.code} before quoting it; otherwise say so and give the finder link ${FINDER.uts}. The page has Domestic Student and International Student buttons near the top (not a URL setting): use the ${audience} one and say which mode you read.`,
     source: sourceLine(file),
   };
 }
 
-function searchBuilt(row: LinkRow | undefined, url: string): Built {
+function searchBuilt(row: LinkRow | undefined, url: string, audience: Audience): Built {
   return {
     url,
     precision: "search",
@@ -133,6 +156,7 @@ function searchBuilt(row: LinkRow | undefined, url: string): Built {
       codeShownOn: "not shown",
     },
     readWith: "either",
+    audienceGuard: audienceGuard(audience),
     howToRead: EITHER_HOW,
   };
 }
@@ -178,7 +202,10 @@ export function linkFor(input: LinkInput, index: LinkIndex = getLinkIndex()): Pa
   const hit = input.providerId && input.cricosCode ? index.find(input.providerId, input.cricosCode) : undefined;
   if (hit) {
     const rule = RULES[hit.file.rule];
-    if (rule) return { ...rule(hit.row, hit.file, input.audience), audience: input.audience };
+    if (rule) {
+      const b = { ...rule(hit.row, hit.file, input.audience), audience: input.audience };
+      return { ...b, answerRule: audienceLead(b) };
+    }
   }
   if (!input.fallbackUrl || !/^https?:\/\//.test(input.fallbackUrl)) return undefined;
   const { precision, method } = input.fallbackKind === "provider" ? { precision: "provider" as const, method: "home" as const } : fallbackPrecision(input.fallbackUrl);
@@ -187,7 +214,9 @@ export function linkFor(input: LinkInput, index: LinkIndex = getLinkIndex()): Pa
     precision,
     audience: input.audience,
     method,
+    answerRule: audienceLead({ audience: input.audience }),
     verifyBy: { titleContains: titleWords(input.courseName), codeShownOn: "not shown" },
+    audienceGuard: audienceGuard(input.audience),
     ...(botChecked(input.fallbackUrl)
       ? {
           readWith: "browser" as const,
@@ -211,6 +240,7 @@ export function pageLinkText(l: PageLink): string {
     `${kind}: ${l.url}`,
     `Audience: ${l.audience}.`,
     `How to read it: ${l.howToRead}`,
+    `Must show: ${l.audienceGuard.mustShow}. Never quote ${l.audienceGuard.neverQuote.join(", ")} as if they applied to the ${l.audience} student, unless the ${l.audience} section itself names them (then quote it as that section says). Say which view you read and the heading or control that showed it. If only the ${l.audience === "international" ? "domestic" : "international"} view is readable, say so plainly and stop rather than summarising it.`,
     l.verifyBy.titleContains.length
       ? `Check the page title mentions ${l.verifyBy.titleContains.join(" and ")}${l.verifyBy.cricosCode && l.verifyBy.codeShownOn === "course page" ? ` and shows CRICOS ${l.verifyBy.cricosCode}` : ""} before quoting it; if it does not, say so and give the search link instead.`
       : "",

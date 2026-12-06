@@ -29,6 +29,14 @@ export interface LinkFile {
   courses: LinkRow[];
 }
 
+export interface AudienceGuard {
+  audience: Audience;
+  /** The heading or control the page must show for this audience. */
+  mustShow: string;
+  /** Sections and typical terms of the other audience's view; never quoted as if they applied, unless this audience's own section names them. */
+  neverQuote: string[];
+}
+
 export interface VerifyBy {
   /** Words the page title or heading should contain. */
   titleContains: string[];
@@ -46,6 +54,10 @@ export interface PageLink {
   checkedOn?: string;
   verifyBy: VerifyBy;
   modeNote?: string;
+  /** The one rule for answering: this audience only, and what to do when the page shows the other view. */
+  answerRule: string;
+  /** The audience gate: what the page must show before anything is quoted, and what is never quoted from the other audience's view. */
+  audienceGuard: AudienceGuard;
   /** What to read this link with: a browser tool (a plain fetch is blocked or cannot switch the mode) or either. */
   readWith: "browser" | "either";
   /** One instruction on how to open the link and what to do when it will not load. */

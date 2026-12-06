@@ -9,7 +9,7 @@ import {
 } from "../courses/notice.js";
 import { COURSE_SEEKER_URL, STATE_INFO, type AdmissionsState } from "../courses/sources.js";
 import type { Course } from "../courses/types.js";
-import { linkFor, pageLinkText, type PageLink } from "../courselinks/index.js";
+import { audienceLead, linkFor, pageLinkText, type PageLink } from "../courselinks/index.js";
 
 export const COURSE_DATASETS = ["cricos-register"] as const;
 
@@ -142,6 +142,7 @@ export function courseLine(v: CourseView): string {
 
 export function detailMarkdown(d: CourseDetail): string {
   return [
+    ...(d.pageLink ? [audienceLead(d.pageLink)] : []),
     `### ${d.name}, ${d.university}`,
     courseLine(d),
     d.message,

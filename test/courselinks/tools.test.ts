@@ -40,6 +40,9 @@ describe("pageLink on the course tools", () => {
       audience: "international",
     });
     expect(g.data.providerWebsite).toBe("https://www.testu.edu.au/international");
+    expect(g.data.pageLink.audienceGuard.audience).toBe("international");
+    const res = await call(c, "get_international_course", { cricosCode: "000001A" });
+    expect(res.text.split("\n")[0]).toMatch(/^This answer is for an INTERNATIONAL applicant\. Quote only the page's international section\./);
     const k = (await call(c, "get_international_entry_checklist", { cricosCode: "000001A" })).data as any;
     expect(k.data.pageLink.url).toContain("?international=true");
   });
@@ -71,6 +74,8 @@ describe("pageLink on the course tools", () => {
     });
     const g = (await call(c, "get_domestic_course", { courseId: course.courseId })).data as any;
     expect(g.data.pageLink.url).not.toContain("international");
+    const gt = await call(c, "get_domestic_course", { courseId: course.courseId });
+    expect(gt.text.split("\n")[0]).toMatch(/^This answer is for a DOMESTIC applicant\. Quote only the page's domestic section\./);
     expect(g.data.courseSearchUrl).toBe(course.courseSearchUrl);
   });
 
