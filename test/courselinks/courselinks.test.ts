@@ -39,14 +39,14 @@ describe("shipped link files", () => {
   const files = readLinkFiles();
   const by = Object.fromEntries(files.map((f) => [f.rule, f]));
   it("holds the three pilot providers with source, edition and read date", () => {
-    expect(Object.keys(by).sort()).toEqual(["monash", "unsw", "uts"]);
+    expect(Object.keys(by).sort()).toEqual(["monash", "unimelb", "unsw", "uts"]);
     for (const f of files) {
       expect(f.source.name && f.source.edition && f.source.readOn && f.generatedAt).toBeTruthy();
       expect(f.courses.length).toBeGreaterThan(40);
     }
   });
   it("holds identifiers and names only", () => {
-    for (const f of files) for (const r of f.courses) expect(Object.keys(r).sort()).toEqual(["code", "cricos", "name"]);
+    for (const f of files) for (const r of f.courses) expect(Object.keys(r).every((k) => ["code", "cricos", "name", "path", "via"].includes(k))).toBe(true);
   });
 });
 
@@ -138,21 +138,62 @@ describe("link rules", () => {
     expect(l.method).toBe("finder");
   });
   it("a course outside the bridge keeps the provider link with an honest label", () => {
-    const s = linkFor({ providerId: "00116K", cricosCode: "002153M", audience: "international", courseName: "Bachelor of Science", fallbackUrl: "https://study.unimelb.edu.au/find" }, idx)!;
+    const s = linkFor({ providerId: "00213J", cricosCode: "003501K", audience: "international", courseName: "Bachelor of Science", fallbackUrl: "https://www.qut.edu.au/study/browse-for-a-course" }, idx)!;
     expect(s.precision).toBe("search");
-    const h = linkFor({ providerId: "00116K", cricosCode: "002153M", audience: "international", courseName: "Bachelor of Science", fallbackUrl: "https://www.unimelb.edu.au/" }, idx)!;
+    const h = linkFor({ providerId: "00213J", cricosCode: "003501K", audience: "international", courseName: "Bachelor of Science", fallbackUrl: "https://www.qut.edu.au/" }, idx)!;
     expect(h.precision).toBe("provider");
-    expect(linkFor({ providerId: "00116K", audience: "international", courseName: "x" }, idx)).toBeUndefined();
+    expect(linkFor({ providerId: "00213J", audience: "international", courseName: "x" }, idx)).toBeUndefined();
     expect(fallbackPrecision("https://www.example.edu.au").precision).toBe("provider");
   });
-  it("only the Monash rule ever says course", () => {
+  it("only the Monash rule and page-verified Melbourne rows ever say course", () => {
     for (const f of readLinkFiles()) {
       for (const r of f.courses) {
         const l = linkFor({ providerId: f.providerId, cricosCode: r.cricos, audience: "international", courseName: r.name }, idx)!;
-        expect(l.precision === "course").toBe(f.rule === "monash");
+        const wantCourse = f.rule === "monash" || (f.rule === "unimelb" && r.via === "page");
+        expect(l.precision === "course").toBe(wantCourse);
         expect(l.url).toMatch(/^https:\/\//);
       }
     }
+  });
+  it("Melbourne: page rows are course pages, name rows are candidates, both browser-first with the structure note", () => {
+    const page = linkFor({ providerId: "00116K", cricosCode: "002167E", audience: "international", courseName: "Bachelor of Arts" }, idx)!;
+    expect(page.url).toBe("https://study.unimelb.edu.au/find/courses/undergraduate/bachelor-of-arts/");
+    expect(page.precision).toBe("course");
+    expect(page.method).toBe("sitemap-path");
+    expect(page.handbookUrl).toBe("https://handbook.unimelb.edu.au/courses/b-arts");
+    expect(page.verifyBy).toMatchObject({ courseCode: "B-ARTS", cricosCode: "002167E", codeShownOn: "course page" });
+    expect(page.readWith).toBe("browser");
+    expect(page.audienceGuard.mustShow).toMatch(/International students.*selected/);
+    expect(page.modeNote).toMatch(/Domestic students view/);
+    expect(page.modeNote).toMatch(/International VTAC code/);
+    expect(page.providerNote).toMatch(/Never assume a professional degree can be started straight from school/);
+    expect(page.providerNote).toMatch(/read 6 Dec 2026/);
+    expect(page.providerNote).toMatch(/https:\/\/study\.unimelb\.edu\.au\/find\/pathways\//);
+    expect(page.providerNote).not.toMatch(/\d+\s*(%|years|weeks)/);
+    expect(bannedIn(pageLinkText(page))).toEqual([]);
+    const dom = linkFor({ providerId: "00116K", cricosCode: "002167E", audience: "domestic", courseName: "Bachelor of Arts" }, idx)!;
+    expect(dom.audienceGuard.mustShow).toMatch(/Domestic students.*selected/);
+    expect(dom.verifyBy.cricosCode).toBeUndefined();
+    const names = readLinkFiles().find((f) => f.rule === "unimelb")!.courses.filter((r) => r.via === "name");
+    expect(names.length).toBeGreaterThan(50);
+    const n = names[0]!;
+    const nl = linkFor({ providerId: "00116K", cricosCode: n.cricos, audience: "international", courseName: n.name }, idx)!;
+    expect(nl.precision).toBe("candidate");
+    expect(nl.modeNote).toMatch(/exact name only/);
+    expect(nl.handbookUrl).toBeUndefined();
+    // a Melbourne course with no row still gets the structure note on its provider link
+    const fb = linkFor({ providerId: "00116K", cricosCode: "000000A", audience: "international", courseName: "x", fallbackUrl: "http://www.unimelb.edu.au/" }, idx)!;
+    expect(fb.precision).toBe("provider");
+    expect(fb.providerNote).toMatch(/Master of Nursing Science/);
+  });
+  it("row loader: name rows may omit the code, others may not, and a Melbourne code may repeat", () => {
+    const base = (rule: string, rows: string) => `providerId: "00116K"\nname: "T"\nrule: ${rule}\nsource: { name: "S", edition: "e", readOn: "2026-12-06" }\ngeneratedAt: "2026-12-06"\ncourses:\n${rows}\n`;
+    expect(() => parseLinkFile(base("unimelb", '  - { cricos: "123456A", name: "X", path: "graduate/x", via: name }'), "t")).not.toThrow();
+    expect(() => parseLinkFile(base("unimelb", '  - { cricos: "123456A", name: "X", path: "graduate/x", via: page }'), "t")).toThrow(/missing "code"/);
+    expect(() => parseLinkFile(base("unimelb", '  - { cricos: "123456A", name: "X", path: "bad path", via: name }'), "t")).toThrow(/level\/slug/);
+    expect(() => parseLinkFile(base("unimelb", '  - { cricos: "123456A", code: "MC-X", name: "X", via: page }\n  - { cricos: "123457B", code: "MC-X", name: "X", via: page }'), "t")).not.toThrow();
+    expect(() => parseLinkFile(base("monash", '  - { cricos: "123456A", code: "M1", name: "X" }\n  - { cricos: "123457B", code: "M1", name: "Y" }'), "t")).toThrow(/duplicate course code/);
+    expect(() => parseLinkFile(base("unimelb", '  - { cricos: "123456A", name: "X", via: maybe }'), "t")).toThrow(/via must be/);
   });
   it("slugs", () => {
     expect(slugFor("Bachelor of Engineering (Hons)#")).toBe("bachelor-of-engineering-honours");

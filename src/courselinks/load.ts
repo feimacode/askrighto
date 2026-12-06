@@ -7,7 +7,8 @@ import type { LinkFile, LinkRow } from "./types.js";
 
 const HEADER_KEYS = ["providerId", "name", "rule", "source", "generatedAt", "courses"];
 const SOURCE_KEYS = ["name", "edition", "readOn"];
-const ROW_KEYS = ["cricos", "code", "name"];
+const ROW_KEYS = ["cricos", "code", "name", "path", "via"];
+const VIA = ["guide", "page", "name"];
 const CRICOS = /^\d{6}[0-9A-Z]$/;
 
 const isObj = (v: unknown): v is Record<string, unknown> =>
@@ -45,16 +46,23 @@ export function parseLinkFile(text: string, label: string): LinkFile {
     raw.courses.forEach((r: unknown, i: number) => {
       if (!isObj(r)) return void errors.push(`row ${i + 1}: not a mapping`);
       for (const k of Object.keys(r)) if (!ROW_KEYS.includes(k)) errors.push(`row ${i + 1}: unknown field "${k}"`);
-      const row = {
+      const via = r.via === undefined ? undefined : String(r.via);
+      if (via !== undefined && !VIA.includes(via)) errors.push(`row ${i + 1}: via must be one of ${VIA.join(", ")}`);
+      const needCode = via !== "name";
+      const code = needCode ? str(r, "code", `row ${i + 1}`) : r.code === undefined ? undefined : String(r.code);
+      const row: LinkRow = {
         cricos: str(r, "cricos", `row ${i + 1}`),
-        code: str(r, "code", `row ${i + 1}`),
+        ...(code ? { code } : {}),
         name: str(r, "name", `row ${i + 1}`),
+        ...(r.path !== undefined ? { path: String(r.path) } : {}),
+        ...(via ? { via: via as LinkRow["via"] } : {}),
       };
       if (row.cricos && !CRICOS.test(row.cricos)) errors.push(`row ${i + 1}: "${row.cricos}" is not a CRICOS course code`);
+      if (row.path !== undefined && !/^[a-z-]+\/[a-z0-9-]+$/.test(row.path)) errors.push(`row ${i + 1}: path "${row.path}" is not level/slug`);
       if (seenCricos.has(row.cricos)) errors.push(`duplicate CRICOS code ${row.cricos}`);
-      if (seenCode.has(row.code)) errors.push(`duplicate course code ${row.code}`);
+      if (row.code && rule !== "unimelb" && seenCode.has(row.code)) errors.push(`duplicate course code ${row.code}`);
       seenCricos.add(row.cricos);
-      seenCode.add(row.code);
+      if (row.code) seenCode.add(row.code);
       rows.push(row);
     });
   }
