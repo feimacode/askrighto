@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { dedupe, parseMonash, parseUnsw, parseUts, toYaml, PROVIDERS } from "../../scripts/course-links/parsers.mjs";
+import { dedupe, parseMonash, parseQut, parseUnsw, parseUts, toYaml, PROVIDERS } from "../../scripts/course-links/parsers.mjs";
 import { LinkIndex, parseLinkFile, readLinkFiles } from "../../src/courselinks/load.js";
-import { fallbackPrecision, linkFor, pageLinkText, slugFor, titleWords } from "../../src/courselinks/rules.js";
+import { fallbackPrecision, linkFor, pageLinkText, qutSlug, slugFor, titleWords } from "../../src/courselinks/rules.js";
 import { bannedIn, READING_CHECKLIST } from "../../src/courses/notice.js";
 import { INTL_READING_CHECKLIST } from "../../src/intl/notice.js";
 import { readFileSync } from "node:fs";
@@ -39,7 +39,7 @@ describe("shipped link files", () => {
   const files = readLinkFiles();
   const by = Object.fromEntries(files.map((f) => [f.rule, f]));
   it("holds the three pilot providers with source, edition and read date", () => {
-    expect(Object.keys(by).sort()).toEqual(["monash", "unimelb", "unsw", "uts"]);
+    expect(Object.keys(by).sort()).toEqual(["monash", "qut", "unimelb", "unsw", "uts"].sort());
     for (const f of files) {
       expect(f.source.name && f.source.edition && f.source.readOn && f.generatedAt).toBeTruthy();
       expect(f.courses.length).toBeGreaterThan(40);
@@ -79,7 +79,7 @@ describe("link rules", () => {
     const f = linkFor({ providerId: "00116K", audience: "domestic", courseName: "x", fallbackUrl: "https://example.edu.au/courses" }, idx)!;
     expect(f.readWith).toBe("either");
     expect(f.howToRead).toMatch(/give the user the link and stop/);
-    for (const url of ["https://study.unimelb.edu.au/find", "https://www.deakin.edu.au/courses", "https://www.latrobe.edu.au/courses", "https://www.qut.edu.au/study/browse-for-a-course", "https://www.monash.edu/study/courses/find-a-course"]) {
+    for (const url of ["https://study.unimelb.edu.au/find", "https://www.deakin.edu.au/courses", "https://www.latrobe.edu.au/courses", "https://www.qut.edu.au/study", "https://www.monash.edu/study/courses/find-a-course"]) {
       const b = linkFor({ providerId: "00116K", audience: "international", courseName: "x", fallbackUrl: url }, idx)!;
       expect(b.readWith, url).toBe("browser");
       expect(b.howToRead, url).toMatch(/browser tool/);
@@ -138,18 +138,18 @@ describe("link rules", () => {
     expect(l.method).toBe("finder");
   });
   it("a course outside the bridge keeps the provider link with an honest label", () => {
-    const s = linkFor({ providerId: "00213J", cricosCode: "003501K", audience: "international", courseName: "Bachelor of Science", fallbackUrl: "https://www.qut.edu.au/study/browse-for-a-course" }, idx)!;
+    const s = linkFor({ providerId: "00113B", cricosCode: "018327G", audience: "international", courseName: "Bachelor of Science", fallbackUrl: "https://www.deakin.edu.au/courses" }, idx)!;
     expect(s.precision).toBe("search");
-    const h = linkFor({ providerId: "00213J", cricosCode: "003501K", audience: "international", courseName: "Bachelor of Science", fallbackUrl: "https://www.qut.edu.au/" }, idx)!;
+    const h = linkFor({ providerId: "00113B", cricosCode: "018327G", audience: "international", courseName: "Bachelor of Science", fallbackUrl: "https://www.deakin.edu.au/" }, idx)!;
     expect(h.precision).toBe("provider");
-    expect(linkFor({ providerId: "00213J", audience: "international", courseName: "x" }, idx)).toBeUndefined();
+    expect(linkFor({ providerId: "00113B", audience: "international", courseName: "x" }, idx)).toBeUndefined();
     expect(fallbackPrecision("https://www.example.edu.au").precision).toBe("provider");
   });
-  it("only the Monash rule and page-verified Melbourne rows ever say course", () => {
+  it("only the Monash rule and page-verified Melbourne and QUT rows ever say course", () => {
     for (const f of readLinkFiles()) {
       for (const r of f.courses) {
         const l = linkFor({ providerId: f.providerId, cricosCode: r.cricos, audience: "international", courseName: r.name }, idx)!;
-        const wantCourse = f.rule === "monash" || (f.rule === "unimelb" && r.via === "page");
+        const wantCourse = f.rule === "monash" || ((f.rule === "unimelb" || f.rule === "qut") && r.via === "page");
         expect(l.precision === "course").toBe(wantCourse);
         expect(l.url).toMatch(/^https:\/\//);
       }
@@ -194,6 +194,54 @@ describe("link rules", () => {
     expect(() => parseLinkFile(base("unimelb", '  - { cricos: "123456A", code: "MC-X", name: "X", via: page }\n  - { cricos: "123457B", code: "MC-X", name: "X", via: page }'), "t")).not.toThrow();
     expect(() => parseLinkFile(base("monash", '  - { cricos: "123456A", code: "M1", name: "X" }\n  - { cricos: "123457B", code: "M1", name: "Y" }'), "t")).toThrow(/duplicate course code/);
     expect(() => parseLinkFile(base("unimelb", '  - { cricos: "123456A", name: "X", via: maybe }'), "t")).toThrow(/via must be/);
+  });
+  it("QUT: view parameter by audience, course only for page-verified rows, browser-first, banner guard", () => {
+    const qf = (via: string) =>
+      new LinkIndex([
+        parseLinkFile(
+          `providerId: "00213J"\nname: "Q"\nrule: qut\nsource: { name: "S", edition: "2027", readOn: "2026-12-06" }\ngeneratedAt: "2026-12-06"\ncourses:\n  - { cricos: "003501K", code: "NS42", name: "Bachelor of Nursing", via: ${via} }\n  - { cricos: "114957K", code: "EN80", name: "Master of Engineering Management / Master of Engineering Technology" }\n`,
+          "t",
+        ),
+      ]);
+    const i = linkFor({ providerId: "00213J", cricosCode: "003501K", audience: "international", courseName: "x" }, qf("page"))!;
+    expect(i.url).toBe("https://www.qut.edu.au/courses/bachelor-of-nursing?international");
+    expect(i.precision).toBe("course");
+    expect(i.readWith).toBe("browser");
+    expect(i.audienceGuard.mustShow).toMatch(/You are viewing international students' course information/);
+    expect(i.verifyBy).toMatchObject({ courseCode: "NS42", cricosCode: "003501K" });
+    expect(i.modeNote).toMatch(/keep the parameter on every QUT link/);
+    const d = linkFor({ providerId: "00213J", cricosCode: "003501K", audience: "domestic", courseName: "x" }, qf("page"))!;
+    expect(d.url).toBe("https://www.qut.edu.au/courses/bachelor-of-nursing?domestic");
+    expect(d.audienceGuard.mustShow).toMatch(/Australian and New Zealand students/);
+    expect(d.verifyBy.cricosCode).toBeUndefined();
+    expect(linkFor({ providerId: "00213J", cricosCode: "003501K", audience: "international", courseName: "x" }, qf("guide"))!.precision).toBe("candidate");
+    const dbl = linkFor({ providerId: "00213J", cricosCode: "114957K", audience: "international", courseName: "x" }, qf("guide"))!;
+    expect(dbl.precision).toBe("search");
+    expect(qutSlug("Master of Nursing \u2013 Entry to Practice")).toBe("master-of-nursing-entry-to-practice");
+    expect(qutSlug("Bachelor of Laws (Honours)")).toBe("bachelor-of-laws-honours");
+    expect(qutSlug("Bachelor of Business / Bachelor of Laws")).toBeUndefined();
+    expect(bannedIn(pageLinkText(i))).toEqual([]);
+  });
+  it("QUT guide parser: table rows, entry tables and course boxes; a wrapped name is not trusted; conflicts resolve by register name", () => {
+    const t = [
+      "Bachelor of Business Yes BS05 003491G GP 3 years Feb, Jul $1 6.5 (6)",
+      "Bachelor of Business – International",
+      "with international study year, all majors Yes BS08 083019B GP 4 years Feb $1 6.5 (6)",
+      "Bachelor of Business BS05 003491G 6.5 (6) 8 60%",
+      "CRICOS 003491G",
+      "Course code BV99",
+      "Bachelor of Laws (Honours) No LW38 083020J GP 4 years",
+      "Bachelor of Laws (Honours) (Graduate Entry) No LW39 083020J GP 3 years",
+    ].join("\n");
+    const rows = parseQut(t);
+    expect(rows.find((r) => r.code === "BS08")?.name).toBe("");
+    expect(rows.find((r) => r.code === "BS05")?.name).toBe("Bachelor of Business");
+    expect(rows.map((r) => r.code).sort()).toEqual(["BS05", "BS08", "BV99", "LW38", "LW39"]);
+    const reg = new Map([["003491G", "Bachelor of Business"], ["083020J", "Bachelor of Laws (Honours)"]]);
+    const d = dedupe(rows, reg);
+    expect(d.kept.map((r) => r.code).sort()).toEqual(["BS05", "BS08", "LW38"]);
+    expect(d.dropped.map((r) => r.code).sort()).toEqual(["BV99", "LW39"]);
+    expect(dedupe(rows).kept.map((r) => r.code)).toEqual(["BS08"]);
   });
   it("slugs", () => {
     expect(slugFor("Bachelor of Engineering (Hons)#")).toBe("bachelor-of-engineering-honours");
