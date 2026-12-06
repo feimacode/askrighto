@@ -12,6 +12,7 @@ export const RULE_CHECKED_ON = {
   unsw: "2026-12-05",
   uts: "2026-12-05",
   unimelb: "2026-12-06",
+  qut: "2026-12-06",
 } as const;
 
 const FINDER = {
@@ -19,6 +20,7 @@ const FINDER = {
   unsw: "https://www.unsw.edu.au/study/find-a-degree-or-course",
   uts: "https://www.uts.edu.au/courses",
   unimelb: "https://study.unimelb.edu.au/find",
+  qut: "https://www.qut.edu.au/study",
 } as const;
 
 /** Structure notes handed to the host with a provider's courses. Each is written from the university's own pages and names them with the read date. */
@@ -154,6 +156,43 @@ function uts(row: LinkRow, file: LinkFile, audience: Audience): Built {
   };
 }
 
+/** A QUT course slug: brackets and dashes become hyphens, (Hons) becomes honours; a double degree ("/") or "&" gives none. */
+export function qutSlug(printedName: string): string | undefined {
+  const n = printedName.replace(/[‡~*#^†+]+/g, "").replace(/\((hons|honours)\)/gi, " honours ").replace(/\s+/g, " ").trim();
+  if (/[/&;:]/.test(n) || !DEGREE_START.test(n)) return undefined;
+  return n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || undefined;
+}
+
+function qut(row: LinkRow, file: LinkFile, audience: Audience): Built {
+  const slug = qutSlug(row.name);
+  if (!slug) return searchBuilt(row, FINDER.qut, audience);
+  const verified = row.via === "page";
+  return {
+    url: `https://www.qut.edu.au/courses/${slug}?${audience}`,
+    precision: verified ? "course" : "candidate",
+    method: "name-slug",
+    checkedOn: RULE_CHECKED_ON.qut,
+    verifyBy: {
+      titleContains: titleWords(row.name),
+      courseCode: row.code ?? "",
+      ...(audience === "international" ? { cricosCode: row.cricos } : {}),
+      codeShownOn: audience === "international" ? "course page" : "not shown",
+    },
+    readWith: "browser",
+    audienceGuard: audienceGuard(
+      audience,
+      audience === "international"
+        ? "the banner 'You are viewing international students' course information'"
+        : "the banner 'You are viewing Australian and New Zealand students' course information'",
+    ),
+    howToRead: browserHow("QUT answers plain page fetches with a bot check", audience),
+    modeNote: `The link ends in ?${audience}, which sets QUT's view; QUT keeps the view for later course pages in the same browser, so keep the parameter on every QUT link and say which banner you read. The international view prints the CRICOS code ${row.cricos}; the course code ${row.code ?? ""} is in the page.${verified ? "" : " The page was not opened for this course, so confirm the title and CRICOS code before quoting it."}`,
+    source: verified
+      ? `QUT's own ${file.source.edition} ${file.source.name} (course code and CRICOS code), checked against QUT's active courses list; the course page was opened and showed both codes, ${file.source.readOn}`
+      : `QUT's own ${file.source.edition} ${file.source.name} (course code and CRICOS code), checked against QUT's active courses list, ${file.source.readOn}`,
+  };
+}
+
 function unimelb(row: LinkRow, file: LinkFile, audience: Audience): Built {
   if (!row.path) return searchBuilt(row, FINDER.unimelb, audience);
   const verified = row.via === "page";
@@ -193,13 +232,14 @@ function searchBuilt(row: LinkRow | undefined, url: string, audience: Audience):
       titleContains: row ? titleWords(row.name) : [],
       codeShownOn: "not shown",
     },
-    readWith: "either",
+    ...(botChecked(url)
+      ? { readWith: "browser" as const, howToRead: browserHow("this university answers plain page fetches with a bot check", audience) }
+      : { readWith: "either" as const, howToRead: EITHER_HOW }),
     audienceGuard: audienceGuard(audience),
-    howToRead: EITHER_HOW,
   };
 }
 
-const RULES: Record<string, (row: LinkRow, file: LinkFile, audience: Audience) => Built> = { monash, unsw, uts, unimelb };
+const RULES: Record<string, (row: LinkRow, file: LinkFile, audience: Audience) => Built> = { monash, unsw, uts, unimelb, qut };
 
 export interface LinkInput {
   /** CRICOS provider code (the intl provider id, or the domestic provider's cricosProviderCode). */
