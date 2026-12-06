@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { dedupe, parseMonash, parseUnsw, parseUts, toYaml, PROVIDERS } from "../../scripts/course-links/parsers.mjs";
 import { LinkIndex, parseLinkFile, readLinkFiles } from "../../src/courselinks/load.js";
 import { fallbackPrecision, linkFor, pageLinkText, slugFor, titleWords } from "../../src/courselinks/rules.js";
-import { bannedIn } from "../../src/courses/notice.js";
+import { bannedIn, READING_CHECKLIST } from "../../src/courses/notice.js";
+import { INTL_READING_CHECKLIST } from "../../src/intl/notice.js";
+import { readFileSync } from "node:fs";
 
 const FILE = (extra = "") => `providerId: "00008C"
 name: "Test University"
@@ -81,6 +83,38 @@ describe("link rules", () => {
       const b = linkFor({ providerId: "00116K", audience: "international", courseName: "x", fallbackUrl: url }, idx)!;
       expect(b.readWith, url).toBe("browser");
       expect(b.howToRead, url).toMatch(/browser tool/);
+    }
+  });
+  it("audience gate: international and domestic links name what the page must show and what is never quoted", () => {
+    const intl = linkFor({ providerId: "00008C", cricosCode: "075119J", audience: "international", courseName: "x" }, idx)!;
+    expect(intl.audienceGuard.mustShow).toBe("Entry Requirements (International students)");
+    for (const w of ["VCE", "ATAR", "selection rank", "VTAC"]) expect(intl.audienceGuard.neverQuote).toContain(w);
+    expect(intl.answerRule).toMatch(/^This answer is for an INTERNATIONAL applicant\. Quote only the page's international section\./);
+    expect(intl.answerRule).toMatch(/shows the domestic view, do not quote any entry requirement from it: say the international view did not load/);
+    const dom = linkFor({ providerId: "00008C", cricosCode: "075119J", audience: "domestic", courseName: "x" }, idx)!;
+    expect(dom.audienceGuard.mustShow).toBe("Entry Requirements (Domestic students)");
+    expect(dom.audienceGuard.neverQuote).toContain("the international students section");
+    expect(dom.answerRule).toMatch(/^This answer is for a DOMESTIC applicant/);
+    const unsw = linkFor({ providerId: "00098G", cricosCode: "001916C", audience: "international", courseName: "x" }, idx)!;
+    expect(unsw.audienceGuard.mustShow).toMatch(/international view/);
+    const fb = linkFor({ providerId: "00116K", audience: "international", courseName: "x", fallbackUrl: "https://example.edu.au/courses" }, idx)!;
+    expect(fb.audienceGuard.audience).toBe("international");
+    const text = pageLinkText(intl);
+    expect(text).toMatch(/Never quote VCE/);
+    expect(text).toMatch(/Say which view you read and the heading or control that showed it/);
+    expect(text).toMatch(/stop rather than summarising it/);
+    expect(bannedIn(text)).toEqual([]);
+  });
+  it("the reading lists invite one audience only", () => {
+    for (const x of INTL_READING_CHECKLIST.slice(0, 2)) expect(x).toMatch(/international section only/);
+    expect(INTL_READING_CHECKLIST.join(" ")).not.toMatch(/\bATAR\b.*\bselection rank\b.*\bguaranteed\b/i);
+    for (const x of READING_CHECKLIST.slice(0, 3)) expect(x).toMatch(/domestic section only/);
+  });
+  it("the notices, instructions and both skills say never mix audiences", () => {
+    for (const f of ["src/courses/notice.ts", "src/courses/instructions.ts", "src/intl/notice.ts", "src/intl/instructions.ts", "plugin/skills/domestic-course-research/SKILL.md", "plugin/skills/intl-course-finder/SKILL.md"]) {
+      const t = readFileSync(f, "utf8");
+      expect(t, f).toMatch(/mix audiences/i);
+      expect(t, f).toMatch(/which audience view you read/);
     }
   });
   it("UNSW and UTS: candidate name slugs, never labelled course", () => {

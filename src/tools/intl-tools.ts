@@ -13,7 +13,7 @@ import {
   type Grounded,
 } from "../core/grounded.js";
 import { withIntl } from "../intl/index.js";
-import { linkFor, pageLinkText, type PageLink } from "../courselinks/index.js";
+import { audienceLead, linkFor, pageLinkText, type PageLink } from "../courselinks/index.js";
 import {
   compileQuery,
   nearMisses,
@@ -505,6 +505,7 @@ export const searchIntlCourses = defineTool({
 // ---------------------------------------------------------------- get_international_course
 const courseMarkdown = (v: IntlView) =>
   [
+    v.pageLink ? audienceLead(v.pageLink) : "",
     `${v.name}, ${v.provider}. CRICOS course code ${v.cricosCode}.${v.expired ? " This course is marked as expired in CRICOS." : ""}`,
     `Level: ${v.level}. Sector: ${v.sector}.${v.vetNationalCode ? ` VET National Code: ${v.vetNationalCode}.` : ""}${v.field ? ` Field of education: ${v.field}.` : ""}`,
     v.durationWeeks
@@ -752,6 +753,7 @@ export const checkIntlEntryChecklist = defineTool({
   render: (d) =>
     withNotice(
       [
+        d.pageLink ? audienceLead(d.pageLink) : "",
         `${d.name}, ${d.provider} (CRICOS ${d.cricosCode}).`,
         d.message,
         d.providerWebsite ? `Provider website: ${d.providerWebsite}` : "",
