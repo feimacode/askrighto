@@ -113,10 +113,28 @@ describe("link rules", () => {
         const l = linkFor({ providerId: p, cricosCode: c, audience: aud, courseName: "Bachelor of Nursing" }, idx)!;
         const text = pageLinkText(l);
         expect(bannedIn(text)).toEqual([]);
-        if (l.precision !== "course") expect(text).not.toMatch(/^course page link/);
+        if (l.precision !== "course") expect(text).not.toMatch(/course page link:/);
         expect(text).toMatch(/title/);
       }
     }
+  });
+});
+
+describe("browser-only hosts", () => {
+  const idx = new LinkIndex(readLinkFiles());
+  it("marks Monash links and tells the host to use a browser, not a fetch", () => {
+    const l = linkFor({ providerId: "00008C", cricosCode: "075119J", audience: "international", courseName: "Bachelor of Nursing" }, idx)!;
+    expect(l.readWith).toBe("browser");
+    const text = pageLinkText(l);
+    expect(text).toMatch(/READ THIS WITH A BROWSER TOOL/);
+    expect(text).toMatch(/do not try other addresses or the other mode/);
+  });
+  it("marks a fallback provider link by host and leaves other hosts alone", () => {
+    const m = linkFor({ audience: "domestic", courseName: "x", fallbackUrl: "https://www.unimelb.edu.au/" }, idx)!;
+    expect(m.readWith).toBe("browser");
+    const o = linkFor({ audience: "domestic", courseName: "x", fallbackUrl: "https://www.rmit.edu.au/" }, idx)!;
+    expect(o.readWith).toBeUndefined();
+    expect(pageLinkText(o)).toMatch(/Open this with a browser tool if you have one/);
   });
 });
 

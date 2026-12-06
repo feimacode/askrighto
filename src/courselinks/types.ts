@@ -50,4 +50,6 @@ export interface PageLink {
   handbookUrl?: string;
   /** Where the pair came from, for a bridged link. */
   source?: string;
+  /** "browser": this site's bot check stopped plain fetch and headless reads (checked 4 Dec 2026), so read it with a browser tool. */
+  readWith?: "browser";
 }

@@ -144,8 +144,29 @@ export function fallbackPrecision(url: string): { precision: Precision; method: 
   }
 }
 
+/** Hosts whose bot check stopped plain fetch and headless reads in the 4 Dec 2026 tests; a real browser loaded them. */
+const BROWSER_ONLY_HOSTS = ["monash.edu", "unimelb.edu.au", "deakin.edu.au", "latrobe.edu.au", "qut.edu.au"] as const;
+
+export function needsBrowser(url: string): boolean {
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    return BROWSER_ONLY_HOSTS.some((h) => host === h || host.endsWith(`.${h}`));
+  } catch {
+    return false;
+  }
+}
+
+function withReadWith(l: PageLink): PageLink {
+  return needsBrowser(l.url) ? { ...l, readWith: "browser" } : l;
+}
+
 /** The page link for one course, or undefined when there is nothing to link to. */
 export function linkFor(input: LinkInput, index: LinkIndex = getLinkIndex()): PageLink | undefined {
+  const l = buildLink(input, index);
+  return l ? withReadWith(l) : undefined;
+}
+
+function buildLink(input: LinkInput, index: LinkIndex): PageLink | undefined {
   const hit = input.providerId && input.cricosCode ? index.find(input.providerId, input.cricosCode) : undefined;
   if (hit) {
     const rule = RULES[hit.file.rule];
@@ -173,6 +194,9 @@ export function pageLinkText(l: PageLink): string {
           ? "search or course-list link (not the course's own page)"
           : "provider home page (not the course's own page)";
   const parts = [
+    l.readWith === "browser"
+      ? "READ THIS WITH A BROWSER TOOL (Claude in Chrome, the built-in browser, ChatGPT agent mode or computer use): this university's bot check blocks plain page fetches, so do not use a fetch or read tool on it, and do not try other addresses or the other mode to get a page to load. If you have no browser tool, give the user the link and stop."
+      : "Open this with a browser tool if you have one, otherwise a page fetch.",
     `${kind}: ${l.url}`,
     `Audience: ${l.audience}.`,
     l.verifyBy.titleContains.length
