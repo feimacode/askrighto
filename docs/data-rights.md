@@ -148,16 +148,18 @@ Licence-heavy and regulated areas (domestic course facts, VTAC and VCAA data, ho
 
 ## course-link-index
 
-- Owner: Monash University, UNSW Sydney and the University of Technology Sydney (each from its own published international course guide)
+- Owner: Monash University, UNSW Sydney and the University of Technology Sydney (each from its own published international course guide); the University of Melbourne (from its own public course pages and sitemap)
 - Basis: `own_words_facts`
 - Status: `cleared_pending_legal_view`
 - Review by: 2027-08-01
 - Evidence: https://www.monash.edu/study/courses/find-a-course (read 2026-12-04). Monash 2027 International Undergraduate Course Guide (PDF supplied by Iven; the public download link was not recorded). It prints COURSE CODE beside CRICOS CODE for 55 courses; only those identifier pairs are read.
 - Evidence: https://www.unsw.edu.au/content/dam/pdfs/future-students/2027-INT-Guide.pdf (read 2026-12-05). UNSW 2027 International Student Guide. Its table prints program code beside CRICOS code (258 courses); only those identifier pairs are read.
 - Evidence: https://uts.edu.au/for-students/admissions-entry/how-to-apply/international-applicants/international-guides-and-brochures/contentassets/utsi-listing-grid-international-undergraduate-course-summary-table.pdf (read 2026-12-05). UTS 2027 International Undergraduate Course Summary Table. It prints course code beside CRICOS code (52 distinct undergraduate courses); only those identifier pairs are read.
+- Evidence: https://study.unimelb.edu.au/sitemaps/find-a-course.xml (read 2026-12-06). University of Melbourne: no guide pairs the codes. The official sitemap lists the course pages (robots.txt allows /find/); 68 course pages were read in a real browser and printed the course code and CRICOS code together; 196 more courses are paired only by exact, unique name match to a sitemap page (page not read). Only course codes, CRICOS codes, names and page paths are kept. The structure note was written from https://study.unimelb.edu.au/study-with-us/the-melbourne-curriculum and the nurse, lawyer and doctor pages under https://study.unimelb.edu.au/find/pathways/ (read 2026-12-06).
 - Condition: Decision of Iven, 6 Dec 2026: store the mapping from CRICOS course code to each university's own course code as an index of identifiers and URL inputs only.
 - Condition: Only the CRICOS course code, the university's course code and the course name (as printed, completed from the CRICOS name where the printed line wrapped) are stored. No guide text, no PDF, no fee, score, entry or prerequisite fact.
 - Condition: The pairs come from each university's own published guide for the edition named in the data file's header; the file records the source name, edition, read date and generation date.
 - Condition: Re-read on 6 Dec 2026: the extracted text of the three guides holds no copyright, reproduction or licence notice (UNSW's carries only a disclaimer that programs and fees can change); the robots.txt files of the three universities allow the pages the links point at. Re-read the guides' terms before each yearly rebuild.
 - Condition: Links built from the index are links only: the server never fetches or reads the university page; the user's own browsing assistant does.
 - Condition: The legal view on holding identifier pairs read from a university's guide is still open. If it says no, delete the file for that provider; the tools then fall back to the provider link.
+- Condition: University of Melbourne pairs read from its own pages: a row paired by name only is labelled a candidate until its page is read; the structure note carries no figure and names the pages it comes from. Only Melbourne's robots.txt was read on 6 Dec 2026; its website terms page was not read, which is noted for the legal view.

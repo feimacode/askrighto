@@ -11,6 +11,7 @@ The course tools return a `pageLink` beside the older `courseSearchUrl` and `pro
 | Monash (`00008C`) | 2027 International Undergraduate Course Guide | 55 | `find-a-course/<code lower case>` (redirects to the canonical page; verified for 56 of 56 codes on 4 Dec 2026), international adds `?international=true`; handbook link `handbook.monash.edu/<year>/courses/<CODE>` |
 | UNSW (`00098G`) | 2027 International Student Guide | 258 | `study/{undergraduate\|postgraduate}/<name slug>`, a candidate (3 of 3 live-checked) |
 | UTS (`00099F`) | 2027 International Undergraduate Course Summary Table | 52 | `courses/<name slug>`, a candidate (3 of 3 live-checked) |
+| Melbourne (`00116K`) | no guide: its own course pages and sitemap (`study.unimelb.edu.au/sitemaps/find-a-course.xml`) | 264 (68 from a page that printed course code and CRICOS code together, 196 by exact unique name match) | `find/courses/<level>/<slug>/` (course for page rows, candidate for name rows); handbook `handbook.unimelb.edu.au/courses/<code>` for page rows |
 
 ## Precision
 
@@ -34,3 +35,16 @@ DATABASE_URL=postgres://... npm run course-links:build -- monash /path/to/monash
 ## Not covered
 
 Deakin, QUT, Melbourne and La Trobe (guides could not be downloaded), Sydney (guide disallowed by robots.txt), UQ and RMIT (guides carry no pairs), and any course not in a pilot guide. The server never fetches a university page: the user's own browsing assistant reads it, checks it against `verifyBy`, and says which mode it read.
+
+## Melbourne (no guide)
+
+Melbourne publishes no guide that pairs the codes, so `data/course-links/unimelb.yaml` is built from its own pages (change `add-unimelb-course-links`):
+
+1. In a real browser (plain fetches are answered with a bot check; robots.txt allows `/find/`), read `https://study.unimelb.edu.au/sitemaps/find-a-course.xml` and keep the course pages (`/find/courses/<level>/<slug>/`).
+2. Read a set of those pages 3 to 5 seconds apart. Each page's data holds `meta course_code` and the CRICOS code: these rows are `via: page`.
+3. Pair the remaining CRICOS courses only when the slug of the CRICOS name equals one sitemap page and one CRICOS course carries that name: `via: name` (page not read, a candidate).
+4. Run `node scripts/course-links/build-unimelb.mjs --scan scan.json --names names.json` with a database that holds the CRICOS load (read-only use).
+
+Melbourne's page opens in the Domestic students view and holds both views behind a "Showing information for" option (Domestic students / International students); the URL does not change and the choice stayed selected on the next page in the same browser. In the international view the page prints the course code, an International VTAC code and the CRICOS code. Every Melbourne `pageLink` carries a short structure note (its bachelor's-then-graduate arrangement and the nursing, law and medicine routes shown on its own pages, with the links and read date).
+
+Counts on 6 Dec 2026: 428 live Melbourne CRICOS courses in `askrighto_dev`; 264 linked (68 page-verified, 196 name-matched); 164 not covered (147 have no page in the sitemap under the same name, 17 share a name with another CRICOS course and were left out unless a page paired them).

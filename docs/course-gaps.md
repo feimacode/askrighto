@@ -41,3 +41,4 @@ and the unticked tasks of the course OpenSpec changes. Both verticals stay inter
 - Pilot: Monash, UNSW and UTS have a link index built from their own international guides (`docs/course-links.md`). Legal view on holding the identifier pairs is open (`course-link-index`, `cleared_pending_legal_view`).
 - No usable guide checked: UQ (no codes), RMIT (fee bands only), Sydney (guide disallowed by robots.txt). Not downloadable (Cloudflare 403): Deakin, QUT, Melbourne, La Trobe; if the files are saved by hand the same parser test can run on them.
 - UNSW and UTS links are name-derived candidates (3 of 3 live-checked each); only Monash is labelled a course page.
+- Melbourne is in the link index from its own pages (264 of 428 CRICOS courses; 164 keep the provider link). Next universities without a guide: see the proposal in the thread (RMIT, QUT, Deakin, La Trobe, UQ, Sydney).
