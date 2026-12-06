@@ -62,6 +62,27 @@ describe("link rules", () => {
     expect(d.url).toBe("https://www.monash.edu/study/courses/find-a-course/m2006");
     expect(d.audience).toBe("domestic");
   });
+  it("a link that needs a browser says so, says what to do when a fetch fails, and forbids the other mode's page", () => {
+    for (const [p, c] of [["00008C", "075119J"], ["00098G", "001916C"], ["00099F", "019877B"]] as const) {
+      const l = linkFor({ providerId: p, cricosCode: c, audience: "international", courseName: "Bachelor of Nursing" }, idx)!;
+      expect(l.readWith).toBe("browser");
+      expect(l.howToRead).toMatch(/browser tool/);
+      expect(l.howToRead).toMatch(/browser extension/);
+      expect(l.howToRead).toMatch(/fails|bot check/);
+      expect(l.howToRead).toMatch(/domestic version/);
+      expect(pageLinkText(l)).toContain("How to read it:");
+    }
+    const d = linkFor({ providerId: "00008C", cricosCode: "075119J", audience: "domestic", courseName: "x" }, idx)!;
+    expect(d.howToRead).toMatch(/international version/);
+    const f = linkFor({ providerId: "00116K", audience: "domestic", courseName: "x", fallbackUrl: "https://example.edu.au/courses" }, idx)!;
+    expect(f.readWith).toBe("either");
+    expect(f.howToRead).toMatch(/give the user the link and stop/);
+    for (const url of ["https://study.unimelb.edu.au/find", "https://www.deakin.edu.au/courses", "https://www.latrobe.edu.au/courses", "https://www.qut.edu.au/study/browse-for-a-course", "https://www.monash.edu/study/courses/find-a-course"]) {
+      const b = linkFor({ providerId: "00116K", audience: "international", courseName: "x", fallbackUrl: url }, idx)!;
+      expect(b.readWith, url).toBe("browser");
+      expect(b.howToRead, url).toMatch(/browser tool/);
+    }
+  });
   it("UNSW and UTS: candidate name slugs, never labelled course", () => {
     const u = linkFor({ providerId: "00098G", cricosCode: "001916C", audience: "international", courseName: "Bachelor of Arts" }, idx)!;
     expect(u.url).toBe("https://www.unsw.edu.au/study/undergraduate/bachelor-of-arts");
