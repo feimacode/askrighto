@@ -2,13 +2,18 @@
 
 export type Audience = "international" | "domestic";
 export type Precision = "course" | "candidate" | "search" | "provider";
-export type Method = "code-redirect" | "name-slug" | "finder" | "home";
+export type Method = "code-redirect" | "name-slug" | "sitemap-path" | "finder" | "home";
 
 /** A row of a link index file: identifiers only, plus the printed name (used for matching and slug building). */
 export interface LinkRow {
   cricos: string;
-  code: string;
+  /** The university's own course code. Absent only for a row paired by exact name (via "name"). */
+  code?: string;
   name: string;
+  /** Melbourne: the page path under /find/courses/ (level and slug), taken from the university's own sitemap. */
+  path?: string;
+  /** How the pair was made: "guide" (default, from the university's published guide), "page" (the course page printed both codes) or "name" (exact, unique name match; the page was not read). */
+  via?: "guide" | "page" | "name";
 }
 
 /** One provider's link index file (data/course-links/<provider>.yaml). */
@@ -42,6 +47,8 @@ export interface VerifyBy {
   titleContains: string[];
   /** CRICOS course code to look for, when the university prints it. */
   cricosCode?: string;
+  /** The university's own course code, when the page prints it. */
+  courseCode?: string;
   codeShownOn: "course page" | "handbook page" | "not shown";
 }
 
@@ -62,7 +69,9 @@ export interface PageLink {
   readWith: "browser" | "either";
   /** One instruction on how to open the link and what to do when it will not load. */
   howToRead: string;
-  /** Monash only: the handbook page, which prints the CRICOS code. */
+  /** A short structure note about the provider (for example how Melbourne's degrees are arranged), with the pages it comes from. */
+  providerNote?: string;
+  /** Monash and Melbourne: the handbook page, which prints the CRICOS code. */
   handbookUrl?: string;
   /** Where the pair came from, for a bridged link. */
   source?: string;

@@ -36,6 +36,13 @@ export function parseUts(text) {
 }
 
 export const PROVIDERS = {
+  unimelb: {
+    providerId: "00116K",
+    name: "The University of Melbourne",
+    rule: "unimelb",
+    source: { name: "Find a course pages and sitemap (study.unimelb.edu.au)", edition: "as at 6 Dec 2026", readOn: "2026-12-06" },
+    parse: () => [],
+  },
   monash: {
     providerId: "00008C",
     name: "Monash University",
@@ -102,7 +109,10 @@ export function toYaml(p, rows, generatedAt) {
     `  readOn: ${q(p.source.readOn)}`,
     `generatedAt: ${q(generatedAt)}`,
     `courses:`,
-    ...rows.map((r) => `  - { cricos: ${q(r.cricos)}, code: ${q(r.code)}, name: ${q(r.name)} }`),
+    ...rows.map(
+      (r) =>
+        `  - { cricos: ${q(r.cricos)}, ${r.code ? `code: ${q(r.code)}, ` : ""}name: ${q(r.name)}${r.path ? `, path: ${q(r.path)}` : ""}${r.via ? `, via: ${r.via}` : ""} }`,
+    ),
     "",
   ].join("\n");
 }
