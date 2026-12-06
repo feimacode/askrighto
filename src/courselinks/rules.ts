@@ -60,6 +60,17 @@ const sourceLine = (f: LinkFile) => `${f.name}'s own ${f.source.edition} ${f.sou
 
 type Built = Omit<PageLink, "audience">;
 
+const BROWSER_FIRST =
+  "a browser tool if you have one (for example Claude in Chrome, a browser connector or a built-in browser)";
+
+/** How to open a link that needs a browser. A failed fetch is a reason to try the browser, never a reason to read another page. */
+function browserHow(reason: string, audience: Audience): string {
+  return `Open this link in ${BROWSER_FIRST}, not a plain page fetch: ${reason}. If a fetch fails, shows a bot check or comes back empty, retry in the browser tool before giving up. With no browser tool, give the user the link and stop. Do not read another page instead (for example the ${audience === "international" ? "domestic" : "international"} version of the same course): if the ${audience} page cannot be read, say so.`;
+}
+
+const EITHER_HOW =
+  "Open this link in a browser tool if you have one, otherwise with one page fetch. If it fails, shows a bot check or comes back empty, give the user the link and stop; never solve or get past a check.";
+
 function monash(row: LinkRow, file: LinkFile, audience: Audience): Built {
   const base = `${FINDER.monash}/${row.code.toLowerCase()}`;
   return {
@@ -68,6 +79,8 @@ function monash(row: LinkRow, file: LinkFile, audience: Audience): Built {
     method: "code-redirect",
     checkedOn: RULE_CHECKED_ON.monash,
     verifyBy: verify(row, "handbook page"),
+    readWith: "browser",
+    howToRead: browserHow("Monash answers plain page fetches with a bot check, and the international view needs the ?international=true link", audience),
     handbookUrl: `https://handbook.monash.edu/${file.source.edition}/courses/${row.code.toUpperCase()}`,
     modeNote:
       audience === "international"
@@ -87,6 +100,8 @@ function unsw(row: LinkRow, file: LinkFile, audience: Audience): Built {
     method: "name-slug",
     checkedOn: RULE_CHECKED_ON.unsw,
     verifyBy: verify(row, "course page"),
+    readWith: "browser",
+    howToRead: browserHow("the domestic or international view is a control on the page, which a plain fetch cannot use", audience),
     modeNote: `A name-derived link: UNSW does not accept a bare program code, so confirm the page shows this CRICOS code and program ${row.code} before quoting it; if it does not, say so and give the finder link ${FINDER.unsw}. The page opens in its default mode and the ${audience} mode is a control on the page (kept in the browser, not a URL setting): use it and say which mode you read.`,
     source: sourceLine(file),
   };
@@ -101,6 +116,8 @@ function uts(row: LinkRow, file: LinkFile, audience: Audience): Built {
     method: "name-slug",
     checkedOn: RULE_CHECKED_ON.uts,
     verifyBy: verify(row, "course page"),
+    readWith: "browser",
+    howToRead: browserHow("the domestic or international view is a control on the page, which a plain fetch cannot use", audience),
     modeNote: `A name-derived link: UTS does not accept a bare course code, and a wrong slug opens a 'Course not found' page with a normal 200 status. Confirm the page shows this CRICOS code and course ${row.code} before quoting it; otherwise say so and give the finder link ${FINDER.uts}. The page has Domestic Student and International Student buttons near the top (not a URL setting): use the ${audience} one and say which mode you read.`,
     source: sourceLine(file),
   };
@@ -115,6 +132,8 @@ function searchBuilt(row: LinkRow | undefined, url: string): Built {
       titleContains: row ? titleWords(row.name) : [],
       codeShownOn: "not shown",
     },
+    readWith: "either",
+    howToRead: EITHER_HOW,
   };
 }
 
@@ -159,6 +178,8 @@ export function linkFor(input: LinkInput, index: LinkIndex = getLinkIndex()): Pa
     audience: input.audience,
     method,
     verifyBy: { titleContains: titleWords(input.courseName), codeShownOn: "not shown" },
+    readWith: "either",
+    howToRead: EITHER_HOW,
   };
 }
 
@@ -175,6 +196,7 @@ export function pageLinkText(l: PageLink): string {
   const parts = [
     `${kind}: ${l.url}`,
     `Audience: ${l.audience}.`,
+    `How to read it: ${l.howToRead}`,
     l.verifyBy.titleContains.length
       ? `Check the page title mentions ${l.verifyBy.titleContains.join(" and ")}${l.verifyBy.cricosCode && l.verifyBy.codeShownOn === "course page" ? ` and shows CRICOS ${l.verifyBy.cricosCode}` : ""} before quoting it; if it does not, say so and give the search link instead.`
       : "",

@@ -46,6 +46,10 @@ export interface PageLink {
   checkedOn?: string;
   verifyBy: VerifyBy;
   modeNote?: string;
+  /** What to read this link with: a browser tool (a plain fetch is blocked or cannot switch the mode) or either. */
+  readWith: "browser" | "either";
+  /** One instruction on how to open the link and what to do when it will not load. */
+  howToRead: string;
   /** Monash only: the handbook page, which prints the CRICOS code. */
   handbookUrl?: string;
   /** Where the pair came from, for a bridged link. */

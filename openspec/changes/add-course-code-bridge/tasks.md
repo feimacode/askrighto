@@ -40,3 +40,11 @@
 - [x] 7.2 Run the real tool path locally against `askrighto_dev` (read-only) for 2 Monash, 1 UNSW and 1 UTS course and record the returned `pageLink`; verify the output matches the rules
 - [x] 7.3 Open the two Monash links in a real browser and confirm the final page title and, on the handbook link, the CRICOS code; re-run the 56-code redirect check and the 3 + 3 UNSW and UTS page checks; record dates and results in the research report
 - [ ] 7.4 Run the international and domestic prompt sets once (needs a host model; not run in this session) and confirm every course link in the answers comes from a `pageLink` and that an unverifiable page leads to the search link
+
+## 8. Follow-up from the first dev test (6 Dec 2026)
+
+Iven tested the askrighto-next plugin on the dev host: the agent tried plain page fetches of the Monash links, which Cloudflare answers with a bot check, did not move to a browser tool, and then quoted the domestic page for an international question.
+
+- [x] 8.1 Add `readWith` and `howToRead` to `pageLink` (browser for Monash, UNSW and UTS; either for finder and provider links) and print "How to read it" first in the link text; verify the unit tests
+- [x] 8.2 Replace the "browser connector if the host has one, otherwise a page fetch" wording in the notices, server instructions and the two skills with browser tool first, retry in the browser when a fetch fails, give the link and stop with no browser, never read the other mode's page; verify the instruction and plugin tests
+- [ ] 8.3 After the dev host rebuilds, re-run the same Monash question on askrighto-next and confirm the agent moves to a browser tool; record the outcome

@@ -98,3 +98,14 @@ The system SHALL record the link index in the rights register with its source do
 #### Scenario: Register agrees
 - **WHEN** the rights test runs
 - **THEN** `docs/data-rights.md` and `src/core/rights.json` agree on the `course-link-index` entry
+
+### Requirement: Browser first, retry in the browser, never the other mode
+Each `pageLink` SHALL say what to read it with (`readWith`) and how (`howToRead`). A link whose provider blocks plain fetches or whose mode is a page control SHALL say `browser`, and SHALL tell the agent to open it in a browser tool if it has one, to retry in the browser tool when a fetch fails, shows a bot check or comes back empty, and to give the user the link and stop when it has no browser tool. The text SHALL forbid reading the other mode's page instead and SHALL tell the agent to say so when the page for the requested mode cannot be read.
+
+#### Scenario: Plain fetch fails on Monash
+- **WHEN** a page fetch of a Monash link fails
+- **THEN** the agent is told to retry in a browser tool, and not to substitute the domestic page for the international one
+
+#### Scenario: No browser tool
+- **WHEN** the host has no browser tool and the fetch fails
+- **THEN** the agent gives the user the link, says the page could not be read, and quotes nothing
