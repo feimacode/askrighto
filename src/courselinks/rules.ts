@@ -152,6 +152,16 @@ export interface LinkInput {
   fallbackKind?: "provider";
 }
 
+/** Hosts that answered plain fetches and headless reads with a bot check in the 4 Dec 2026 tests: read them with a browser tool. */
+const BOT_CHECKED = /(^|\.)(monash\.edu|unimelb\.edu\.au|deakin\.edu\.au|latrobe\.edu\.au|qut\.edu\.au)$/;
+function botChecked(url: string): boolean {
+  try {
+    return BOT_CHECKED.test(new URL(url).hostname);
+  } catch {
+    return false;
+  }
+}
+
 /** Classify a fallback link: a path beyond the site root is a finder or search page, a bare host is the provider's home page. */
 export function fallbackPrecision(url: string): { precision: Precision; method: Method } {
   try {
@@ -178,8 +188,12 @@ export function linkFor(input: LinkInput, index: LinkIndex = getLinkIndex()): Pa
     audience: input.audience,
     method,
     verifyBy: { titleContains: titleWords(input.courseName), codeShownOn: "not shown" },
-    readWith: "either",
-    howToRead: EITHER_HOW,
+    ...(botChecked(input.fallbackUrl)
+      ? {
+          readWith: "browser" as const,
+          howToRead: browserHow("this university answers plain page fetches with a bot check", input.audience),
+        }
+      : { readWith: "either" as const, howToRead: EITHER_HOW }),
   };
 }
 

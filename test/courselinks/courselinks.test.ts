@@ -77,6 +77,11 @@ describe("link rules", () => {
     const f = linkFor({ providerId: "00116K", audience: "domestic", courseName: "x", fallbackUrl: "https://example.edu.au/courses" }, idx)!;
     expect(f.readWith).toBe("either");
     expect(f.howToRead).toMatch(/give the user the link and stop/);
+    for (const url of ["https://study.unimelb.edu.au/find", "https://www.deakin.edu.au/courses", "https://www.latrobe.edu.au/courses", "https://www.qut.edu.au/study/browse-for-a-course", "https://www.monash.edu/study/courses/find-a-course"]) {
+      const b = linkFor({ providerId: "00116K", audience: "international", courseName: "x", fallbackUrl: url }, idx)!;
+      expect(b.readWith, url).toBe("browser");
+      expect(b.howToRead, url).toMatch(/browser tool/);
+    }
   });
   it("UNSW and UTS: candidate name slugs, never labelled course", () => {
     const u = linkFor({ providerId: "00098G", cricosCode: "001916C", audience: "international", courseName: "Bachelor of Arts" }, idx)!;
