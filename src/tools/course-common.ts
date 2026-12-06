@@ -9,6 +9,7 @@ import {
 } from "../courses/notice.js";
 import { COURSE_SEEKER_URL, STATE_INFO, type AdmissionsState } from "../courses/sources.js";
 import type { Course } from "../courses/types.js";
+import { linkFor, pageLinkText, type PageLink } from "../courselinks/index.js";
 
 export const COURSE_DATASETS = ["cricos-register"] as const;
 
@@ -22,6 +23,11 @@ export interface CourseView {
   cricosCode: string;
   /** The university's own course search or course list: where the agent reads the course page. */
   courseSearchUrl?: string;
+  /**
+   * The best link Ask Righto holds for this course, with how sure it is (precision), the audience it is for (domestic) and how to check the page.
+   * Only a precision of "course" is the course's own page; "candidate" must be checked first; "search" and "provider" are not the course page.
+   */
+  pageLink?: PageLink;
   /** Search results only: which query words matched and how (exact, prefix, synonym, typo, keyword). */
   matchedOn?: string[];
 }
@@ -45,6 +51,13 @@ export const NO_FACTS_MESSAGE =
 export function viewOf(cat: Catalogue, c: Course): CourseView {
   const prov = providerOf(cat, c);
   const link = prov?.searchUrl ?? prov?.coursesUrl;
+  const pageLink = linkFor({
+    ...(prov?.cricosProviderCode ? { providerId: prov.cricosProviderCode } : {}),
+    ...(c.cricosCode ? { cricosCode: c.cricosCode } : {}),
+    audience: "domestic",
+    courseName: c.name,
+    ...(link ? { fallbackUrl: link } : {}),
+  });
   return {
     courseId: c.id,
     name: c.name,
@@ -54,6 +67,7 @@ export function viewOf(cat: Catalogue, c: Course): CourseView {
     ...(c.durationYears !== undefined ? { durationYears: c.durationYears } : {}),
     cricosCode: c.cricosCode,
     ...(link ? { courseSearchUrl: link } : {}),
+    ...(pageLink ? { pageLink } : {}),
   };
 }
 
@@ -123,7 +137,7 @@ export function courseLine(v: CourseView): string {
     v.durationYears ? `${v.durationYears} years full-time` : "",
     `CRICOS ${v.cricosCode}`,
   ].filter(Boolean);
-  return `${v.name}, ${v.university} (${meta.join(". ")}). id: ${v.courseId}.${v.courseSearchUrl ? ` Read the course on: ${v.courseSearchUrl}` : ""}`;
+  return `${v.name}, ${v.university} (${meta.join(". ")}). id: ${v.courseId}.${v.pageLink && (v.pageLink.precision === "course" || v.pageLink.precision === "candidate") ? ` Page link (${v.pageLink.precision === "course" ? "course page" : "possible course page, check it first"}, ${v.pageLink.audience}): ${v.pageLink.url}` : v.courseSearchUrl ? ` Read the course on: ${v.courseSearchUrl}` : ""}`;
 }
 
 export function detailMarkdown(d: CourseDetail): string {
@@ -131,6 +145,7 @@ export function detailMarkdown(d: CourseDetail): string {
     `### ${d.name}, ${d.university}`,
     courseLine(d),
     d.message,
+    ...(d.pageLink ? [`Page link: ${pageLinkText(d.pageLink)}`] : []),
     "Read on the university's page: " +
       d.readingChecklist.map((x, i) => `${i + 1}) ${x}`).join("; ") +
       ".",

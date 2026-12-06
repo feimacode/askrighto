@@ -1,0 +1,187 @@
+/**
+ * Link rules: turn a row of the link index into a pageLink. Builds links only; nothing here reads a university page.
+ * Precision: "course" only for a rule verified against the live site for that provider; a name-derived URL is "candidate";
+ * a finder or search URL is "search"; a home page is "provider".
+ */
+import { getLinkIndex, type LinkIndex } from "./load.js";
+import type { Audience, LinkFile, LinkRow, Method, PageLink, Precision, VerifyBy } from "./types.js";
+
+/** Dates each rule was last checked on the live site (see docs/research/course-link-experiments-2026-12-04.md). */
+export const RULE_CHECKED_ON = {
+  monash: "2026-12-04",
+  unsw: "2026-12-05",
+  uts: "2026-12-05",
+} as const;
+
+const FINDER = {
+  monash: "https://www.monash.edu/study/courses/find-a-course",
+  unsw: "https://www.unsw.edu.au/study/find-a-degree-or-course",
+  uts: "https://www.uts.edu.au/courses",
+} as const;
+
+const DEGREE_START = /^(bachelor|master|graduate|associate|diploma|doctor)\b/i;
+const LEVEL_WORDS = new Set(["bachelor", "master", "graduate", "associate", "diploma", "doctor", "of", "and", "in", "the", "for", "honours", "hons", "advanced"]);
+
+/** Words of a course name that a page title should contain (a few distinctive ones). */
+export function titleWords(name: string): string[] {
+  const words = name
+    .replace(/[*#^~]+/g, "")
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length > 2 && !LEVEL_WORDS.has(w));
+  return [...new Set(words)].slice(0, 3);
+}
+
+/**
+ * A URL slug from the printed name, or undefined when the name cannot give one safely: a double degree ("/", "&"),
+ * a bracketed part other than (Hons) or (Honours), or a fragment that is not a full degree name.
+ */
+export function slugFor(printedName: string): string | undefined {
+  let n = printedName.replace(/[*#^~]+/g, "").replace(/\s+/g, " ").trim();
+  n = n.replace(/\((hons|honours)\)/gi, " honours ");
+  if (/[()/&,;:]/.test(n)) return undefined;
+  if (!DEGREE_START.test(n)) return undefined;
+  const slug = n
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return slug || undefined;
+}
+
+function verify(row: LinkRow, shown: VerifyBy["codeShownOn"]): VerifyBy {
+  return {
+    titleContains: titleWords(row.name),
+    ...(shown === "not shown" ? {} : { cricosCode: row.cricos }),
+    codeShownOn: shown,
+  };
+}
+
+const sourceLine = (f: LinkFile) => `${f.name}'s own ${f.source.edition} ${f.source.name}, read ${f.source.readOn}`;
+
+type Built = Omit<PageLink, "audience">;
+
+function monash(row: LinkRow, file: LinkFile, audience: Audience): Built {
+  const base = `${FINDER.monash}/${row.code.toLowerCase()}`;
+  return {
+    url: audience === "international" ? `${base}?international=true` : base,
+    precision: "course",
+    method: "code-redirect",
+    checkedOn: RULE_CHECKED_ON.monash,
+    verifyBy: verify(row, "handbook page"),
+    handbookUrl: `https://handbook.monash.edu/${file.source.edition}/courses/${row.code.toUpperCase()}`,
+    modeNote:
+      audience === "international"
+        ? "Monash redirects this link to the course's own page. The page must read 'Entry Requirements (International students)'. Monash does not remember the mode from one page to the next, so keep ?international=true on every Monash course link. The CRICOS code is printed on the handbook page, not on this page."
+        : "Monash redirects this link to the course's own page, which opens in domestic mode (the default seen; whether it depends on the visitor's location is unverified). The page must read 'Entry Requirements (Domestic students)'. The CRICOS code is printed on the handbook page, not on this page.",
+    source: sourceLine(file),
+  };
+}
+
+function unsw(row: LinkRow, file: LinkFile, audience: Audience): Built {
+  const slug = slugFor(row.name);
+  const level = /^(master|graduate|doctor)/i.test(row.name) ? "postgraduate" : "undergraduate";
+  if (!slug) return searchBuilt(row, FINDER.unsw);
+  return {
+    url: `https://www.unsw.edu.au/study/${level}/${slug}`,
+    precision: "candidate",
+    method: "name-slug",
+    checkedOn: RULE_CHECKED_ON.unsw,
+    verifyBy: verify(row, "course page"),
+    modeNote: `A name-derived link: UNSW does not accept a bare program code, so confirm the page shows this CRICOS code and program ${row.code} before quoting it; if it does not, say so and give the finder link ${FINDER.unsw}. The page opens in its default mode and the ${audience} mode is a control on the page (kept in the browser, not a URL setting): use it and say which mode you read.`,
+    source: sourceLine(file),
+  };
+}
+
+function uts(row: LinkRow, file: LinkFile, audience: Audience): Built {
+  const slug = slugFor(row.name);
+  if (!slug) return searchBuilt(row, FINDER.uts);
+  return {
+    url: `https://www.uts.edu.au/courses/${slug}`,
+    precision: "candidate",
+    method: "name-slug",
+    checkedOn: RULE_CHECKED_ON.uts,
+    verifyBy: verify(row, "course page"),
+    modeNote: `A name-derived link: UTS does not accept a bare course code, and a wrong slug opens a 'Course not found' page with a normal 200 status. Confirm the page shows this CRICOS code and course ${row.code} before quoting it; otherwise say so and give the finder link ${FINDER.uts}. The page has Domestic Student and International Student buttons near the top (not a URL setting): use the ${audience} one and say which mode you read.`,
+    source: sourceLine(file),
+  };
+}
+
+function searchBuilt(row: LinkRow | undefined, url: string): Built {
+  return {
+    url,
+    precision: "search",
+    method: "finder",
+    verifyBy: {
+      titleContains: row ? titleWords(row.name) : [],
+      codeShownOn: "not shown",
+    },
+  };
+}
+
+const RULES: Record<string, (row: LinkRow, file: LinkFile, audience: Audience) => Built> = { monash, unsw, uts };
+
+export interface LinkInput {
+  /** CRICOS provider code (the intl provider id, or the domestic provider's cricosProviderCode). */
+  providerId?: string;
+  cricosCode?: string;
+  audience: Audience;
+  /** Course name, used for verify words when the course is not in the index. */
+  courseName: string;
+  /** The provider's own search or course-list link, or its website, used when the course is not in the index. */
+  fallbackUrl?: string;
+  /** Force the label of the fallback link: a provider website is "provider" even when it has a path. Default: judged from the URL. */
+  fallbackKind?: "provider";
+}
+
+/** Classify a fallback link: a path beyond the site root is a finder or search page, a bare host is the provider's home page. */
+export function fallbackPrecision(url: string): { precision: Precision; method: Method } {
+  try {
+    const p = new URL(url);
+    const path = p.pathname.replace(/\/+$/, "");
+    return path || p.search ? { precision: "search", method: "finder" } : { precision: "provider", method: "home" };
+  } catch {
+    return { precision: "provider", method: "home" };
+  }
+}
+
+/** The page link for one course, or undefined when there is nothing to link to. */
+export function linkFor(input: LinkInput, index: LinkIndex = getLinkIndex()): PageLink | undefined {
+  const hit = input.providerId && input.cricosCode ? index.find(input.providerId, input.cricosCode) : undefined;
+  if (hit) {
+    const rule = RULES[hit.file.rule];
+    if (rule) return { ...rule(hit.row, hit.file, input.audience), audience: input.audience };
+  }
+  if (!input.fallbackUrl || !/^https?:\/\//.test(input.fallbackUrl)) return undefined;
+  const { precision, method } = input.fallbackKind === "provider" ? { precision: "provider" as const, method: "home" as const } : fallbackPrecision(input.fallbackUrl);
+  return {
+    url: input.fallbackUrl,
+    precision,
+    audience: input.audience,
+    method,
+    verifyBy: { titleContains: titleWords(input.courseName), codeShownOn: "not shown" },
+  };
+}
+
+/** One short line for tool text. Never calls a search, candidate or provider link a course page. */
+export function pageLinkText(l: PageLink): string {
+  const kind =
+    l.precision === "course"
+      ? "course page link"
+      : l.precision === "candidate"
+        ? "possible course page (a name-derived link: confirm the page before quoting it)"
+        : l.precision === "search"
+          ? "search or course-list link (not the course's own page)"
+          : "provider home page (not the course's own page)";
+  const parts = [
+    `${kind}: ${l.url}`,
+    `Audience: ${l.audience}.`,
+    l.verifyBy.titleContains.length
+      ? `Check the page title mentions ${l.verifyBy.titleContains.join(" and ")}${l.verifyBy.cricosCode && l.verifyBy.codeShownOn === "course page" ? ` and shows CRICOS ${l.verifyBy.cricosCode}` : ""} before quoting it; if it does not, say so and give the search link instead.`
+      : "",
+    l.handbookUrl ? `Handbook page (prints the CRICOS code ${l.verifyBy.cricosCode ?? ""}): ${l.handbookUrl}.` : "",
+    l.modeNote ?? "",
+    l.checkedOn ? `Rule last checked on the live site ${l.checkedOn}.` : "",
+    l.source ? `Pair from ${l.source}.` : "",
+  ];
+  return parts.filter(Boolean).join(" ");
+}

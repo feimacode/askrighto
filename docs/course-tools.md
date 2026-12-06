@@ -10,6 +10,10 @@ Three read-only tools, served on the internal route only until promotion. They a
 
 Removed on 27 Nov 2026: `compare_domestic_courses`, `check_domestic_course_prerequisites`, `get_subject_scaling`, `estimate_vce_aggregate`, `get_vce_key_dates`, `list_early_entry_schemes`.
 
+## Page links
+
+Each course in `search_domestic_courses` and `get_domestic_course` carries a `pageLink` (url, precision, audience, method, checkedOn, verifyBy) beside `courseSearchUrl`. For Monash, UNSW and UTS courses in the link index it points at the course page or a name-derived candidate; otherwise it is the university's search link or website. The agent checks the page against `verifyBy` before quoting and says which mode it read. See `docs/course-links.md`.
+
 ## Example prompts
 
 - "Which nursing degrees are in the index?" (`search_domestic_courses`)

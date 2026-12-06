@@ -145,3 +145,19 @@ Licence-heavy and regulated areas (domestic course facts, VTAC and VCAA data, ho
 - Review by: 2027-02-01
 - Evidence: https://www.vtac.edu.au/copyright.html (read 2026-11-12). Withdrawn 27 Nov 2026: Ask Righto no longer stores scaling data or asks VTAC for permission. It links to the most recent scaling report (see admissions-links). Kept so the register shows the decision and so nothing registers this dataset again.
 - Condition: Never stored. Links only.
+
+## course-link-index
+
+- Owner: Monash University, UNSW Sydney and the University of Technology Sydney (each from its own published international course guide)
+- Basis: `own_words_facts`
+- Status: `cleared_pending_legal_view`
+- Review by: 2027-08-01
+- Evidence: https://www.monash.edu/study/courses/find-a-course (read 2026-12-04). Monash 2027 International Undergraduate Course Guide (PDF supplied by Iven; the public download link was not recorded). It prints COURSE CODE beside CRICOS CODE for 55 courses; only those identifier pairs are read.
+- Evidence: https://www.unsw.edu.au/content/dam/pdfs/future-students/2027-INT-Guide.pdf (read 2026-12-05). UNSW 2027 International Student Guide. Its table prints program code beside CRICOS code (258 courses); only those identifier pairs are read.
+- Evidence: https://uts.edu.au/for-students/admissions-entry/how-to-apply/international-applicants/international-guides-and-brochures/contentassets/utsi-listing-grid-international-undergraduate-course-summary-table.pdf (read 2026-12-05). UTS 2027 International Undergraduate Course Summary Table. It prints course code beside CRICOS code (52 distinct undergraduate courses); only those identifier pairs are read.
+- Condition: Decision of Iven, 6 Dec 2026: store the mapping from CRICOS course code to each university's own course code as an index of identifiers and URL inputs only.
+- Condition: Only the CRICOS course code, the university's course code and the course name (as printed, completed from the CRICOS name where the printed line wrapped) are stored. No guide text, no PDF, no fee, score, entry or prerequisite fact.
+- Condition: The pairs come from each university's own published guide for the edition named in the data file's header; the file records the source name, edition, read date and generation date.
+- Condition: Re-read on 6 Dec 2026: the extracted text of the three guides holds no copyright, reproduction or licence notice (UNSW's carries only a disclaimer that programs and fees can change); the robots.txt files of the three universities allow the pages the links point at. Re-read the guides' terms before each yearly rebuild.
+- Condition: Links built from the index are links only: the server never fetches or reads the university page; the user's own browsing assistant does.
+- Condition: The legal view on holding identifier pairs read from a university's guide is still open. If it says no, delete the file for that provider; the tools then fall back to the provider link.

@@ -18,6 +18,7 @@
     "start:stdio": "node dist/askrighto.js",
     "migrate": "npm run build && node dist/askrighto.js migrate",
     "sync:energy": "npm run build && node dist/askrighto.js sync-energy",
+    "course-links:build": "node scripts/course-links/build.mjs",
     "courses:validate": "npm run build && node dist/askrighto.js courses:validate",
     "courses:load": "npm run build && node dist/askrighto.js courses:load",
     "courses:match-standins": "npm run build && node dist/askrighto.js courses:match-standins",

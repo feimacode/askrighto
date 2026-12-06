@@ -212,6 +212,7 @@ export class CourseStore implements CatalogueSource {
         domains: [],
         region: p.region,
         ...(p.search_url ? { searchUrl: p.search_url } : {}),
+        ...(p.cricos_provider_code ? { cricosProviderCode: p.cricos_provider_code } : {}),
       })),
       courses: courses.rows.map(
         (r): Course => ({
