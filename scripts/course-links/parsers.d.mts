@@ -9,6 +9,7 @@ export interface ProviderSpec {
 export function parseMonash(text: string): PairRow[];
 export function parseUnsw(text: string): PairRow[];
 export function parseUts(text: string): PairRow[];
-export const PROVIDERS: Record<"monash" | "unsw" | "uts" | "unimelb", ProviderSpec>;
-export function dedupe(rows: PairRow[]): { kept: PairRow[]; dropped: (PairRow & { why: string })[]; repeats: number };
+export const PROVIDERS: Record<"monash" | "unsw" | "uts" | "unimelb" | "qut", ProviderSpec>;
+export function parseQut(text: string): PairRow[];
+export function dedupe(rows: PairRow[], regNames?: Map<string, string>): { kept: PairRow[]; dropped: (PairRow & { why: string })[]; repeats: number };
 export function toYaml(p: ProviderSpec, rows: PairRow[], generatedAt: string): string;

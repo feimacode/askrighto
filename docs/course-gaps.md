@@ -42,3 +42,4 @@ and the unticked tasks of the course OpenSpec changes. Both verticals stay inter
 - No usable guide checked: UQ (no codes), RMIT (fee bands only), Sydney (guide disallowed by robots.txt). Not downloadable (Cloudflare 403): Deakin, QUT, Melbourne, La Trobe; if the files are saved by hand the same parser test can run on them.
 - UNSW and UTS links are name-derived candidates (3 of 3 live-checked each); only Monash is labelled a course page.
 - Melbourne is in the link index from its own pages (264 of 428 CRICOS courses; 164 keep the provider link). Next universities without a guide: see the proposal in the thread (RMIT, QUT, Deakin, La Trobe, UQ, Sydney).
+- QUT is in the link index (guide plus active list): 111 of 277 live CRICOS courses; the rest keep the provider link (courses not in the 2027 guide).
