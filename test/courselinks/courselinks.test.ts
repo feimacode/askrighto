@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { dedupe, parseMonash, parseQut, parseUnsw, parseUts, toYaml, PROVIDERS } from "../../scripts/course-links/parsers.mjs";
 import { LinkIndex, parseLinkFile, readLinkFiles } from "../../src/courselinks/load.js";
-import { fallbackPrecision, linkFor, pageLinkText, qutSlug, slugFor, titleWords } from "../../src/courselinks/rules.js";
+import { fallbackPrecision, linkFor, pageLinkText, qutSlug, latrobeSlug, slugFor, titleWords } from "../../src/courselinks/rules.js";
 import { bannedIn, READING_CHECKLIST } from "../../src/courses/notice.js";
 import { INTL_READING_CHECKLIST } from "../../src/intl/notice.js";
 import { readFileSync } from "node:fs";
@@ -39,7 +39,7 @@ describe("shipped link files", () => {
   const files = readLinkFiles();
   const by = Object.fromEntries(files.map((f) => [f.rule, f]));
   it("holds the three pilot providers with source, edition and read date", () => {
-    expect(Object.keys(by).sort()).toEqual(["monash", "qut", "unimelb", "unsw", "uts"].sort());
+    expect(Object.keys(by).sort()).toEqual(["latrobe", "monash", "qut", "unimelb", "unsw", "uts"].sort());
     for (const f of files) {
       expect(f.source.name && f.source.edition && f.source.readOn && f.generatedAt).toBeTruthy();
       expect(f.courses.length).toBeGreaterThan(40);
@@ -145,11 +145,11 @@ describe("link rules", () => {
     expect(linkFor({ providerId: "00113B", audience: "international", courseName: "x" }, idx)).toBeUndefined();
     expect(fallbackPrecision("https://www.example.edu.au").precision).toBe("provider");
   });
-  it("only the Monash rule and page-verified Melbourne and QUT rows ever say course", () => {
+  it("only the Monash rule and page-verified Melbourne, QUT and La Trobe rows ever say course", () => {
     for (const f of readLinkFiles()) {
       for (const r of f.courses) {
         const l = linkFor({ providerId: f.providerId, cricosCode: r.cricos, audience: "international", courseName: r.name }, idx)!;
-        const wantCourse = f.rule === "monash" || ((f.rule === "unimelb" || f.rule === "qut") && r.via === "page");
+        const wantCourse = f.rule === "monash" || ((f.rule === "unimelb" || f.rule === "qut" || f.rule === "latrobe") && r.via === "page");
         expect(l.precision === "course").toBe(wantCourse);
         expect(l.url).toMatch(/^https:\/\//);
       }
@@ -190,7 +190,7 @@ describe("link rules", () => {
     const base = (rule: string, rows: string) => `providerId: "00116K"\nname: "T"\nrule: ${rule}\nsource: { name: "S", edition: "e", readOn: "2026-12-06" }\ngeneratedAt: "2026-12-06"\ncourses:\n${rows}\n`;
     expect(() => parseLinkFile(base("unimelb", '  - { cricos: "123456A", name: "X", path: "graduate/x", via: name }'), "t")).not.toThrow();
     expect(() => parseLinkFile(base("unimelb", '  - { cricos: "123456A", name: "X", path: "graduate/x", via: page }'), "t")).toThrow(/missing "code"/);
-    expect(() => parseLinkFile(base("unimelb", '  - { cricos: "123456A", name: "X", path: "bad path", via: name }'), "t")).toThrow(/level\/slug/);
+    expect(() => parseLinkFile(base("unimelb", '  - { cricos: "123456A", name: "X", path: "bad path", via: name }'), "t")).toThrow(/slug or level\/slug/);
     expect(() => parseLinkFile(base("unimelb", '  - { cricos: "123456A", code: "MC-X", name: "X", via: page }\n  - { cricos: "123457B", code: "MC-X", name: "X", via: page }'), "t")).not.toThrow();
     expect(() => parseLinkFile(base("monash", '  - { cricos: "123456A", code: "M1", name: "X" }\n  - { cricos: "123457B", code: "M1", name: "Y" }'), "t")).toThrow(/duplicate course code/);
     expect(() => parseLinkFile(base("unimelb", '  - { cricos: "123456A", name: "X", via: maybe }'), "t")).toThrow(/via must be/);
@@ -242,6 +242,33 @@ describe("link rules", () => {
     expect(d.kept.map((r) => r.code).sort()).toEqual(["BS05", "BS08", "LW38"]);
     expect(d.dropped.map((r) => r.code).sort()).toEqual(["BV99", "LW39"]);
     expect(dedupe(rows).kept.map((r) => r.code)).toEqual(["BS08"]);
+  });
+  it("La Trobe: fragment view, handbook code, campus note, handbook-only rows", () => {
+    const lf = new LinkIndex([
+      parseLinkFile(
+        `providerId: "00115M"\nname: "L"\nrule: latrobe\nsource: { name: "S", edition: "2027", readOn: "2026-12-07" }\ngeneratedAt: "2026-12-07"\ncourses:\n  - { cricos: "113570D", code: "HB003", name: "Bachelor of Nursing", path: "bachelor-of-nursing", via: page }\n  - { cricos: "123456A", code: "HB003W", name: "Bachelor of Nursing", via: page }\n`,
+        "t",
+      ),
+    ]);
+    const i = linkFor({ providerId: "00115M", cricosCode: "113570D", audience: "international", courseName: "x" }, lf)!;
+    expect(i.url).toBe("https://www.latrobe.edu.au/courses/bachelor-of-nursing#/overview?studentType=int&year=2027");
+    expect(i.precision).toBe("course");
+    expect(i.handbookUrl).toBe("https://handbook.latrobe.edu.au/courses/2027/HB003");
+    expect(i.readWith).toBe("browser");
+    expect(i.audienceGuard.mustShow).toMatch(/Course information for international students/);
+    expect(i.modeNote).toMatch(/not seen|server never sees/);
+    expect(i.modeNote).toMatch(/Melbourne campus|Bundoora/);
+    expect(i.modeNote).toMatch(/other CRICOS codes/);
+    expect(i.howToRead).toMatch(/after #/);
+    const d = linkFor({ providerId: "00115M", cricosCode: "113570D", audience: "domestic", courseName: "x" }, lf)!;
+    expect(d.url).toBe("https://www.latrobe.edu.au/courses/bachelor-of-nursing#/overview?studentType=dom&year=2027");
+    const h = linkFor({ providerId: "00115M", cricosCode: "123456A", audience: "international", courseName: "x" }, lf)!;
+    expect(h.url).toBe("https://handbook.latrobe.edu.au/courses/2027/HB003W");
+    expect(h.method).toBe("handbook-code");
+    expect(h.modeNote).toMatch(/not split by domestic and international/);
+    expect(latrobeSlug("Bachelor of Nursing (Enrolled Nurse Pathway)")).toBe("bachelor-of-nursing-enrolled-nurse-pathway");
+    expect(latrobeSlug("Bachelor of Arts / Bachelor of Laws")).toBeUndefined();
+    expect(bannedIn(pageLinkText(i))).toEqual([]);
   });
   it("slugs", () => {
     expect(slugFor("Bachelor of Engineering (Hons)#")).toBe("bachelor-of-engineering-honours");
