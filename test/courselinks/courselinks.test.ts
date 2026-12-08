@@ -39,7 +39,7 @@ describe("shipped link files", () => {
   const files = readLinkFiles();
   const by = Object.fromEntries(files.map((f) => [f.rule, f]));
   it("holds the three pilot providers with source, edition and read date", () => {
-    expect(Object.keys(by).sort()).toEqual(["latrobe", "monash", "qut", "unimelb", "unsw", "uts"].sort());
+    expect(Object.keys(by).sort()).toEqual(["latrobe", "monash", "qut", "unimelb", "unsw", "uq", "uts"].sort());
     for (const f of files) {
       expect(f.source.name && f.source.edition && f.source.readOn && f.generatedAt).toBeTruthy();
       expect(f.courses.length).toBeGreaterThan(40);
@@ -145,11 +145,11 @@ describe("link rules", () => {
     expect(linkFor({ providerId: "00113B", audience: "international", courseName: "x" }, idx)).toBeUndefined();
     expect(fallbackPrecision("https://www.example.edu.au").precision).toBe("provider");
   });
-  it("only the Monash rule and page-verified Melbourne, QUT and La Trobe rows ever say course", () => {
+  it("only the Monash rule and page-verified Melbourne, QUT, La Trobe and UQ rows ever say course", () => {
     for (const f of readLinkFiles()) {
       for (const r of f.courses) {
         const l = linkFor({ providerId: f.providerId, cricosCode: r.cricos, audience: "international", courseName: r.name }, idx)!;
-        const wantCourse = f.rule === "monash" || ((f.rule === "unimelb" || f.rule === "qut" || f.rule === "latrobe") && r.via === "page");
+        const wantCourse = f.rule === "monash" || ((f.rule === "unimelb" || f.rule === "qut" || f.rule === "latrobe" || f.rule === "uq") && r.via === "page");
         expect(l.precision === "course").toBe(wantCourse);
         expect(l.url).toMatch(/^https:\/\//);
       }
@@ -268,6 +268,26 @@ describe("link rules", () => {
     expect(h.modeNote).toMatch(/not split by domestic and international/);
     expect(latrobeSlug("Bachelor of Nursing (Enrolled Nurse Pathway)")).toBe("bachelor-of-nursing-enrolled-nurse-pathway");
     expect(latrobeSlug("Bachelor of Arts / Bachelor of Laws")).toBeUndefined();
+    expect(bannedIn(pageLinkText(i))).toEqual([]);
+  });
+  it("UQ: program path with the view parameter, browser-first because the view is applied by script, repeated program code allowed", () => {
+    const uf = new LinkIndex([
+      parseLinkFile(
+        `providerId: "00025B"\nname: "U"\nrule: uq\nsource: { name: "S", edition: "2027", readOn: "2026-12-08" }\ngeneratedAt: "2026-12-08"\ncourses:\n  - { cricos: "050456J", code: "2241", name: "Bachelor of Nursing", path: "bachelor-nursing-2241", via: page }\n  - { cricos: "050457H", code: "2241", name: "Bachelor of Nursing", path: "bachelor-nursing-2241", via: page }\n`,
+        "t",
+      ),
+    ]);
+    const i = linkFor({ providerId: "00025B", cricosCode: "050456J", audience: "international", courseName: "x" }, uf)!;
+    expect(i.url).toBe("https://study.uq.edu.au/study-options/programs/bachelor-nursing-2241?studentType=international");
+    expect(i.precision).toBe("course");
+    expect(i.readWith).toBe("browser");
+    expect(i.howToRead).toMatch(/plain fetch always shows the domestic view/);
+    expect(i.audienceGuard.mustShow).toMatch(/I'm an international student/);
+    expect(i.modeNote).toMatch(/keeps the choice in the browser/);
+    expect(i.verifyBy).toMatchObject({ courseCode: "2241", cricosCode: "050456J" });
+    const d = linkFor({ providerId: "00025B", cricosCode: "050456J", audience: "domestic", courseName: "x" }, uf)!;
+    expect(d.url).toContain("?studentType=domestic");
+    expect(d.audienceGuard.mustShow).toMatch(/I'm a domestic student/);
     expect(bannedIn(pageLinkText(i))).toEqual([]);
   });
   it("slugs", () => {
