@@ -2,7 +2,7 @@
 
 export type Audience = "international" | "domestic";
 export type Precision = "course" | "candidate" | "search" | "provider";
-export type Method = "code-redirect" | "name-slug" | "sitemap-path" | "finder" | "home";
+export type Method = "code-redirect" | "name-slug" | "sitemap-path" | "handbook-code" | "finder" | "home";
 
 /** A row of a link index file: identifiers only, plus the printed name (used for matching and slug building). */
 export interface LinkRow {
@@ -10,7 +10,7 @@ export interface LinkRow {
   /** The university's own course code. Absent only for a row paired by exact name (via "name"). */
   code?: string;
   name: string;
-  /** Melbourne: the page path under /find/courses/ (level and slug), taken from the university's own sitemap. */
+  /** The page path: Melbourne's level and slug under /find/courses/ (from its sitemap), or La Trobe's course slug under /courses/ (its page was fetched and the title matched). */
   path?: string;
   /** How the pair was made: "guide" (default, from the university's published guide), "page" (the course page printed both codes) or "name" (exact, unique name match; the page was not read). */
   via?: "guide" | "page" | "name";

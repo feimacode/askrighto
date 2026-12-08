@@ -13,6 +13,7 @@ export const RULE_CHECKED_ON = {
   uts: "2026-12-05",
   unimelb: "2026-12-06",
   qut: "2026-12-06",
+  latrobe: "2026-12-07",
 } as const;
 
 const FINDER = {
@@ -21,6 +22,7 @@ const FINDER = {
   uts: "https://www.uts.edu.au/courses",
   unimelb: "https://study.unimelb.edu.au/find",
   qut: "https://www.qut.edu.au/study",
+  latrobe: "https://www.latrobe.edu.au/courses",
 } as const;
 
 /** Structure notes handed to the host with a provider's courses. Each is written from the university's own pages and names them with the read date. */
@@ -193,6 +195,60 @@ function qut(row: LinkRow, file: LinkFile, audience: Audience): Built {
   };
 }
 
+/** La Trobe course page slug: brackets become hyphen words ("Bachelor of Nursing (Enrolled Nurse Pathway)"); a "/" or "&" gives none. */
+export function latrobeSlug(printedName: string): string | undefined {
+  const n = printedName.replace(/\s+/g, " ").trim();
+  if (/[/&;:]/.test(n) || !DEGREE_START.test(n)) return undefined;
+  return n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || undefined;
+}
+
+function latrobe(row: LinkRow, file: LinkFile, audience: Audience): Built {
+  const year = file.source.edition;
+  const handbook = row.code ? `https://handbook.latrobe.edu.au/courses/${year}/${row.code}` : undefined;
+  const view = audience === "international" ? "int" : "dom";
+  const guard = audienceGuard(
+    audience,
+    audience === "international"
+      ? "the text 'Course information for international students' with the CRICOS code printed (and the 'Selected course campus' control set to the campus you mean)"
+      : "the text 'Course information for domestic students'",
+  );
+  const howToRead = browserHow("La Trobe answers plain page fetches with a bot check, and the student view is set by the part of the address after #", audience);
+  const source = `La Trobe University's own handbook page for course ${row.code ?? ""}, which prints the CRICOS code ${row.cricos}, read ${file.source.readOn}`;
+  if (row.path) {
+    return {
+      url: `https://www.latrobe.edu.au/courses/${row.path}#/overview?studentType=${view}&year=${year}`,
+      precision: "course",
+      method: "name-slug",
+      checkedOn: RULE_CHECKED_ON.latrobe,
+      verifyBy: {
+        titleContains: titleWords(row.name),
+        courseCode: row.code ?? "",
+        ...(audience === "international" ? { cricosCode: row.cricos } : {}),
+        codeShownOn: audience === "international" ? "course page" : "not shown",
+      },
+      readWith: "browser",
+      audienceGuard: guard,
+      howToRead,
+      ...(handbook ? { handbookUrl: handbook } : {}),
+      modeNote: `The part of the link after # sets La Trobe's view (studentType=${view}) and the year; the server never sees it, so a host browser must open the whole link. The page adds a location (the Melbourne campus, Bundoora, by default); other campuses are chosen with the 'Selected course campus' control and can carry other CRICOS codes, so check the code shown against ${row.cricos}. La Trobe keeps the chosen view in the browser, so keep the fragment on every La Trobe link and say which view you read. The handbook page for course ${row.code ?? ""} prints the CRICOS code.`,
+      source,
+    };
+  }
+  if (!handbook) return searchBuilt(row, FINDER.latrobe, audience);
+  return {
+    url: handbook,
+    precision: "course",
+    method: "handbook-code",
+    checkedOn: RULE_CHECKED_ON.latrobe,
+    verifyBy: { titleContains: titleWords(row.name), courseCode: row.code ?? "", cricosCode: row.cricos, codeShownOn: "course page" },
+    readWith: "browser",
+    audienceGuard: audienceGuard(audience, "the handbook page for the course code, with the CRICOS code printed"),
+    howToRead: browserHow("La Trobe answers plain page fetches with a bot check", audience),
+    modeNote: `This is La Trobe's handbook page for course ${row.code}: it prints the CRICOS code ${row.cricos} and the course structure, but it is not split by domestic and international students, so it is a structure and code check rather than the entry requirements page. For entry requirements open the course's page on www.latrobe.edu.au/courses and choose the ${audience} view (add #/overview?studentType=${view}&year=${year} after the course address).`,
+    source,
+  };
+}
+
 function unimelb(row: LinkRow, file: LinkFile, audience: Audience): Built {
   if (!row.path) return searchBuilt(row, FINDER.unimelb, audience);
   const verified = row.via === "page";
@@ -239,7 +295,7 @@ function searchBuilt(row: LinkRow | undefined, url: string, audience: Audience):
   };
 }
 
-const RULES: Record<string, (row: LinkRow, file: LinkFile, audience: Audience) => Built> = { monash, unsw, uts, unimelb, qut };
+const RULES: Record<string, (row: LinkRow, file: LinkFile, audience: Audience) => Built> = { monash, unsw, uts, unimelb, qut, latrobe };
 
 export interface LinkInput {
   /** CRICOS provider code (the intl provider id, or the domestic provider's cricosProviderCode). */
