@@ -65,6 +65,13 @@ export function parseQut(text) {
 }
 
 export const PROVIDERS = {
+  uq: {
+    providerId: "00025B",
+    name: "The University of Queensland",
+    rule: "uq",
+    source: { name: "Program pages (study.uq.edu.au)", edition: "2027", readOn: "2026-12-08" },
+    parse: () => [],
+  },
   latrobe: {
     providerId: "00115M",
     name: "La Trobe University",

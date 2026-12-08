@@ -14,6 +14,7 @@ export const RULE_CHECKED_ON = {
   unimelb: "2026-12-06",
   qut: "2026-12-06",
   latrobe: "2026-12-07",
+  uq: "2026-12-08",
 } as const;
 
 const FINDER = {
@@ -23,6 +24,7 @@ const FINDER = {
   unimelb: "https://study.unimelb.edu.au/find",
   qut: "https://www.qut.edu.au/study",
   latrobe: "https://www.latrobe.edu.au/courses",
+  uq: "https://study.uq.edu.au/study-options/programs",
 } as const;
 
 /** Structure notes handed to the host with a provider's courses. Each is written from the university's own pages and names them with the read date. */
@@ -249,6 +251,29 @@ function latrobe(row: LinkRow, file: LinkFile, audience: Audience): Built {
   };
 }
 
+function uq(row: LinkRow, file: LinkFile, audience: Audience): Built {
+  if (!row.path) return searchBuilt(row, FINDER.uq, audience);
+  const indicator = audience === "international" ? "I'm an international student" : "I'm a domestic student";
+  return {
+    url: `https://study.uq.edu.au/study-options/programs/${row.path}?studentType=${audience}`,
+    precision: "course",
+    method: "name-slug",
+    checkedOn: RULE_CHECKED_ON.uq,
+    verifyBy: {
+      titleContains: titleWords(row.name),
+      courseCode: row.code ?? "",
+      cricosCode: row.cricos,
+      codeShownOn: "course page",
+    },
+    readWith: "browser",
+    audienceGuard: audienceGuard(audience, `the indicator "${indicator}" beside the program title`),
+    howToRead:
+      "Open this link in a browser tool if you have one (for example a browser extension or connector, or a built-in browser), not a plain page fetch: UQ is not blocking fetches, but its page applies the international or domestic view with a script after it loads, so a plain fetch always shows the domestic view. If the browser shows the wrong indicator, say so and quote nothing from it. With no browser tool, give the user the link and stop.",
+    modeNote: `The ?studentType=${audience} part of the link sets UQ's view when the page loads in a browser, and UQ keeps the choice in the browser for later program pages, so keep the parameter on every UQ link and say which indicator you read. The program's details list the CRICOS code ${row.cricos} and program code ${row.code ?? ""} in both views. UQ lists the campuses a program is offered on (for example St Lucia, Gatton, Herston) in the same details; a campus variant can have its own program code and share the CRICOS code, so one CRICOS code covers the program. In the international view the entry score depends on the selections under 'Begin study in', 'Where your qualification is from' and 'Qualification': until they are chosen the page shows a placeholder score (0000) and 'Select an option for all fields above', so say that no score is shown rather than quoting the placeholder.`,
+    source: `The University of Queensland's own program page for program ${row.code ?? ""}, which printed the CRICOS code ${row.cricos}, read ${file.source.readOn}`,
+  };
+}
+
 function unimelb(row: LinkRow, file: LinkFile, audience: Audience): Built {
   if (!row.path) return searchBuilt(row, FINDER.unimelb, audience);
   const verified = row.via === "page";
@@ -295,7 +320,7 @@ function searchBuilt(row: LinkRow | undefined, url: string, audience: Audience):
   };
 }
 
-const RULES: Record<string, (row: LinkRow, file: LinkFile, audience: Audience) => Built> = { monash, unsw, uts, unimelb, qut, latrobe };
+const RULES: Record<string, (row: LinkRow, file: LinkFile, audience: Audience) => Built> = { monash, unsw, uts, unimelb, qut, latrobe, uq };
 
 export interface LinkInput {
   /** CRICOS provider code (the intl provider id, or the domestic provider's cricosProviderCode). */
