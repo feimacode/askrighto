@@ -15,6 +15,7 @@ export const RULE_CHECKED_ON = {
   qut: "2026-12-06",
   latrobe: "2026-12-07",
   uq: "2026-12-08",
+  rmit: "2026-12-08",
 } as const;
 
 const FINDER = {
@@ -25,6 +26,7 @@ const FINDER = {
   qut: "https://www.qut.edu.au/study",
   latrobe: "https://www.latrobe.edu.au/courses",
   uq: "https://study.uq.edu.au/study-options/programs",
+  rmit: "https://www.rmit.edu.au/study-with-us/levels-of-study",
 } as const;
 
 /** Structure notes handed to the host with a provider's courses. Each is written from the university's own pages and names them with the read date. */
@@ -274,6 +276,34 @@ function uq(row: LinkRow, file: LinkFile, audience: Audience): Built {
   };
 }
 
+function rmit(row: LinkRow, file: LinkFile, audience: Audience): Built {
+  if (!row.path) return searchBuilt(row, FINDER.rmit, audience);
+  const intl = audience === "international";
+  return {
+    url: `https://www.rmit.edu.au/study-with-us/levels-of-study/${row.path}`,
+    precision: "course",
+    method: "sitemap-path",
+    checkedOn: RULE_CHECKED_ON.rmit,
+    verifyBy: {
+      titleContains: titleWords(row.name),
+      courseCode: (row.code ?? "").toUpperCase(),
+      cricosCode: row.cricos,
+      codeShownOn: "course page",
+    },
+    readWith: "browser",
+    audienceGuard: audienceGuard(
+      audience,
+      intl
+        ? "the 'International' option selected under 'Student type:' near the top of the page, with the summary showing 'Entry score: See admissions' and fees in AU$ per year (not 'Commonwealth Supported Places' or an ATAR entry score)"
+        : "the 'Domestic' option selected under 'Student type:' near the top of the page, with the summary showing an ATAR entry score and 'Commonwealth Supported Places' fees",
+    ),
+    howToRead:
+      "Open this link in a browser tool if you have one (for example a browser extension or connector, or a built-in browser), not a plain page fetch: RMIT is not blocking fetches, but its page HTML carries both the domestic and the international text and a script shows one of them, so a plain fetch mixes the two views and must not be quoted. If you have no browser tool, give the user the link and stop.",
+    modeNote: `The link cannot carry the view: RMIT keeps it in a cookie (domesticOrInternational, 90 days, default domestic) that its own 'Student type:' control sets. On the page select '${intl ? "International" : "Domestic"}' under 'Student type:', check the guard text, and say which view you read; the choice then stays for later RMIT pages in that browser. A program page can list several plans and CRICOS codes (campuses, plan years): the plan line that says CRICOS ${row.cricos} is this course; the plan code ${(row.code ?? "").toUpperCase()} is in the address.`,
+    source: `RMIT's own program page for ${(row.code ?? "").toUpperCase()}, whose plan table printed the CRICOS code ${row.cricos}, read ${file.source.readOn}`,
+  };
+}
+
 function unimelb(row: LinkRow, file: LinkFile, audience: Audience): Built {
   if (!row.path) return searchBuilt(row, FINDER.unimelb, audience);
   const verified = row.via === "page";
@@ -320,7 +350,7 @@ function searchBuilt(row: LinkRow | undefined, url: string, audience: Audience):
   };
 }
 
-const RULES: Record<string, (row: LinkRow, file: LinkFile, audience: Audience) => Built> = { monash, unsw, uts, unimelb, qut, latrobe, uq };
+const RULES: Record<string, (row: LinkRow, file: LinkFile, audience: Audience) => Built> = { monash, unsw, uts, unimelb, qut, latrobe, uq, rmit };
 
 export interface LinkInput {
   /** CRICOS provider code (the intl provider id, or the domestic provider's cricosProviderCode). */

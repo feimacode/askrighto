@@ -58,9 +58,9 @@ export function parseLinkFile(text: string, label: string): LinkFile {
         ...(via ? { via: via as LinkRow["via"] } : {}),
       };
       if (row.cricos && !CRICOS.test(row.cricos)) errors.push(`row ${i + 1}: "${row.cricos}" is not a CRICOS course code`);
-      if (row.path !== undefined && !/^[a-z0-9-]+(\/[a-z0-9-]+)?$/.test(row.path)) errors.push(`row ${i + 1}: path "${row.path}" is not a slug or level/slug`);
+      if (row.path !== undefined && !/^[a-z0-9-]+(\/[a-z0-9-]+){0,2}$/.test(row.path)) errors.push(`row ${i + 1}: path "${row.path}" is not a slug or level/slug`);
       if (seenCricos.has(row.cricos)) errors.push(`duplicate CRICOS code ${row.cricos}`);
-      if (row.code && rule !== "unimelb" && rule !== "uq" && seenCode.has(row.code)) errors.push(`duplicate course code ${row.code}`);
+      if (row.code && rule !== "unimelb" && rule !== "uq" && rule !== "rmit" && seenCode.has(row.code)) errors.push(`duplicate course code ${row.code}`);
       seenCricos.add(row.cricos);
       if (row.code) seenCode.add(row.code);
       rows.push(row);
