@@ -256,7 +256,7 @@
   },
   {
     "datasetId": "course-link-index",
-    "owner": "Monash University, UNSW Sydney and the University of Technology Sydney (each from its own published international course guide); the University of Melbourne (from its own public course pages and sitemap); Queensland University of Technology (from its own published international study guide, checked against its active courses list); La Trobe University (from its own public handbook pages); the University of Queensland (from its own public program pages and sitemap)",
+    "owner": "Monash University, UNSW Sydney and the University of Technology Sydney (each from its own published international course guide); the University of Melbourne (from its own public course pages and sitemap); Queensland University of Technology (from its own published international study guide, checked against its active courses list); La Trobe University (from its own public handbook pages); the University of Queensland (from its own public program pages and sitemap); RMIT University (from its own public program pages and sitemap)",
     "basis": "own_words_facts",
     "status": "cleared_pending_legal_view",
     "evidence": [
@@ -294,6 +294,11 @@
         "url": "https://study.uq.edu.au/sitemap.xml",
         "readOn": "2026-12-08",
         "note": "University of Queensland: no pairing guide (its international guide carries no codes). Its sitemap lists 349 program pages; robots.txt does not disallow /study-options/programs and sets no crawl delay; each page was read by a plain HTTP script 3.2 seconds apart (the page prints the program code and the CRICOS code); 299 courses are kept where the CRICOS code is a live UQ course. Only program codes, CRICOS codes, names and page paths are kept."
+      },
+      {
+        "url": "https://www.rmit.edu.au/sitemap.xml",
+        "readOn": "2026-12-08",
+        "note": "RMIT University: no pairing guide (its HE course list is fee bands only). Its sitemap lists 311 program pages (excluding online and skill sets); robots.txt sets no crawl delay and disallows /search?* and /archived/programs/, neither of which was touched; each page was read by a plain HTTP script 3.2 seconds apart (the plan table prints 'CRICOS <code>' per plan); 296 courses are kept where the CRICOS code is a live RMIT course. Only plan codes, CRICOS codes, names and page paths are kept."
       }
     ],
     "attribution": null,
@@ -307,7 +312,8 @@
       "University of Melbourne pairs read from its own pages: a row paired by name only is labelled a candidate until its page is read; the structure note carries no figure and names the pages it comes from. Only Melbourne's robots.txt was read on 6 Dec 2026; its website terms page was not read, which is noted for the legal view.",
       "QUT: pairs come from QUT's own guide and active list; QUT College courses (another provider) are excluded; QUT's website terms were not read, only its robots.txt, which is noted for the legal view.",
       "La Trobe: pairs come from La Trobe's own handbook pages; its website terms were not read, only robots.txt (handbook: allow all; www: crawl delay 5), noted for the legal view.",
-      "UQ: pairs come from UQ's own program pages; its website terms were not read, only robots.txt, noted for the legal view."
+      "UQ: pairs come from UQ's own program pages; its website terms were not read, only robots.txt, noted for the legal view.",
+      "RMIT: pairs come from RMIT's own program pages; its website terms were not read, only robots.txt, noted for the legal view."
     ],
     "reviewBy": "2027-08-01"
   }

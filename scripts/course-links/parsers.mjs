@@ -65,6 +65,13 @@ export function parseQut(text) {
 }
 
 export const PROVIDERS = {
+  rmit: {
+    providerId: "00122A",
+    name: "RMIT University",
+    rule: "rmit",
+    source: { name: "Program pages (www.rmit.edu.au)", edition: "2027", readOn: "2026-12-08" },
+    parse: () => [],
+  },
   uq: {
     providerId: "00025B",
     name: "The University of Queensland",

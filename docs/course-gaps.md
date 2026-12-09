@@ -45,3 +45,4 @@ and the unticked tasks of the course OpenSpec changes. Both verticals stay inter
 - QUT is in the link index (guide plus active list): 111 of 277 live CRICOS courses; the rest keep the provider link (courses not in the 2027 guide).
 - La Trobe is in the link index from its handbook pages: 232 of 244 live CRICOS courses (107 with a verified course page slug).
 - UQ is in the link index from its program pages: 299 of 376 live CRICOS courses.
+- RMIT is in the link index from its program pages: 296 of 502 live CRICOS courses.

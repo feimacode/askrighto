@@ -39,7 +39,7 @@ describe("shipped link files", () => {
   const files = readLinkFiles();
   const by = Object.fromEntries(files.map((f) => [f.rule, f]));
   it("holds the three pilot providers with source, edition and read date", () => {
-    expect(Object.keys(by).sort()).toEqual(["latrobe", "monash", "qut", "unimelb", "unsw", "uq", "uts"].sort());
+    expect(Object.keys(by).sort()).toEqual(["latrobe", "monash", "qut", "unimelb", "unsw", "uq", "uts", "rmit"].sort());
     for (const f of files) {
       expect(f.source.name && f.source.edition && f.source.readOn && f.generatedAt).toBeTruthy();
       expect(f.courses.length).toBeGreaterThan(40);
@@ -145,11 +145,11 @@ describe("link rules", () => {
     expect(linkFor({ providerId: "00113B", audience: "international", courseName: "x" }, idx)).toBeUndefined();
     expect(fallbackPrecision("https://www.example.edu.au").precision).toBe("provider");
   });
-  it("only the Monash rule and page-verified Melbourne, QUT, La Trobe and UQ rows ever say course", () => {
+  it("only the Monash rule and page-verified Melbourne, QUT, La Trobe, UQ and RMIT rows ever say course", () => {
     for (const f of readLinkFiles()) {
       for (const r of f.courses) {
         const l = linkFor({ providerId: f.providerId, cricosCode: r.cricos, audience: "international", courseName: r.name }, idx)!;
-        const wantCourse = f.rule === "monash" || ((f.rule === "unimelb" || f.rule === "qut" || f.rule === "latrobe" || f.rule === "uq") && r.via === "page");
+        const wantCourse = f.rule === "monash" || ((f.rule === "unimelb" || f.rule === "qut" || f.rule === "latrobe" || f.rule === "uq" || f.rule === "rmit") && r.via === "page");
         expect(l.precision === "course").toBe(wantCourse);
         expect(l.url).toMatch(/^https:\/\//);
       }
@@ -288,6 +288,30 @@ describe("link rules", () => {
     const d = linkFor({ providerId: "00025B", cricosCode: "050456J", audience: "domestic", courseName: "x" }, uf)!;
     expect(d.url).toContain("?studentType=domestic");
     expect(d.audienceGuard.mustShow).toMatch(/I'm a domestic student/);
+    expect(bannedIn(pageLinkText(i))).toEqual([]);
+  });
+  it("RMIT: plain address, view chosen by the page's own control (cookie), browser-first because the HTML mixes both views, plan with several CRICOS codes", () => {
+    const rf = new LinkIndex([
+      parseLinkFile(
+        `providerId: "00122A"\nname: "R"\nrule: rmit\nsource: { name: "S", edition: "2027", readOn: "2026-12-08" }\ngeneratedAt: "2026-12-08"\ncourses:\n  - { cricos: "114027H", code: "bp032", name: "Bachelor of Nursing", path: "undergraduate-study/bachelor-degrees/bachelor-of-nursing-bp032", via: page }\n  - { cricos: "023212J", code: "bp032", name: "Bachelor of Nursing", path: "undergraduate-study/bachelor-degrees/bachelor-of-nursing-bp032", via: page }\n`,
+        "t",
+      ),
+    ]);
+    const i = linkFor({ providerId: "00122A", cricosCode: "114027H", audience: "international", courseName: "x" }, rf)!;
+    expect(i.url).toBe("https://www.rmit.edu.au/study-with-us/levels-of-study/undergraduate-study/bachelor-degrees/bachelor-of-nursing-bp032");
+    expect(i.url).not.toMatch(/\?|#/);
+    expect(i.precision).toBe("course");
+    expect(i.readWith).toBe("browser");
+    expect(i.howToRead).toMatch(/mixes the two views/);
+    expect(i.audienceGuard.mustShow).toMatch(/'International' option selected under 'Student type:'/);
+    expect(i.audienceGuard.mustShow).toMatch(/Entry score: See admissions/);
+    expect(i.modeNote).toMatch(/cannot carry the view/);
+    expect(i.modeNote).toMatch(/domesticOrInternational/);
+    expect(i.modeNote).toMatch(/several plans and CRICOS codes/);
+    expect(i.verifyBy).toMatchObject({ courseCode: "BP032", cricosCode: "114027H" });
+    const d = linkFor({ providerId: "00122A", cricosCode: "023212J", audience: "domestic", courseName: "x" }, rf)!;
+    expect(d.url).toBe(i.url);
+    expect(d.audienceGuard.mustShow).toMatch(/'Domestic' option selected/);
     expect(bannedIn(pageLinkText(i))).toEqual([]);
   });
   it("slugs", () => {
