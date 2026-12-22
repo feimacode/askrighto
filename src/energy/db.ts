@@ -16,6 +16,7 @@ import { sql as m0008 } from "./migrations/0008-energy-benchmarks.js";
 import { sql as m0009 } from "./migrations/0009-intl-vet.js";
 import { sql as m0010 } from "./migrations/0010-course-regions.js";
 import { sql as m0011 } from "./migrations/0011-index-only.js";
+import { sql as m0012 } from "./migrations/0012-courses-cricos-index.js";
 
 export interface DbConfig {
   url: string;
@@ -103,6 +104,7 @@ export const MIGRATIONS: ReadonlyArray<{
   { version: 9, name: "intl-vet", sql: m0009 },
   { version: 10, name: "course-regions", sql: m0010 },
   { version: 11, name: "index-only", sql: m0011 },
+  { version: 12, name: "courses-cricos-index", sql: m0012 },
 ];
 
 export const LATEST_VERSION = MIGRATIONS[MIGRATIONS.length - 1]!.version;
