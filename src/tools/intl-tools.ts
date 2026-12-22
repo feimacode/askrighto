@@ -268,7 +268,7 @@ export const searchIntlCourses = defineTool({
   name: "search_international_courses",
   title: "Search courses for international students",
   description:
-    "Finds higher-education and VET courses (degrees, diplomas, advanced diplomas and Certificate I to IV) registered for international (overseas, student visa) students in Australia (CRICOS), for people applying from overseas or already in Australia and thinking of switching course, by name or keyword (filler words like 'degree' are ignored, and synonyms and one-letter typos are matched; pass other words for the same thing in keywords), level, field, state, campus, provider, maximum total tuition fee and maximum duration. Fees are indicative, as published in CRICOS, and some courses have none published. Expired courses are left out. It gives course facts only, no visa, migration, age or welfare advice. School courses, non-award courses and short courses are not covered.",
+    "For adults (applicants aged 18 or over, their families and education advisers). Finds higher-education and VET courses (degrees, diplomas, advanced diplomas and Certificate I to IV) registered for international (overseas, student visa) students in Australia (CRICOS), for people applying from overseas or already in Australia and thinking of switching course, by name or keyword (filler words like 'degree' are ignored, and synonyms and one-letter typos are matched; pass other words for the same thing in keywords), level, field, state, campus, provider, maximum total tuition fee and maximum duration. Fees are indicative, as published in CRICOS, and some courses have none published. Expired courses are left out. It gives course facts only, no visa, migration, age or welfare advice. School courses, non-award courses and short courses are not covered.",
   inputSchema: z.object({
     query: z
       .string()
@@ -518,7 +518,7 @@ export const getIntlCourse = defineTool({
   name: "get_international_course",
   title: "Show one course for international students",
   description:
-    "Shows one CRICOS-registered course: provider, level, duration, indicative tuition fee, non-tuition fees, language, work component, locations and the provider's website, each as published, with 'not published' where CRICOS has nothing. Use a CRICOS course code from search_international_courses. English requirements and entry requirements are not held; use get_international_entry_checklist.",
+    "For adults (applicants aged 18 or over, their families and education advisers). Shows one CRICOS-registered course: provider, level, duration, indicative tuition fee, non-tuition fees, language, work component, locations and the provider's website, each as published, with 'not published' where CRICOS has nothing. Use a CRICOS course code from search_international_courses. English requirements and entry requirements are not held; use get_international_entry_checklist.",
   inputSchema: z.object({
     cricosCode: z
       .string()
@@ -621,7 +621,7 @@ export const compareIntlCourses = defineTool({
   name: "compare_international_courses",
   title: "Compare courses for international students",
   description:
-    "Shows two to five CRICOS-registered courses side by side on the same published fields: provider, level, duration, indicative tuition fee, a calculated yearly fee (only when fee and duration are both published) and locations. It does not pick a winner.",
+    "For adults (applicants aged 18 or over, their families and education advisers). Shows two to five CRICOS-registered courses side by side on the same published fields: provider, level, duration, indicative tuition fee, a calculated yearly fee (only when fee and duration are both published) and locations. It does not pick a winner.",
   inputSchema: z.object({
     cricosCodes: z
       .array(z.string().max(20))
@@ -699,7 +699,7 @@ export const checkIntlEntryChecklist = defineTool({
   name: "get_international_entry_checklist",
   title: "What to read on the provider's page",
   description:
-    "For one CRICOS course, returns the provider's website and a reading checklist (English language requirement, entry requirements by country, intake dates, provider-listed fee and scholarships). Ask Righto holds none of those facts and does not fetch pages: the user's own browsing assistant can read the provider's page on the user's behalf and quote it with the link and time. Gives no visa or migration advice.",
+    "For adults (applicants aged 18 or over, their families and education advisers). For one CRICOS course, returns the provider's website and a reading checklist (English language requirement, entry requirements by country, intake dates, provider-listed fee and scholarships). Ask Righto holds none of those facts and does not fetch pages: the user's own browsing assistant can read the provider's page on the user's behalf and quote it with the link and time. Gives no visa or migration advice.",
   inputSchema: z.object({
     cricosCode: z
       .string()

@@ -6,13 +6,22 @@ One section per release, newest first. The release notes on GitHub are this sect
 - `rescan`: a public tool was added, removed or changed its schema or annotations. Rescan or sync tools in each directory.
 - `resubmit`: listing text, skills, icon or manifest changed. Upload the new ChatGPT zip and update the other listings.
 
+## [0.2.4]
+
+**Listing impact:** rescan (tool descriptions, one parameter description and the server instructions changed; redeploy the server first, because the directories read the live server)
+
+- Claude refused the connector as "aimed at under-18s". That review reads the live MCP server, which still ran 0.2.1, before the adults-only wording of 0.2.2. This release finishes that wording in what the server returns:
+  - Every course tool description now opens by saying it is for adults, so it shows in the tool list and not only in the server instructions.
+  - Parameter text, tool results and reading checklists say "the applicant" or "the user" where they said "the student". Official page titles, "student visa" and "international students" stay, because those are the published terms.
+- Fix: the domestic course instructions said "applicant visa" (a slip in the 0.2.2 rewording). They say "student visa" again.
+- No tool, input or output field was added or removed.
+
 ## [0.2.3]
 
-**Listing impact:** resubmit (upload the new ChatGPT directory zip; redeploy the server, because tool text and instructions changed; nothing changes in the Claude or Gemini package files except the version)
+**Listing impact:** resubmit (upload the new ChatGPT directory zip; nothing changes for Claude or Gemini, and the server needs no redeploy beyond 0.2.2's)
 
 - Fix: OpenAI refused 0.2.2 (reason 2.1) because the developer name "feimacode" differs from the verified name "FENG XU". The ChatGPT package now names "FENG XU" as author and `developerName`, set by `openai.developer` in `plugin/askrighto.config.json`. The Claude plugin, marketplace and Gemini files still name feimacode. Support email, licence and links are unchanged. Same approach as `feimacode/open-design-agent-kit`.
 - Bumped from 0.2.2 rather than reusing it, because the OpenAI portal already holds a rejected 0.2.2; 0.2.2 was never tagged, so its changes ship in this release.
-- Claude directory (refusal "aimed at under-18s"): a second pass over what the MCP server itself returns. Tool parameter text, tool results, reading checklists and server instructions said "the student" in places; they now say "the applicant", matching the adults-only framing. Official page titles are left as published. No tool or schema change.
 - Packaging: a fourth zip, `askrighto-chatgpt-directory.zip`, for the OpenAI portal. It declares `extensions.com.openai.auth.type: none` on the server, which the portal requires; the manual-install `askrighto-chatgpt-plugin.zip` keeps leaving it out, because ChatGPT desktop drops the server when it is there.
 
 ## [0.2.2]
