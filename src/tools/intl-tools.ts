@@ -235,7 +235,7 @@ const thinText = (t: ThinHelp): string[] => {
       .join(", ") || "none";
   return [
     best.length
-      ? `Few matches. Dropping one filter would find more: ${best.map((r) => `${r.filter} (${r.matchesIfDropped} courses)`).join("; ")}. Offer the student the one that matters least to them.`
+      ? `Few matches. Dropping one filter would find more: ${best.map((r) => `${r.filter} (${r.matchesIfDropped} courses)`).join("; ")}. Offer the applicant the one that matters least to them.`
       : "Few matches, and dropping any single filter finds none: the words in the query may not appear in a course or provider name. Try other words.",
     `Courses matching the other filters, by level: ${fmt(t.byLevel)}. By sector: ${fmt(t.bySector)}.`,
   ];

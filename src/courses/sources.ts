@@ -112,14 +112,14 @@ const PREFS_CHECKS = [
 ];
 const EARLY_CHECKS = [
   "The scheme's name and which course types it covers",
-  "What a student must do, and by when",
-  "The university's own wording on who can apply (never say a student is eligible)",
+  "What an applicant must do, and by when",
+  "The university's own wording on who can apply (never say an applicant is eligible)",
 ];
 const ADJUST_CHECKS = [
   "The names of the adjustment or bonus schemes the centre lists",
   "What each scheme says it is for, in the page's own words",
   "How and by when to apply, and which universities take part",
-  "Never say a student qualifies; the centre and the university decide",
+  "Never say an applicant qualifies; the centre and the university decide",
 ];
 const SUBJECT_CHECKS = [
   "Where the authority lists subjects, and what it calls them",

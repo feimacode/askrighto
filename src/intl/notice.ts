@@ -8,8 +8,8 @@ export const YEARLY_LABEL = "calculated: total fee divided by duration";
 /** What the user's own browsing assistant should read on the provider's page. CRICOS does not hold these. */
 export const INTL_READING_CHECKLIST = [
   "The English language requirement (accepted tests and minimum scores) for this course",
-  "Academic entry requirements for the student's country or qualification",
-  "Intake dates and the application deadline for the intake the student wants",
+  "Academic entry requirements for the applicant's country or qualification",
+  "Intake dates and the application deadline for the intake the applicant wants",
   "The tuition fee the provider lists for this course and year, and any scholarships it lists",
   "The date the page says it was last updated, if shown",
 ] as const;
