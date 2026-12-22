@@ -51,7 +51,7 @@ export const searchCourses = defineTool({
   name: "search_domestic_courses",
   title: "Search university courses",
   description:
-    "Finds undergraduate courses in the CRICOS index by name or keyword (filler words like 'degree' are ignored, place words rank campus matches, and synonyms and one-letter typos are matched; pass other words for the same thing in keywords), university, campus and state group. Returns the course, university, campuses, duration, CRICOS code and the university's own link. It holds no entry figures or prerequisites: the assistant reads those from the university's page. Domestic-only courses may be missing because CRICOS lists courses registered for international students.",
+    "For adults (parents, careers advisers and applicants aged 18 or over). Finds undergraduate courses in the CRICOS index by name or keyword (filler words like 'degree' are ignored, place words rank campus matches, and synonyms and one-letter typos are matched; pass other words for the same thing in keywords), university, campus and state group. Returns the course, university, campuses, duration, CRICOS code and the university's own link. It holds no entry figures or prerequisites: the assistant reads those from the university's page. Domestic-only courses may be missing because CRICOS lists courses registered for international students.",
   inputSchema: z.object({
     query: z.string().max(100).optional().describe("Part of a course name or a keyword, e.g. nursing. Every content word must match; filler like 'degree' and place words are never required"),
     keywords: z
@@ -130,7 +130,7 @@ export const getCourse = defineTool({
   name: "get_domestic_course",
   title: "Show one university course",
   description:
-    "Shows one CRICOS index row with the university's own link and a reading checklist. It holds no entry figures or prerequisites: the assistant reads them from the university's course page, quotes them with the link and time read, and labels them as read by the assistant. Use a courseId from search_domestic_courses.",
+    "For adults (parents, careers advisers and applicants aged 18 or over). Shows one CRICOS index row with the university's own link and a reading checklist. It holds no entry figures or prerequisites: the assistant reads them from the university's course page, quotes them with the link and time read, and labels them as read by the assistant. Use a courseId from search_domestic_courses.",
   inputSchema: z.object({
     courseId: z.string().max(120).describe("Course id from search_domestic_courses"),
   }),
@@ -160,9 +160,9 @@ export const getAdmissionsSources = defineTool({
   name: "get_admissions_sources",
   title: "Find admissions pages for a state",
   description:
-    "Gives the official pages to read for one state's university admissions: scaling (the most recent report), how the ATAR is calculated, key dates, preferences and offers, early entry, adjustment or bonus schemes and subject rules, each with a reading checklist. State is vic (VTAC and the VCE), nsw (UAC and the HSC), act (UAC and the ACT certificate) or qld (QTAC and the QCE). It returns links only: Ask Righto holds no scaled scores, dates or aggregate estimates, so the assistant reads the page and does any arithmetic the page defines itself.",
+    "For adults (parents, careers advisers and applicants aged 18 or over). Gives the official pages to read for one state's university admissions: scaling (the most recent report), how the ATAR is calculated, key dates, preferences and offers, early entry, adjustment or bonus schemes and subject rules, each with a reading checklist. State is vic (VTAC and the VCE), nsw (UAC and the HSC), act (UAC and the ACT certificate) or qld (QTAC and the QCE). It returns links only: Ask Righto holds no scaled scores, dates or aggregate estimates, so the assistant reads the page and does any arithmetic the page defines itself.",
   inputSchema: z.object({
-    state: z.enum(STATES).optional().describe("The state the student studies senior secondary in: vic, nsw, act or qld. Ask the student if unknown."),
+    state: z.enum(STATES).optional().describe("The state the applicant studies senior secondary in: vic, nsw, act or qld. Ask the user if unknown."),
     topic: topic.optional().describe("What to find: scaling, atar-rules, key-dates, preferences, early-entry, adjustment-factors, subject-rules or all (default)"),
   }),
   readOnlyHint: true,
@@ -179,7 +179,7 @@ export const getAdmissionsSources = defineTool({
           overview,
           sources: [],
           rules:
-            "No state was given, so this lists each system's admissions centre. Which one applies depends on where the student studies senior secondary, not on where they live now or which university they want. Tell the student this is a general starting point, then ask which state they study in (or call again with state) for the pages to read, dates and scaling. " +
+            "No state was given, so this lists each system's admissions centre. Which one applies depends on where the applicant studies senior secondary, not on where they live now or which university they want. Tell the user this is a general starting point, then ask which state they study in (or call again with state) for the pages to read, dates and scaling. " +
             AGGREGATE_NOTICE +
             " " +
             COMPARABILITY_NOTICE,

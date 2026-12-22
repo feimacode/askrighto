@@ -6,6 +6,16 @@ One section per release, newest first. The release notes on GitHub are this sect
 - `rescan`: a public tool was added, removed or changed its schema or annotations. Rescan or sync tools in each directory.
 - `resubmit`: listing text, skills, icon or manifest changed. Upload the new ChatGPT zip and update the other listings.
 
+## [0.2.4]
+
+**Listing impact:** rescan (tool descriptions, one parameter description and the server instructions changed; redeploy the server first, because the directories read the live server)
+
+- Claude refused the connector as "aimed at under-18s". That review reads the live MCP server, which still ran 0.2.1, before the adults-only wording of 0.2.2. This release finishes that wording in what the server returns:
+  - Every course tool description now opens by saying it is for adults, so it shows in the tool list and not only in the server instructions.
+  - Parameter text, tool results and reading checklists say "the applicant" or "the user" where they said "the student". Official page titles, "student visa" and "international students" stay, because those are the published terms.
+- Fix: the domestic course instructions said "applicant visa" (a slip in the 0.2.2 rewording). They say "student visa" again.
+- No tool, input or output field was added or removed.
+
 ## [0.2.3]
 
 **Listing impact:** resubmit (upload the new ChatGPT directory zip; nothing changes for Claude or Gemini, and the server needs no redeploy beyond 0.2.2's)

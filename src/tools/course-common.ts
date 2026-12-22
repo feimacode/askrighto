@@ -135,7 +135,7 @@ export function detailMarkdown(d: CourseDetail): string {
       d.readingChecklist.map((x, i) => `${i + 1}) ${x}`).join("; ") +
       ".",
     `How to read it: ${d.browsingRules}`,
-    `Admissions system (a hint; the student's own state of study decides): ${d.admissionsStates.join(", ")}. Call get_admissions_sources with that state for the official pages.`,
+    `Admissions system (a hint; the applicant's own state of study decides): ${d.admissionsStates.join(", ")}. Call get_admissions_sources with that state for the official pages.`,
     `For the user to open (do not read for content): Course Seeker ${d.userLinks.courseSeeker}${d.userLinks.admissionsCentres.map((c) => `, ${c.name} ${c.url}`).join("")}.`,
   ].join("\n");
 }

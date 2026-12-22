@@ -91,7 +91,7 @@ describe("course tools (index-only)", () => {
     expect(data.data.state).toBeNull();
     expect(data.data.overview.map((o: { centre: string }) => o.centre).join(" ")).toMatch(/VTAC.*UAC.*QTAC/);
     expect(data.data.sources).toEqual([]);
-    expect(text).toMatch(/depends on where the student studies senior secondary/);
+    expect(text).toMatch(/depends on where the applicant studies senior secondary/);
   });
 
   it.each([
