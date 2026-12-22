@@ -77,7 +77,9 @@ export function chatgptManifest(c = CONFIG) {
     name: c.name,
     version: c.version,
     description: c.description,
-    author: c.author,
+    // OpenAI requires the developer name to match the verified publisher, which can differ from the
+    // Claude author (the feimacode organisation). `openai.developer` overrides it for this package only.
+    author: o.developer ?? c.author,
     homepage: c.homepage,
     repository: c.repository,
     license: c.license,
@@ -89,7 +91,7 @@ export function chatgptManifest(c = CONFIG) {
           displayName: c.displayName,
           shortDescription: o.shortDescription,
           longDescription: o.longDescription,
-          developerName: c.author.name,
+          developerName: (o.developer ?? c.author).name,
           category: o.category,
           capabilities: o.capabilities,
           websiteURL: c.homepage,

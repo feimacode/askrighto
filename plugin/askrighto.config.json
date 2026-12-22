@@ -1,6 +1,6 @@
 {
   "name": "askrighto",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Ask Righto answers everyday Australian questions from public data: electricity and gas plans, uni course and admissions information for parents, careers advisers and adult applicants, and courses for international applicants. These skills help the assistant use its tools: quote only tool results, show the source and date, and never guess.",
   "homepage": "https://github.com/feimacode/askrighto",
   "repository": "https://github.com/feimacode/askrighto",
@@ -55,6 +55,9 @@
   },
   "geminiExtensionName": "askrighto",
   "openai": {
+    "developer": {
+      "name": "FENG XU"
+    },
     "shortDescription": "Aussie energy and uni courses",
     "longDescription": "Ask Righto answers everyday Australian questions from public data, with the source link and as-of date on every figure.\n\nEnergy plans: give your postcode and a recent bill (or smart meter readings) and it lists published electricity and gas plans from retailers' Consumer Data Right product data, estimates yearly cost from the published rates, and lines plans up side by side. It covers the National Electricity Market states (NSW, ACT, QLD, VIC, SA, TAS); WA and NT are not covered.\n\nUni courses, for parents, careers advisers and adult applicants: it finds undergraduate courses in the CRICOS register by name, university or campus for Victoria, NSW, the ACT and Queensland, and points to the university's own course page and the admissions centre (VTAC, UAC or QTAC) for entry requirements, prerequisites, dates and scaling. It never predicts entry or picks subjects.\n\nCourses for international applicants aged 18 or over and their families: it searches courses registered on CRICOS, with provider, duration, published tuition fees and an entry checklist, and compares courses side by side. It gives no visa or migration advice.\n\nIt compares; it does not recommend. No account, nothing stored, no ads.",
     "category": "Productivity",
