@@ -1,6 +1,6 @@
 {
   "name": "askrighto",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "private": true,
   "description": "Ask Righto: everyday Aussie decisions, backed by public data. A hosted MCP server.",
   "license": "MIT",

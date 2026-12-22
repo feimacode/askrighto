@@ -71,6 +71,12 @@ function checkClaude(name, root, files) {
   common(name, root, files);
 }
 
+/** From developers.openai.com/plugins/deploy/submission-errors (plugin_category_unknown), Dec 2026. */
+const OPENAI_CATEGORIES = [
+  "Productivity", "Creativity", "Developer Tools", "Business & Operations", "Data & Analytics", "Communication",
+  "Education & Research", "Security", "Finance", "Healthcare", "Travel", "Entertainment", "Other",
+];
+
 function checkChatgpt(name, root, files) {
   const m = JSON.parse(readFileSync(join(root, "plugin.json"), "utf8"));
   const o = m.extensions?.["com.openai"];
@@ -80,6 +86,7 @@ function checkChatgpt(name, root, files) {
     if (typeof ui[k] !== "string" || !ui[k] || ui[k].length > n) bad(name, `interface.${k} must be 1-${n} characters`);
   for (const k of ["developerName", "category", "websiteURL", "supportURL", "privacyPolicyURL", "termsOfServiceURL", "logo", "composerIcon"])
     if (!ui[k]) bad(name, `interface.${k} is missing`);
+  if (ui.category && !OPENAI_CATEGORIES.includes(ui.category)) bad(name, `interface.category "${ui.category}" is not one OpenAI supports`);
   for (const k of ["websiteURL", "supportURL", "privacyPolicyURL", "termsOfServiceURL"])
     if (ui[k] && (!ui[k].startsWith("https://") || ui[k].length > 1024)) bad(name, `interface.${k} must be https and under 1024 characters`);
   if (!Array.isArray(ui.defaultPrompt) || ui.defaultPrompt.length > 3 || ui.defaultPrompt.some((p) => p.length > 128))
