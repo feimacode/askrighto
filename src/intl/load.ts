@@ -115,9 +115,16 @@ export class IntlStore implements IntlSource {
   clear(): void {
     this.cached = undefined;
   }
+  private inflight: Promise<IntlData> | undefined;
   async data(): Promise<IntlData> {
     if (this.cached && Date.now() - this.cached.at < this.ttlMs)
       return this.cached.data;
+    // Share one read between concurrent callers (readiness checks and tool calls) so they do not each run four
+    // bulk queries against a small pool.
+    this.inflight ??= this.read().finally(() => (this.inflight = undefined));
+    return this.inflight;
+  }
+  private async read(): Promise<IntlData> {
     const q = this.db.pool;
     const [prov, courses, locs, load] = await Promise.all([
       q.query("SELECT * FROM intl_providers ORDER BY name"),

@@ -11,7 +11,9 @@ import { CRICOS_SOURCE } from "./notice.js";
 import type { IntlData, IntlSource } from "./types.js";
 
 export const INTL_REQUIRED_SCHEMA = 4;
-const STATEMENT_TIMEOUT_MS = 3000;
+// The snapshot is a bulk read of every course (about 13,000 rows plus locations), cached for minutes, so it gets
+// more room than a point lookup. A 3 second limit made the read fail on the shared Azure instance.
+const STATEMENT_TIMEOUT_MS = 20_000;
 
 export interface IntlRuntime {
   intl: IntlSource;
@@ -29,7 +31,7 @@ export function setIntlRuntime(rt: IntlRuntime | undefined): void {
 const NO_LOAD =
   "The international course data has not been loaded on this server yet, so these answers are unavailable right now.";
 const DOWN =
-  "The course database could not be reached just now. Please try again shortly.";
+  "The international course database could not be reached just now, so courses cannot be looked up. Do not repeat the search; tell the user the lookup is unavailable at the moment and point them to the official CRICOS course search at https://cricos.education.gov.au.";
 
 export async function withIntl<T>(
   fn: (d: IntlData) => Grounded<T> | Promise<Grounded<T>>,
