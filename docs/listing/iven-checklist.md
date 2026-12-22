@@ -14,7 +14,7 @@ First written 26 Nov 2026 for change `add-plugin-listing-readiness`; updated 2 D
 
 **Submit**
 3. Claude: https://claude.ai/directory/manage > Submit new > Plugin bundle, repository `feimacode/askrighto`, folder `plugin`; submit the connector too.
-4. OpenAI: Platform dashboard > Plugins > upload `askrighto-chatgpt-plugin-0.2.0.zip` from the release, set `ASKRIGHTO_OPENAI_CHALLENGE` in feima-infra, attach the demo recording URL, attestations, Australia.
+4. OpenAI: Platform dashboard > Plugins > upload `askrighto-chatgpt-directory-0.2.0.zip` from the release (the portal needs its `auth.type: none` declaration; the plain `askrighto-chatgpt-plugin` zip is for manual installs), set `ASKRIGHTO_OPENAI_CHALLENGE` in feima-infra, attach the demo recording URL, attestations, Australia.
 5. Google (later): Connected Apps preview; paste the `google-connected-apps.json` text to infra.
 
 **Evidence**
