@@ -6,6 +6,12 @@ One section per release, newest first. The release notes on GitHub are this sect
 - `rescan`: a public tool was added, removed or changed its schema or annotations. Rescan or sync tools in each directory.
 - `resubmit`: listing text, skills, icon or manifest changed. Upload the new ChatGPT zip and update the other listings.
 
+## [0.2.5]
+
+**Listing impact:** resubmit (upload the new ChatGPT directory zip; nothing changes for Claude or Gemini except the version)
+
+- The OpenAI category is now "Education & Research" instead of "Productivity". The portal's validation said a more specific category fits. Of OpenAI's thirteen categories this is the only specific one that describes a large part of the product (university courses); none covers energy plans. The zip check now refuses a category OpenAI does not list.
+
 ## [0.2.4]
 
 **Listing impact:** rescan (tool descriptions, one parameter description and the server instructions changed; redeploy the server first, because the directories read the live server)
