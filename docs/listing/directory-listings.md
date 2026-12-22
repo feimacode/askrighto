@@ -35,7 +35,7 @@ The plugin folder is `plugin/` (contains `.claude-plugin/plugin.json`). Local ch
 
 ## ChatGPT
 
-Package: `askrighto-chatgpt-plugin.zip` (`plugin.json`, `mcp.json`, `skills/`, `assets/icon.png`). No hooks or app references (the portal cannot take them) and no reviewer credentials in the zip.
+Package: `askrighto-chatgpt-directory.zip` (`plugin.json`, `mcp.json`, `skills/`, `assets/icon.png`). Its `mcp.json` declares `extensions.com.openai.auth.type: none` on the server, which the portal requires ("Declare extensions.com.openai.auth.type for the MCP server", 3 Dec 2026). Do not upload `askrighto-chatgpt-plugin.zip` here: that one leaves the block out because ChatGPT desktop then drops the server on a manual install. No hooks or app references (the portal cannot take them) and no reviewer credentials in the zip.
 
 1. Platform dashboard: verify an individual or business identity; the submitter needs owner rights or "Apps Management Write". EU data residency projects cannot submit MCP plugins.
 2. Plugins > **Upload new or existing plugin** > pick the verified developer > **Upload plugin** > the zip. Fix "Metadata & Skills" issues with **Copy issues**, then **Upload plugin to fix issues**.

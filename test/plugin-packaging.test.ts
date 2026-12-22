@@ -170,6 +170,13 @@ describe("listing readiness", () => {
     expect(existsSync(join(ROOT, "LICENSE"))).toBe(true);
   });
 
+  it("names the verified developer in the ChatGPT package only", () => {
+    const m = g.chatgptManifest() as any;
+    expect(m.author.name).toBe("FENG XU");
+    expect(m.extensions["com.openai"].interface.developerName).toBe("FENG XU");
+    expect((g.claudeManifest() as any).author.name).toBe("feimacode");
+  });
+
   it("keeps ChatGPT listing text within OpenAI's limits and has the review cases", () => {
     const o = (g.chatgptManifest() as any).extensions["com.openai"];
     expect(o.interface.displayName.length).toBeLessThanOrEqual(30);
@@ -181,7 +188,7 @@ describe("listing readiness", () => {
   });
 
   it.skipIf(!existsSync(join(ROOT, "dist/askrighto.js")))(
-    "builds three zips that pass the zip checker",
+    "builds four zips that pass the zip checker",
     () => {
       execFileSync("node", ["scripts/plugin.mjs", "--build"], {
         cwd: ROOT,
@@ -190,6 +197,7 @@ describe("listing readiness", () => {
       for (const z of [
         "askrighto-claude-plugin.zip",
         "askrighto-chatgpt-plugin.zip",
+        "askrighto-chatgpt-directory.zip",
         "askrighto-gemini-extension.zip",
       ])
         expect(existsSync(join(ROOT, "dist/plugins", z)), z).toBe(true);
